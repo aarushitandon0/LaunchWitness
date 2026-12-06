@@ -14,7 +14,7 @@
   h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; }
 
   /* Pill navigation */
-  header.bar { position: sticky; top: 0; z-index: 10; padding: 12px 0 0; background: linear-gradient(var(--bg) 55%, transparent); pointer-events: none; }
+  header.bar { position: sticky; top: 0; z-index: 10; padding: 12px 0 0; background: var(--bg); pointer-events: none; }  /* S23: solid, so nothing scrolling under it shows at the pill's corners */
   header.bar .pill { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     min-height: 56px; padding: 6px 8px 6px 14px; background: color-mix(in srgb, var(--paper) 88%, transparent);
     backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);

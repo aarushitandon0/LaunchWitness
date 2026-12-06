@@ -2,7 +2,6 @@
      (the cover photo is wider than the column on purpose). */
   :root { color-scheme: dark; }
   body { overflow-x: clip; }
-  header.bar { background: linear-gradient(var(--bg) 40%, transparent); }
   .hero-cover .eyebrow { color: var(--accent); }
   .hero-cover .badges li { background: rgba(255, 255, 255, .1); color: var(--ink); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .btn-line { color: var(--ink); border-color: var(--line2); }
