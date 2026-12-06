@@ -125,7 +125,7 @@ def theme_out(b: Business) -> dict:
 
 @router.get("/themes")
 def theme_catalog() -> list[dict]:
-    """The six shop themes and their accents (for the Review page's picker)."""
+    """Every shop theme (S23: eleven, all open to every seller) and their accents (for the Review page's picker)."""
     return themes.catalog()
 
 

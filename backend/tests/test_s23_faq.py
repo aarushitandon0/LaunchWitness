@@ -97,3 +97,27 @@ def test_demos_ask_only_what_their_data_answers():
     assert "We also put together shelves of books for cafés and offices." in qs  # her (sample) words, quoted
     meera = section(render_site(demo.demo_shop("meera"), demo=True, base="/demo/meera"), "faq")
     assert "restaurants" not in meera  # nothing in her words about it: not asked
+
+
+# ---------- S23: every look is open to every new seller (Review page picker -> saved -> preview) ----------
+
+def test_a_new_seller_can_pick_every_look_every_colour_and_every_drawing(client):
+    from app.sites import motifs
+    from app.sites.themes import THEMES
+    from tests.test_m2_site import create
+
+    catalog = client.get("/api/themes").json()
+    assert [t["key"] for t in catalog] == list(THEME_KEYS) and len(catalog) == 11
+    biz = create(client)
+    for t in catalog:
+        for a in t["accents"]:
+            r = client.put(f"/api/businesses/{biz['id']}/theme", json={"theme": t["key"], "accent": a["key"]})
+            assert r.status_code == 200, (t["key"], a["key"], r.text)
+            assert (r.json()["theme"]["key"], r.json()["theme"]["accent"]) == (t["key"], a["key"])
+        assert [m["key"] for m in r.json()["theme"]["motifs"]] == list(motifs.MOTIFS[t["key"]])
+        for m in motifs.MOTIFS[t["key"]]:
+            s = client.put(f"/api/businesses/{biz['id']}/signature", json={"motif": m, "art": "corner"})
+            assert s.status_code == 200 and s.json()["theme"]["motif"] == m, (t["key"], m)
+        html = client.get(f"/api/businesses/{biz['id']}/preview").text
+        assert f'class="theme-{t["key"]}"' in html and THEMES[t["key"]].cta.replace("&", "&amp;") in html
+        assert 'id="contact"' in html and "Get in touch" in html

@@ -21,7 +21,7 @@ ROUTES: dict[tuple[str, str], str] = {
     ("MOUNT", "/assets"): PUBLIC,
     ("GET", "/api/health"): PUBLIC,
     ("GET", "/api/samples"): PUBLIC,
-    ("GET", "/api/themes"): PUBLIC,  # S14: the six shop themes + accents (picker data; nothing private)
+    ("GET", "/api/themes"): PUBLIC,  # S14: the shop themes (S23: eleven) + accents (picker data; nothing private)
     ("POST", "/api/contact"): PUBLIC,
     ("POST", "/api/check-address"): PUBLIC,  # read-only checks of any address; SSRF-guarded, rate-limited
     ("POST", "/api/proof/confirm"): PUBLIC,  # "Yes, I got it": the single-use token is the permission
