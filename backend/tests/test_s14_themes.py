@@ -51,14 +51,17 @@ FITTING = {"bakery": "cake_studio", "kitchen": "tiffin", "handmade": "candle_mak
            "gifts": "gift_hampers", "general": "plant_shop"}
 
 
-def test_six_themes_with_two_or_three_accents_each():
-    assert THEME_KEYS == ("bakery", "kitchen", "handmade", "tailor", "gifts", "general")
+def test_eleven_themes_with_two_or_three_accents_each():
+    # S23: five more looks, each made for one kind of business (patisserie, boutique, candles, yoga, plants)
+    assert THEME_KEYS == ("bakery", "kitchen", "handmade", "tailor", "gifts", "general",
+                          "patisserie", "boutique", "glow", "wellness", "botanical")
     for t in THEMES.values():
-        assert 2 <= len(t.accents) <= 3 and t.display and t.body and t.blurb
-        assert t.hero in {"split", "board", "centered", "ledger", "festive"}
-        assert t.menu in {"list", "cards", "board", "pricelist"}
-    assert len({t.hero for t in THEMES.values()} | {t.menu for t in THEMES.values()}) >= 8  # the looks really differ
-    assert len({t.art for t in THEMES.values()}) == 6
+        assert 2 <= len(t.accents) <= 3 and t.display and t.body and t.blurb and t.menu_word and t.nav_word and t.cta
+        assert t.hero in {"split", "board", "centered", "ledger", "festive", "editorial", "frame", "cover", "arch", "collage"}
+        assert t.menu in {"list", "cards", "board", "pricelist", "tiles"}
+    assert len({t.hero for t in THEMES.values()} | {t.menu for t in THEMES.values()}) >= 14  # the looks really differ
+    assert len({t.art for t in THEMES.values()}) == len(THEMES)  # every look has its own drawing
+    assert len({t.hero for t in THEMES.values()}) == 10
 
 
 # ---------- Every theme x every seller ----------
@@ -232,7 +235,7 @@ def test_contrast_helper_matches_known_values():
 
 @pytest.mark.parametrize("stem,expected", [("cake_studio", "bakery"), ("bakery", "bakery"), ("candle_maker", "handmade"),
                                            ("candles", "handmade"), ("tailor_studio", "tailor"), ("tailor", "tailor"),
-                                           ("tiffin", "kitchen"), ("gift_hampers", "gifts"), ("plant_shop", "general")])
+                                           ("tiffin", "kitchen"), ("gift_hampers", "gifts"), ("plant_shop", "botanical")])
 def test_rule_based_choice_fits_the_gallery_sellers(stem, expected):
     p = gallery(stem).model_copy(update={"theme": "", "accent": ""})
     assert themes.rule_choice(p) == expected
@@ -340,6 +343,7 @@ def test_how_ordering_steps_only_state_what_the_seller_gave():
 # ---------- Fonts, speed, strict page policy ----------
 
 FONT_LINK = re.compile(r"/shop-assets/fonts/([\w-]+\.woff2)")
+HEADLINE_ONLY = ("instrument-serif", "bodoni", "jost-light", "young-serif")  # fonts without the rupee sign
 
 
 @pytest.mark.parametrize("key", THEME_KEYS)
@@ -361,13 +365,13 @@ def test_every_font_has_the_rupee_sign_and_the_licence_file():
     TTFont = pytest.importorskip("fontTools.ttLib").TTFont
 
     for f in sorted(FONT_DIR.glob("*.woff2")):
-        if f.name.startswith("instrument-serif"):  # headlines only: see docs/FONTS.md
+        if f.name.startswith(HEADLINE_ONLY):  # headlines only: see docs/FONTS.md (prices use the body font in those looks)
             continue
         assert 0x20B9 in TTFont(f).getBestCmap(), f.name
     for t in THEMES.values():  # whatever sets a price must carry the glyph
         setters = [t.body] + ([*t.display] if t.hero == "ledger" or t.menu == "pricelist" else [])
         assert all(0x20B9 in TTFont(FONT_DIR / x.file).getBestCmap() for x in setters), t.key
-    assert len(list((ROOT / "docs" / "fonts").glob("OFL-*.txt"))) == 10
+    assert len(list((ROOT / "docs" / "fonts").glob("OFL-*.txt"))) == 15
 
 
 @pytest.mark.parametrize("key", THEME_KEYS)

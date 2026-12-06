@@ -12,9 +12,9 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from app.agents.reader import Product, Profile
+from app.sites import faq, motifs, themes
 from app.sites import fulfilment as ful
 from app.sites import items as sell
-from app.sites import motifs, themes
 from app.sites.items import line_label
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -32,6 +32,16 @@ def format_inr(amount: int) -> str:
 
 
 _env.filters["inr"] = format_inr
+
+
+def css_min(text: str) -> Markup:
+    """S23: the page's inline CSS without comments and indentation (the comments stay in the source files). Only our
+    own fixed CSS passes through here: no seller text is ever inside the <style> block."""
+    text = re.sub(r"/\*.*?\*/", "", str(text), flags=re.S)
+    return Markup(re.sub(r"\n\s*", "\n", text).strip())
+
+
+_env.filters["css_min"] = css_min
 _env.filters["line"] = line_label
 
 
@@ -214,10 +224,14 @@ def delivery_refusal(profile: Profile) -> str:
     return _refusal(profile)
 
 
+# S23: how many of the shop's own photos each hero layout shows (the rest go to the strip under it)
+HERO_PHOTOS = {"centered": 3, "collage": 3, "split": 2, "arch": 2}
+
+
 def render_site(profile: Profile, *, page: str = "home", order: dict | None = None, form_error: str = "",
                 form_values: dict | None = None, claim_error: str = "", preview: bool = False, shop: str = "", demo: bool = False,
                 base: str = "", photos: dict | None = None, full_dates: list[str] | None = None,
-                today: "date | None" = None, share_url: str = "") -> str:
+                today: "date | None" = None, share_url: str = "", credits: list[dict] | None = None) -> str:
     """page: 'home' | 'privacy' | 'thanks' | 'whatsapp' (demo only). preview=True: the owner's private look at a shop that
     isn't public (banner on top, the order button is off). demo=True: a sample shop served by the app at
     `base` (e.g. /demo/meera), labelled as a demo; its form places no order."""
@@ -227,7 +241,8 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
     sc = profile.section_copy
     tagline = profile.tagline.strip()
     headline = sc.hero_line or profile.name
-    lede = tagline if tagline and tagline.lower() != headline.lower() else ""
+    # S23: no line under the headline that only repeats it ("Fresh cakes, baked to order" under "Fresh cakes, baked to order in Baner")
+    lede = tagline if tagline and tagline.lower().rstrip(". ") not in headline.lower() else ""
     ph = photos or {"shop": [], "items": {}}
     day = today or ful.today_ist()
     o = ful.offers(profile)
@@ -236,7 +251,7 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
     from app.sites.newness import is_new
 
     new_idx = [i for i, x in enumerate(profile.products) if is_new(x.new_until, day)]  # S19D: "New" badge
-    take = 3 if theme.hero == "centered" else 1  # photos shown in the hero; the rest go to the strip below it
+    take = HERO_PHOTOS.get(theme.hero, 1)  # photos shown in the hero; the rest go to the strip below it
     return _env.get_template("seller.html").render(
         theme=theme,
         accent=accent,
@@ -261,6 +276,9 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
         extras=extras(profile.products),
         new_idx=new_idx,
         custom_items=[(i, x) for i, x in enumerate(profile.products) if x.custom and not x.sold_out],  # S22
+        # S23: "Common questions", answered only from her own data (app/sites/faq.py)
+        faqs=faq.questions(profile, [x.name for x in profile.products if x.custom and not x.sold_out]),
+        after_sections=faq.after_sections(theme.after, profile.section_order),  # S23: her page order (keys only)
         sell=sell,  # S21: wording for options, units, notes (app/sites/items.py)
         item_notice=sell.longest_notice(profile.products, profile.min_notice_days),
         new_names=[profile.products[i].name for i in new_idx],
@@ -281,6 +299,7 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
         share=share_view(profile, share_url, ph) if share_url and page == "home" and not (preview or demo) else None,
         base=base,  # prefix for the shop's own links ("" on a shop host)
         photos=ph,  # S12 (app/photos.py for_site); none = the placeholders stay
+        credits=credits or [],  # S23: demo shops only: where each sample photo comes from and its licence
         # S15: where she sells, when, how she is paid. All the rules live in app/sites/fulfilment.py.
         offers=o,
         choices=[c for c, on in (("pickup", o["pickup"]), ("delivery", o["local"] or o["india"])) if on],

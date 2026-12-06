@@ -21,7 +21,7 @@ ROUTES: dict[tuple[str, str], str] = {
     ("MOUNT", "/assets"): PUBLIC,
     ("GET", "/api/health"): PUBLIC,
     ("GET", "/api/samples"): PUBLIC,
-    ("GET", "/api/themes"): PUBLIC,  # S14: the six shop themes + accents (picker data; nothing private)
+    ("GET", "/api/themes"): PUBLIC,  # S14: the shop themes (S23: eleven) + accents (picker data; nothing private)
     ("POST", "/api/contact"): PUBLIC,
     ("POST", "/api/check-address"): PUBLIC,  # read-only checks of any address; SSRF-guarded, rate-limited
     ("POST", "/api/proof/confirm"): PUBLIC,  # "Yes, I got it": the single-use token is the permission
@@ -37,6 +37,7 @@ ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/demo/{name}"): PUBLIC,
     ("GET", "/demo/{name}/privacy"): PUBLIC,
     ("GET", "/demo/{name}/whatsapp"): PUBLIC,  # S22: plain "this is a demo" page; no number, no WhatsApp
+    ("GET", "/demo/{name}/photos/{file}"): PUBLIC,  # S23: the demo shops' openly licensed sample photos (fixed names)
     ("POST", "/demo/{name}/order"): PUBLIC,
     # --- sign-in ---
     ("POST", "/api/auth/request-link"): PUBLIC,
@@ -69,6 +70,8 @@ ROUTES: dict[tuple[str, str], str] = {
     ("POST", "/api/businesses/{business_id}/describe-problem"): OWNER,  # S12: symptom → Doctor (data), 5/day per user
     ("PUT", "/api/businesses/{business_id}/theme"): OWNER,  # S14: the owner's look; fixed keys only, audited
     ("PUT", "/api/businesses/{business_id}/signature"): OWNER,  # S20: motif + arrangement keys, audited
+    ("POST", "/api/businesses/{business_id}/design"): OWNER,  # S23: Designer suggestion (cheap Claude, 10/day/shop, nothing saved)
+    ("PUT", "/api/businesses/{business_id}/design"): OWNER,  # S23: accept a design: keys only, checked, audited
     ("GET", "/api/businesses/{business_id}/photos"): OWNER,  # S12 product photos
     ("POST", "/api/businesses/{business_id}/photos"): OWNER,  # content-checked, re-encoded, stripped, 60/day per shop
     ("DELETE", "/api/businesses/{business_id}/photos/{photo_id}"): OWNER,

@@ -28,7 +28,7 @@ from app.safety.access import (
     user_describes_today,
     visitor_id,
 )
-from app.sites import live_contact, motifs, themes
+from app.sites import faq, live_contact, motifs, themes
 from app.sites.hosts import is_public, site_url, slug_problem
 from app.sites.orders import STATUS_LABELS, STATUS_STEPS, can_move, customer_whatsapp_link, tel_link
 from app.sites.render import render_site, upi_qr_svg, upi_uri
@@ -120,13 +120,23 @@ def theme_out(b: Business) -> dict:
             "motif": motif, "art": art, "motif_chosen": bool(motifs.clean_motif(theme.key, profile.motif)),
             "art_chosen": bool(motifs.clean_arrangement(profile.art)),
             "motifs": motifs.thumbnails(theme.key, profile.name, art),
-            "arts": motifs.arrangement_thumbnails(motif, profile.name)}
+            "arts": motifs.arrangement_thumbnails(motif, profile.name),
+            # S23: the order of the sections after the menu (keys + plain labels for the picker)
+            "section_order": profile.section_order,
+            "orders": [{"key": k, "label": v} for k, v in faq.SECTION_ORDERS.items()]}
 
 
 @router.get("/themes")
 def theme_catalog() -> list[dict]:
-    """The six shop themes and their accents (for the Review page's picker)."""
-    return themes.catalog()
+    """Every shop theme (S23: eleven, all open to every seller) and their accents (for the Review page's picker).
+    S23: each look also names its demo shop, so the picker can show a real picture of it and link to it."""
+    from app.sites import demo
+
+    examples = {}
+    for slug, (key, _accent) in demo.DEMO_LOOKS.items():
+        examples.setdefault(key, {"slug": slug, "name": demo.demo_shop(slug).name, "url": f"/demo/{slug}",
+                                  "thumb": f"/demos/{slug}-laptop.webp"})
+    return [{**t, "example": examples.get(t["key"])} for t in themes.catalog()]
 
 
 class ThemeChoice(BaseModel):
@@ -225,6 +235,80 @@ def set_theme(body: ThemeChoice, actor: ActorDep, b: Annotated[Business, Depends
     after = f"{key}/{themes.THEMES[key].accent(accent).key}"
     audit.record(session, actor="owner", action="theme_changed", target=f"business:{b.id}", result="ok",
                  business_id=b.id, user_id=actor.user_id, detail=f"{before} -> {after}")
+    return business_out(b, settings, session)
+
+
+# ---------- S23: "Design my shop": Claude suggests, code checks, the owner accepts ----------
+
+DESIGN_LIMIT = "You've asked for {n} designs today. Please try again tomorrow, or pick a look yourself below."
+
+
+@router.post("/businesses/{business_id}/design")
+def suggest_design(response: Response, b: Annotated[Business, Depends(require_business_access)],
+                   settings: Annotated[Settings, Depends(get_settings)],
+                   session: Annotated[Session, Depends(get_session)],
+                   claude: Annotated[Claude, Depends(get_claude)]) -> dict:
+    """A suggested design for this shop (look, colour, drawings, page order, headline ideas, one sentence why). Nothing
+    is saved here: the owner accepts it with PUT .../design, and a headline goes into her own Review form."""
+    from app import photos
+    from app.agents import designer
+    from app.agents.claude_client import ClaudeError
+
+    since = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    asked = session.exec(select(func.count()).select_from(AuditEvent).where(
+        AuditEvent.action == "design_suggested", AuditEvent.business_id == b.id, AuditEvent.created_at >= since)).one()
+    if asked >= settings.design_suggestions_per_day:
+        raise HTTPException(status_code=429, detail=DESIGN_LIMIT.format(n=asked))
+    profile = Profile.model_validate_json(b.profile_json)
+    shop_n, item_n = len(photos.shop_photos(session, b.id)), len(photos.item_photos(session, b.id))
+    try:
+        out = designer.suggest(claude, profile, fixture=designer.designer_fixture(b.description),
+                               shop_photos=shop_n, item_photos=item_n)
+    except ClaudeError:  # unreachable or over today's cap and no saved reply: the plain-code design, never an error
+        out = designer.by_rules(profile)
+    if getattr(claude, "fell_back", False) and out["source"] == "claude":
+        out["source"] = "sample"
+    audit.record(session, actor="designer", action="design_suggested", target=f"business:{b.id}", result="ok",
+                 business_id=b.id, detail=f"{out['source']}: {out['theme']}/{out['accent']} {out['motif']}/{out['art']} "
+                                          f"order={out['order'] or 'default'} headlines={len(out['headlines'])}")
+    return out
+
+
+class DesignChoice(BaseModel):
+    theme: str
+    accent: str = ""
+    motif: str = ""
+    art: str = ""
+    order: str = ""
+
+
+@router.put("/businesses/{business_id}/design")
+def apply_design(body: DesignChoice, actor: ActorDep, b: Annotated[Business, Depends(require_business_access)],
+                 settings: Annotated[Settings, Depends(get_settings)],
+                 session: Annotated[Session, Depends(get_session)]) -> dict:
+    """The owner accepts a design (or sets the page order): keys from the fixed lists only, all checked, audited. Words
+    are never set here (a headline goes through her Review form like any other edit of her words)."""
+    key = themes.clean_theme_key(body.theme)
+    accent = themes.clean_accent_key(key, body.accent) if key else ""
+    motif, art = motifs.clean_motif(key, body.motif), motifs.clean_arrangement(body.art)
+    order = faq.clean_section_order(body.order)
+    if (not key or (body.accent.strip() and not accent) or (body.motif.strip() and not motif)
+            or (body.art.strip() and not art) or (body.order.strip() and not order)):
+        raise HTTPException(status_code=422, detail="Please pick one of the choices on the list.")
+    profile = Profile.model_validate_json(b.profile_json)
+    before = f"{themes.resolve(profile)[0].key}/{profile.motif or '-'}/{profile.art or '-'}/{profile.section_order or '-'}"
+    profile.theme, profile.accent, profile.motif, profile.art, profile.section_order = key, accent, motif, art, order
+    b.profile_json = profile.model_dump_json()
+    if b.pending_profile_json:  # S19D: a held edit keeps the design she just picked when the team publishes it
+        pending = Profile.model_validate_json(b.pending_profile_json)
+        pending.theme, pending.accent, pending.motif, pending.art, pending.section_order = key, accent, motif, art, order
+        b.pending_profile_json = pending.model_dump_json()
+    session.add(b)
+    session.commit()
+    session.refresh(b)
+    audit.record(session, actor="owner", action="design_applied", target=f"business:{b.id}", result="ok",
+                 business_id=b.id, user_id=actor.user_id,
+                 detail=f"{before} -> {key}/{motif or '-'}/{art or '-'}/{order or '-'}")
     return business_out(b, settings, session)
 
 

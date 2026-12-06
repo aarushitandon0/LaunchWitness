@@ -1,0 +1,13 @@
+  /* S23 Candles & fragrance: a dark page lit warm. Native controls follow the dark page; the page never scrolls sideways
+     (the cover photo is wider than the column on purpose). */
+  :root { color-scheme: dark; }
+  body { overflow-x: clip; }
+  header.bar { background: linear-gradient(var(--bg) 40%, transparent); }
+  .hero-cover .eyebrow { color: var(--accent); }
+  .hero-cover .badges li { background: rgba(255, 255, 255, .1); color: var(--ink); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .btn-line { color: var(--ink); border-color: var(--line2); }
+  .section-h { font-weight: 400; font-size: clamp(34px, 5.6vw, 56px); }
+  .cat-h { font-weight: 400; font-size: 26px; }
+  .item .thumb { box-shadow: 0 24px 50px -28px rgba(242, 180, 98, .35); }
+  .panel { box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
+  .gallery img { filter: saturate(1.05); }

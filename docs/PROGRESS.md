@@ -4,6 +4,51 @@ Claude Code reads this at the start of every session and updates it at the end. 
 
 ## Current milestone
 
+**Session 23 (Dec 6, Opus, cloud): shop looks redone with real photos, five new looks, eleven demo shops.** Every demo
+shop now opens on real, openly licensed photos (Wikimedia Commons: CC0, CC BY, CC BY-SA, public domain only; 123 photos,
+~14 MB, `backend/app/sites/demo_photos/`, built by `scripts/make_demo_photos.py` from `sources.json`, each credited in a
+"Photo credits" box in the demo's footer; served at `/demo/<slug>/photos/<file>`). Five new looks, each made for one kind
+of business: Patisserie (editorial hero, Cormorant), Boutique (Mughal-arch frame, Bodoni Moda), Candles & fragrance (dark,
+full-bleed cover photo, Gloock), Yoga & wellness (arch + round photo, Jost Light), Plants & flowers (greenhouse collage,
+Young Serif); new photo-first `tiles` menu; 15 new motif drawings (33 in all); five new placeholder drawings for shops
+without photos. The older six looks keep their layouts; split heroes now show a second photo as a round inset, bakery's
+first photo gets a dome top, a strip of four photos is one row on laptops, the line under the headline is dropped when it
+only repeats it. Demos: 11, one per look (three new made-up shops: Prana Yoga Studio, Kala Mitti Ceramics, Second Chapter
+Books; Sugar & Crumb -> Patisserie, Zari -> Boutique, Ember -> Candles, Green Corner -> Plants); landing strip thumbnails
+re-made. Reader prompt lists the new keys; rule-based choice picks Yoga & wellness / Plants & flowers from their words
+(the old six keep their keywords; "bouquet" moved from gifts to plants). Transcript not saved to the replay (owner's request).
+**Claude does more of the design (owner's request), still keys only:** "Design my shop" on Review (`app/agents/designer.py`,
+`POST/PUT /api/businesses/{id}/design`): look, colour, drawings, placement, page order, 3 headline ideas in her own words, one
+sentence why; she accepts with one press (headline goes into her form). The Reader also picks the drawings + placement. The
+look picker shows a real picture of each look (its demo shop) with "See an example shop", and a page-order choice. Designer
+fixtures `designer_meera_cakes|tailor|tiffin_service` are hand-written placeholders (capture live: `capture_live_fixtures.py
+designer:<seller>`, worst case $0.0004 each); a shop with no saved reply gets a plain-code design from its own words.
+Every shop page (all looks, real shops and demos) also gets **Common questions** (`app/sites/faq.py`, plain `<details>`,
+no script) and a closing **Get in touch** band (`#contact`, which the top bar's Contact link now opens; it replaces the
+Contact tile in "Where, when & how to pay"). The page's inline CSS is sent without comments or indentation.
+
+Decisions (S23): the yoga look and demo sell class passes, packs, courses and props as orders (never booked time slots,
+which stay out of scope: the Reader's "appointments" rule is unchanged). New fonts come from the `@expo-google-fonts` npm
+packages (same OFL files as Google Fonts); Yeseva One and Marcellus were dropped because they carry Reserved Font Names
+and subsetting is a modification. Bodoni Moda, Jost and Young Serif have no rupee sign: headlines only, like Instrument
+Serif (prices use the body font). Demo photos: no shots where a face is the subject; alt text says what the photo shows;
+Commons thumbnails at 960 px (other sizes are throttled), saved as `-1200`/`-480` WebP names the quick view already uses.
+Every look still has exactly one demo (the test now says eleven).
+Designer decisions: suggestions are never saved by themselves; a headline is kept only when at least two thirds of its
+meaningful words are already hers and it has no claim / price / link / digit; "kind words first" only with customer messages;
+a fixture-mode shop without a saved Designer reply gets the rule-based design (never another shop's); 10 suggestions per shop
+per day (`DESIGN_SUGGESTIONS_PER_DAY`). The Review form now also keeps motif / art / page order in step after a picker
+change (before, a later "Save changes" could put an older drawing back). `section_order` is the owner's (OWNER_ONLY);
+motif / art are no longer owner-only (the Reader may pick them; the strict live gate wants them in re-captured replies).
+Common questions are answered ONLY from her own data (owner's choice: automatic, no new Review fields): shipping /
+delivery from her selling mode (an area is "only" when she listed delivery areas; shipping "anywhere in India" plus "for
+anywhere else, please ask us first"), notice, custom items, delivery fee, payment terms, cancellation rule, allergens.
+"Do you sell to restaurants or businesses?" appears only when one of her own sentences mentions restaurants, cafés,
+hotels, offices, bulk, wholesale, corporate, caterers or events, and the answer is that sentence quoted exactly. At most
+seven questions; none when her data answers none. Get in touch (owner's choice: buttons only) shows only the routes she
+gave: order, WhatsApp, call, Instagram, her area, hours and phone; no form, nothing stored. Two of the new sample
+shops' About texts mention café / office orders so the demo shows that question.
+
 **Session 22 (Nov 20, Opus, laptop, FINAL): hero copy, demo WhatsApp page, custom orders, deployed `a1def82`.**
 Landing hero: H1 "From business idea to customer-ready.", H2 "Be ready before your first customer arrives.", new
 description + meta description (390/1024/1440 checked, no overlap with the 3D stack; laptop headline 10% smaller to fit).

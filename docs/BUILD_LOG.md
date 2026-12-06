@@ -469,3 +469,21 @@ One entry per Claude Code session, newest last. This is what judges read to unde
 - Result: all checks green (one flaky e2e passed on rerun), deployed `a1def82`, live checks green, 7 of 7 proven.
 - Next: submit on HackerEarth.
 
+### Session 23 — 2026-12-06 — Shop looks redone: real photos, five new looks, eleven demos (Opus, cloud)
+- Goal: make the demo shops look like real, distinct businesses (not generic AI templates) without breaking anything.
+- Asked Claude to: redesign every template, add more of them, design each for its kind of business (cake shop, candles,
+  yoga, tailor...), add real photos, put the new shops in "See shops made with LaunchWitness", show screenshots before any PR.
+- Claude built: five looks (`patisserie`, `boutique`, `glow`, `wellness`, `botanical`) with their own hero layouts
+  (editorial, frame, cover, arch, collage), a `tiles` menu, fonts, accents (all AA), motifs and placeholder drawings;
+  `scripts/make_demo_photos.py` + 123 credited Commons photos; `/demo/<slug>/photos/<file>`; three new demo shops; the
+  look picker draws the new layouts; strip thumbnails re-made.
+  Then, on request: "Common questions" (only from her own data; her own sentence quoted for the restaurant question)
+  and a "Get in touch" band on every shop page (`app/sites/faq.py`, `tests/test_s23_faq.py`).
+  Then "Design my shop" (Claude suggests look/colour/drawings/page order/headlines, code checks, owner accepts), the
+  Reader picking drawings, real pictures in the look picker (`app/agents/designer.py`, `tests/test_s23_designer.py`,
+  `e2e/tests/t-s23.spec.ts`).
+- I changed / rejected: approved Wikimedia Commons as the photo source; asked for no session transcript in the replay;
+  chose automatic-only FAQ answers and a buttons-only Get in touch (no contact form).
+- Result: see PROGRESS.md (S23) for the checks run.
+- Next: owner review of the screenshots, then PR.
+

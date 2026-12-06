@@ -1,0 +1,10 @@
+  /* S23 Yoga & wellness: calm space, a tall arch for the main photo, a round one beside it and a soft sun behind. */
+  .hero-arch { display: grid; gap: 34px; padding: 34px 0 16px; }
+  @media (min-width: 900px) { .hero-arch { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); align-items: center; gap: 64px; padding: 60px 0 30px; } }
+  .hero-arch h1 { font-weight: 300; font-size: clamp(44px, 10vw, 98px); line-height: 1.02; letter-spacing: -.02em; }
+  .hero-arch .eyebrow { letter-spacing: .32em; }
+  .hero-arch .hero-art { position: relative; width: 100%; max-width: 500px; justify-self: center; }
+  .hero-arch .hero-art::before { content: ""; position: absolute; right: 0; top: -4%; width: 58%; aspect-ratio: 1; border-radius: 50%; background: var(--accent-tint); z-index: -1; }
+  .hero-arch .hero-art > :first-child { width: 86%; margin-left: auto; aspect-ratio: 4 / 5.2; border-radius: 999px 999px var(--radius-sm) var(--radius-sm); }
+  .hero-arch .hero-art > :nth-child(2) { position: absolute; left: 0; bottom: -22px; width: 42%; aspect-ratio: 1; border-radius: 50%; border: 7px solid var(--bg); }
+  .hero-arch .hero-art.n2 { margin-bottom: 22px; }

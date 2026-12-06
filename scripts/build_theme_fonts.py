@@ -33,6 +33,15 @@ SOURCES = {
     "playfair": ("playfair.ttf", {"wght": (500, 800)}),
     "newsreader": ("newsreader.ttf", {"opsz": 36, "wght": (400, 700)}),
     "manrope": ("manrope.ttf", {"wght": (400, 700)}),
+    # S23 (five more looks). Static TTFs (also shipped in the @expo-google-fonts npm packages). None has a Reserved Font
+    # Name. Bodoni Moda, Jost and Young Serif have no rupee sign: headlines only (prices use the body font), docs/FONTS.md.
+    "cormorant": ("CormorantGaramond_600SemiBold.ttf", None),
+    "cormorant-italic": ("CormorantGaramond_500Medium_Italic.ttf", None),
+    "bodoni": ("BodoniModa_600SemiBold.ttf", None),
+    "bodoni-italic": ("BodoniModa_400Regular_Italic.ttf", None),
+    "gloock": ("Gloock_400Regular.ttf", None),
+    "jost-light": ("Jost_300Light.ttf", None),
+    "young-serif": ("YoungSerif_400Regular.ttf", None),
 }
 
 

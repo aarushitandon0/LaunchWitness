@@ -19,11 +19,20 @@ MOTIFS: dict[str, tuple[str, ...]] = {
     "tailor": ("stitches", "buttons", "chalk"),
     "gifts": ("ribbons", "confetti", "stars"),
     "general": ("waves", "grid", "sparks"),
+    # S23: the five newer looks, each with drawings of its own trade
+    "patisserie": ("macarons", "swirls", "pearls"),
+    "boutique": ("paisley", "mirrors", "tassels"),
+    "glow": ("flames", "embers", "rays"),
+    "wellness": ("lotus", "ripples", "pebbles"),
+    "botanical": ("petals", "fronds", "seeds"),
 }
 LABELS = {"sprinkles": "Sprinkles", "piping": "Piping", "cherries": "Cherries", "leaves": "Leaves", "spices": "Spices",
           "steam": "Steam", "threads": "Threads", "dots": "Dots", "brush": "Brush strokes", "stitches": "Stitches",
           "buttons": "Buttons", "chalk": "Chalk lines", "ribbons": "Ribbons", "confetti": "Confetti", "stars": "Stars",
-          "waves": "Waves", "grid": "Grid", "sparks": "Sparks"}
+          "waves": "Waves", "grid": "Grid", "sparks": "Sparks", "macarons": "Macarons", "swirls": "Swirls", "pearls": "Pearls",
+          "paisley": "Paisley", "mirrors": "Mirror work", "tassels": "Tassels", "flames": "Flames", "embers": "Embers",
+          "rays": "Rays", "lotus": "Lotus", "ripples": "Ripples", "pebbles": "Pebbles", "petals": "Petals", "fronds": "Fronds",
+          "seeds": "Seeds"}
 # Arrangements: where the drawings sit in the hero, and the slow movement that goes with it.
 ARRANGEMENTS: tuple[str, ...] = ("scatter", "corner", "band")
 ARRANGEMENT_LABELS = {"scatter": "Scattered", "corner": "Top corner", "band": "Along the bottom"}
@@ -124,6 +133,46 @@ def _shape(motif: str, k: float) -> str:
         return '<path d="M-8 0H8M0-8V8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
     if motif == "sparks":
         return '<path d="M0-12C1-4 4-1 12 0 4 1 1 4 0 12-1 4-4 1-12 0-4-1-1-4 0-12Z"/>'
+    # S23
+    if motif == "macarons":
+        return ('<rect x="-12" y="-10" width="24" height="8" rx="4"/><rect x="-12" y="2" width="24" height="8" rx="4"/>'
+                '<rect x="-10" y="-2.5" width="20" height="5" rx="2.5" fill-opacity=".45"/>')
+    if motif == "swirls":
+        return ('<path d="M0 0c3 0 4 3 2 5s-7 2-8-2 3-10 8-10 11 5 10 11" fill="none" stroke="currentColor" stroke-width="2.6" '
+                'stroke-linecap="round"/>')
+    if motif == "pearls":
+        return '<circle cx="-10" r="3.6"/><circle r="4.4"/><circle cx="10" r="3.6"/>'
+    if motif == "paisley":
+        return ('<path d="M-1 13C-12 12-13-2-6-9 0-14 11-11 11-2c0 6-6 9-10 6-3-2-2-6 1-6"/>'
+                '<circle cx="2" cy="-3" r="2.2" fill="#fff" fill-opacity=".6"/>')
+    if motif == "mirrors":
+        return '<circle r="10" fill="none" stroke="currentColor" stroke-width="3"/><circle r="4"/>'
+    if motif == "tassels":
+        return ('<path d="M0-14V-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+                '<circle cy="-4" r="3"/><path d="M-5-2H5L7 13H-7Z"/>')
+    if motif == "flames":
+        return '<path d="M0-14C7-6 10 0 7 7S-4 15-7 7C-9 1-4-3-2-8 0-4 3-2 3 1 5-4 3-10 0-14Z"/>'
+    if motif == "embers":
+        r = 3 + 5 * k
+        return f'<path d="M0-{_f(r)}L{_f(r * .7)} 0 0 {_f(r)}-{_f(r * .7)} 0Z"/>'
+    if motif == "rays":
+        return ('<path d="M0-14V-6M0 6V14M-14 0H-6M6 0H14M-10-10l4 4M6 6l4 4M10-10l-4 4M-6 6l-4 4" fill="none" '
+                'stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>')
+    if motif == "lotus":
+        return '<path d="M0 9C-4 3-4-6 0-13 4-6 4 3 0 9-8 7-13 1-14-6-8-6-2-2 0 9 8 7 13 1 14-6 8-6 2-2 0 9Z"/>'
+    if motif == "ripples":
+        return ('<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M-6 4a6 6 0 0 1 12 0"/>'
+                '<path d="M-13 4a13 13 0 0 1 26 0"/></g>')
+    if motif == "pebbles":
+        return '<ellipse cy="4" rx="11" ry="6.5"/><ellipse cx="-2" cy="-7" rx="6.5" ry="4.2" fill-opacity=".7"/>'
+    if motif == "petals":
+        return ('<path d="M0 0C-5-6-2-13 0-13S5-6 0 0 6 5 13 0 6-5 0 0 5 6 0 13-5 6 0 0-6 5-13 0-6-5 0 0Z"/>'
+                '<circle r="2.6" fill="#fff" fill-opacity=".7"/>')
+    if motif == "fronds":
+        return ('<path d="M0 14V-14M0 6C-6 6-10 2-11-2-6-2-2 1 0 6 6 6 10 2 11-2 6-2 2 1 0 6M0-4C-5-4-8-7-9-11-5-11-1-9 0-4 '
+                '5-4 8-7 9-11 5-11 1-9 0-4" stroke="currentColor" stroke-width="1.6"/>')
+    if motif == "seeds":
+        return '<path d="M0-9C6-5 6 5 0 9-6 5-6-5 0-9Z"/><path d="M0-6V6" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>'
     return ""
 
 

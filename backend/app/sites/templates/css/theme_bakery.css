@@ -1,0 +1,3 @@
+  /* S23 Bakery: the main photo gets a cake-dome top; the second one is a round sticker. */
+  .hero-split .photo-panel:first-child { border-radius: 999px 999px calc(var(--radius) * 1.3) calc(var(--radius) * 1.3); }
+  .item .thumb img { transition: transform .6s ease; } .item:hover .thumb img { transform: scale(1.04); }

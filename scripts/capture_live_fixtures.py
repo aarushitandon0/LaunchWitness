@@ -3,6 +3,7 @@
 Targets:
   reader:<seller_id>   sample sellers (tests/fixtures/sellers) and hard cases (tests/fixtures/sellers_hard)
   namer:<seller_id>    uses that seller's saved reader fixture as the profile
+  designer:<seller_id> S23 "Design my shop": the same, cheap model (meera_cakes, tailor, tiffin_service have placeholders)
   doctor:<check>       a realistic failure of that launch check (doctor:all = every check)
 
 Money rules (session 6): one call per target, never a retry; the run STOPS at
@@ -41,7 +42,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from sqlmodel import Session, select  # noqa: E402
 
-from app.agents import doctor, namer, reader  # noqa: E402
+from app.agents import designer, doctor, namer, reader  # noqa: E402
 from app.agents.checker import Outcome  # noqa: E402
 from app.agents.claude_client import (FIXTURE_DIR, LiveClaudeClient, call_cost_usd,  # noqa: E402
                                       estimate_input_tokens, spent_today_usd, today_utc)
@@ -56,7 +57,7 @@ MAX_CALLS = 12
 THEME_SELLERS = ["meera_cakes", "tiffin_service", "tailor", "candle_note", "tailor_from", "tiffin_hinglish"]
 THEME_SELLERS_ALL = THEME_SELLERS + ["whatsapp_messy", "hinglish", "no_categories", "prompt_injection",
                                      "handwritten_photo", "salon"]
-THEME_KEYS_ONLY = ("theme", "accent", "section_copy")
+THEME_KEYS_ONLY = ("theme", "accent", "section_copy", "motif", "art")  # S23: + the drawings
 RAW_DIR = ROOT / "replay" / "raw" / "claude"
 SELLER_DIRS = [reader.SELLER_FIXTURES, reader.SELLER_FIXTURES.parent / "sellers_hard"]
 
@@ -106,6 +107,16 @@ def request_for(target: str) -> tuple[str, dict, callable]:
             if not namer.clean_names(data.get("names", [])):
                 raise ValueError("no usable names")
         return f"namer_{arg}", kw, check
+    if agent == "designer":
+        profile = reader.Profile.model_validate_json((FIXTURE_DIR / f"reader_{arg}.json").read_text(encoding="utf-8"))
+        kw = dict(tier="cheap", system=designer.SYSTEM, user=designer.designer_user(profile, 0, 0), schema=designer.SCHEMA,
+                  max_tokens=400)
+
+        def check(data):
+            out = designer.finish(data, profile, "claude")
+            if out["theme"] != data.get("theme") or not out["headlines"]:
+                raise ValueError("reply off the lists or no headline in her own words")
+        return f"designer_{arg}", kw, check
     if agent == "doctor":
         failed = DOCTOR_CASES[arg]
         kw = dict(tier="cheap", system=doctor.SYSTEM, user=doctor.doctor_user(failed), schema=doctor.DIAGNOSIS_SCHEMA,
@@ -187,7 +198,7 @@ def main(args: list[str]) -> int:
             path = FIXTURE_DIR / f"{fixture}.json"
             if theme_only:  # keep the saved live reply; take over only the S14 fields (and drop the placeholder marks)
                 saved = json.loads(path.read_text(encoding="utf-8"))
-                saved.update({k: data[k] for k in THEME_KEYS_ONLY})
+                saved.update({k: data.get(k, "") for k in THEME_KEYS_ONLY})
                 # S15: the same call also gives `allergens` and each item's `food_mark` (matched by item name)
                 saved["allergens"] = data.get("allergens", "")
                 marks = {x["name"]: x.get("food_mark", "") for x in data.get("products", [])}

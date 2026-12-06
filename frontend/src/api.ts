@@ -48,6 +48,7 @@ export type Profile = {
   accent: string;
   motif: string; // S20 signature keys ("" = chosen from the shop's name)
   art: string;
+  section_order: string; // S23: the order of the sections after the menu ("" = the look's own)
   section_copy: { hero_line: string; about: string; how_ordering: string };
   testimonials: { name: string; text: string }[]; // real comments she pasted: never written by us
   // S15: where she sells, when, and how she is paid
@@ -83,6 +84,9 @@ export type ThemeInfo = {
   body: string;
   art: string;
   accents: ThemeAccent[];
+  dark?: boolean;
+  // S23: a demo shop drawn in this look (a real picture of it for the picker, and a link to open it)
+  example?: { slug: string; name: string; url: string; thumb: string } | null;
 };
 export type SignatureOption = { key: string; label: string; svg: string }; // svg: drawn by our own code from numbers only
 export type ThemeChoice = {
@@ -96,6 +100,21 @@ export type ThemeChoice = {
   art_chosen: boolean;
   motifs: SignatureOption[];
   arts: SignatureOption[];
+  section_order: string; // S23: "" = the look's own order
+  orders: { key: string; label: string }[];
+};
+
+/** S23: "Design my shop": keys from the fixed lists + headline ideas in her own words + one sentence why. Not saved. */
+export type DesignSuggestion = {
+  theme: string;
+  accent: string;
+  motif: string;
+  art: string;
+  order: string;
+  headlines: string[];
+  reason: string;
+  source: "claude" | "sample" | "rules";
+  labels: { theme: string; accent: string; motif: string; art: string; order: string };
 };
 
 export type GoLiveItem = { key: string; label: string; done: boolean; hint: string };
@@ -598,6 +617,10 @@ export const api = {
     request<Business>(`/api/businesses/${id}/theme`, json({ theme, accent }, "PUT")),
   setSignature: (id: number, motif: string, art: string) =>
     request<Business>(`/api/businesses/${id}/signature`, json({ motif, art }, "PUT")),
+  // S23: Claude's design suggestion (nothing saved) and accepting one (keys only)
+  suggestDesign: (id: number) => request<DesignSuggestion>(`/api/businesses/${id}/design`, { method: "POST" }),
+  applyDesign: (id: number, d: { theme: string; accent: string; motif: string; art: string; order: string }) =>
+    request<Business>(`/api/businesses/${id}/design`, json(d, "PUT")),
   // S21: one item's "Sold out today" switch (named by place AND name; a changed menu answers 409)
   setSoldOut: (id: number, index: number, name: string, sold_out: boolean) =>
     request<Business>(`/api/businesses/${id}/sold-out`, json({ index, name, sold_out }, "PUT")),

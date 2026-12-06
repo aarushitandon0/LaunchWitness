@@ -1,0 +1,8 @@
+  /* S23 Plants & flowers: plant-label prices, arched pots for item photos, a leaf before each group. */
+  .cat-h::before { content: ""; width: 14px; height: 14px; flex: none; align-self: center; background: var(--accent);
+    border-radius: 0 100% 0 100%; transform: rotate(-12deg); }
+  .item .thumb { border-radius: 999px 999px var(--radius-sm) var(--radius-sm); }
+  .item .price { justify-self: start; background: var(--accent-tint); color: var(--accent); padding: 2px 12px; border-radius: 999px; }
+  .item .price small, .item .price .unit { color: var(--accent); }
+  .section-h { font-weight: 400; }
+  .badges li { border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }

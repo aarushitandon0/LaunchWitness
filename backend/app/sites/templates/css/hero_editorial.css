@@ -1,0 +1,20 @@
+  /* S23 Patisserie: a magazine page. The headline runs across, a fine rule under it, then the words beside a wide photo. */
+  .hero-editorial { display: grid; grid-template-columns: minmax(0, 1fr); padding: 30px 0 8px; }
+  .hero-editorial .hero-text { display: contents; }
+  .hero-editorial h1 { order: 1; font-weight: 600; font-size: clamp(46px, 11.5vw, 124px); line-height: .92; letter-spacing: -.02em;
+    padding-bottom: 20px; margin-bottom: 22px; border-bottom: 1px solid var(--ink); }
+  .hero-editorial .eyebrow { order: 0; }
+  .hero-editorial .hero-art { order: 2; position: relative; margin-bottom: 26px; }
+  .hero-editorial .lede, .hero-editorial .meta, .hero-editorial .badges, .hero-editorial .cta { order: 3; }
+  .hero-editorial .lede { margin-top: 0; font: italic 500 clamp(22px, 2.6vw, 28px)/1.35 var(--display); color: var(--ink2); }
+  .hero-editorial .photo-panel, .hero-editorial .art-panel { aspect-ratio: 4 / 3; border-radius: var(--radius); }
+  .hero-editorial .price-card { position: absolute; left: 14px; bottom: 14px; background: var(--paper); padding: 12px 18px; border-radius: var(--radius-sm); }
+  .hero-editorial .price-card small { display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .hero-editorial .price-card b { font: italic 500 30px/1.1 var(--display); color: var(--accent); }
+  @media (min-width: 900px) {
+    .hero-editorial { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); column-gap: 56px; padding: 56px 0 24px; align-items: start; }
+    .hero-editorial .eyebrow, .hero-editorial h1 { grid-column: 1 / -1; }
+    .hero-editorial .hero-art { grid-column: 2; grid-row: 3 / span 4; margin: 0; }
+    .hero-editorial .lede, .hero-editorial .meta, .hero-editorial .badges, .hero-editorial .cta { grid-column: 1; }
+    .hero-editorial .photo-panel, .hero-editorial .art-panel { aspect-ratio: 16 / 11; }
+  }

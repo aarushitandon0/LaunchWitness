@@ -1,0 +1,8 @@
+  /* S23 Boutique: her work framed in a Mughal arch, a second arch in the accent colour behind it, couture type. */
+  .hero-frame { display: grid; gap: 34px; padding: 30px 0 20px; }
+  @media (min-width: 900px) { .hero-frame { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 64px; padding: 60px 0 36px; } }
+  .hero-frame h1 { font-weight: 600; font-size: clamp(42px, 9.6vw, 92px); line-height: 1; letter-spacing: -.015em; }
+  .hero-frame .hero-art { position: relative; width: 100%; max-width: 440px; justify-self: center; margin: 0 14px 14px 0; }
+  .hero-frame .hero-art::before { content: ""; position: absolute; inset: 14px -14px -14px 14px; background: var(--accent); clip-path: polygon(0% 100%, 0% 34%, 0.3% 30.9%, 1.0% 27.8%, 2.3% 24.7%, 4.1% 21.8%, 6.3% 19.0%, 9.0% 16.4%, 12.1% 13.9%, 15.6% 11.7%, 19.4% 9.7%, 23.5% 8.0%, 27.9% 6.6%, 32.5% 5.5%, 37.2% 4.7%, 42.1% 4.2%, 50% 0%, 57.9% 4.2%, 62.8% 4.7%, 67.5% 5.5%, 72.1% 6.6%, 76.5% 8.0%, 80.6% 9.7%, 84.4% 11.7%, 87.9% 13.9%, 91.0% 16.4%, 93.7% 19.0%, 95.9% 21.8%, 97.7% 24.7%, 99.0% 27.8%, 99.7% 30.9%, 100.0% 34%, 100% 100%); opacity: .9; }
+  .hero-frame .photo-panel, .hero-frame .art-panel { position: relative; aspect-ratio: 4 / 5.4; border-radius: 0; clip-path: polygon(0% 100%, 0% 34%, 0.3% 30.9%, 1.0% 27.8%, 2.3% 24.7%, 4.1% 21.8%, 6.3% 19.0%, 9.0% 16.4%, 12.1% 13.9%, 15.6% 11.7%, 19.4% 9.7%, 23.5% 8.0%, 27.9% 6.6%, 32.5% 5.5%, 37.2% 4.7%, 42.1% 4.2%, 50% 0%, 57.9% 4.2%, 62.8% 4.7%, 67.5% 5.5%, 72.1% 6.6%, 76.5% 8.0%, 80.6% 9.7%, 84.4% 11.7%, 87.9% 13.9%, 91.0% 16.4%, 93.7% 19.0%, 95.9% 21.8%, 97.7% 24.7%, 99.0% 27.8%, 99.7% 30.9%, 100.0% 34%, 100% 100%); }
+  .hero-frame .hero-art > :nth-child(n+2) { display: none; }

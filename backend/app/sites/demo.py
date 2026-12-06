@@ -7,11 +7,12 @@ Shop hosts never serve /demo (request_guard), so a demo can't appear under a sel
 """
 
 import json
+import re
 from functools import cache
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 
 from app.agents.reader import Profile
 from app.sites.items import group_sizes
@@ -22,22 +23,51 @@ router = APIRouter(tags=["demo"])
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 # S21: eight demo shops, so every one of the six looks has at least one (the landing page's strip links to each).
 # The first three are saved Reader replies; the rest are the site-gallery sellers (made-up shops, no real people).
-DEMOS = {"meera": "claude/reader_meera_cakes", "imran": "claude/reader_tailor", "sunita": "claude/reader_tiffin_service",
-         "sugarcrumb": "site_gallery/cake_studio", "zari": "site_gallery/tailor_studio", "ember": "site_gallery/candle_maker",
-         "giftgarden": "site_gallery/gift_hampers", "greencorner": "site_gallery/plant_shop"}
-# S14: each demo shop shows the theme (and accent) that fits it.
+# S23: eleven, one per look (five new looks), in the order the landing strip shows them. The three newest are made-up
+# shops too (tests/fixtures/demo_shops). The yoga studio sells passes and props, never booked time slots (in scope).
+DEMOS = {"meera": "claude/reader_meera_cakes", "sugarcrumb": "site_gallery/cake_studio", "ember": "site_gallery/candle_maker",
+         "prana": "demo_shops/yoga_studio", "zari": "site_gallery/tailor_studio", "greencorner": "site_gallery/plant_shop",
+         "sunita": "claude/reader_tiffin_service", "giftgarden": "site_gallery/gift_hampers", "mitti": "demo_shops/pottery_studio",
+         "imran": "claude/reader_tailor", "chapter": "demo_shops/bookshop"}
+# S14: each demo shop shows the theme (and accent) that fits it. S23: four of them moved to the new look made for their trade.
 DEMO_LOOKS = {"meera": ("bakery", "raspberry"), "imran": ("tailor", "navy"), "sunita": ("kitchen", "turmeric"),
-              "sugarcrumb": ("bakery", "caramel"), "zari": ("tailor", "thread"), "ember": ("handmade", "clay"),
-              "giftgarden": ("gifts", "ruby"), "greencorner": ("general", "forest")}
+              "sugarcrumb": ("patisserie", "rosewater"), "zari": ("boutique", "rani"), "ember": ("glow", "amber"),
+              "giftgarden": ("gifts", "ruby"), "greencorner": ("botanical", "fern"), "prana": ("wellness", "sage"),
+              "mitti": ("handmade", "clay"), "chapter": ("general", "indigo")}
 # S21: each demo's signature (motif, arrangement); none = chosen by code from the shop's name as before, so the three
 # older demos look exactly as they did. Every demo has a different motif.
-DEMO_SIGNATURES = {"sugarcrumb": ("cherries", "scatter"), "zari": ("buttons", "scatter"), "ember": ("dots", "corner"),
-                   "giftgarden": ("ribbons", "scatter"), "greencorner": ("sparks", "corner")}
+DEMO_SIGNATURES = {"sugarcrumb": ("macarons", "scatter"), "zari": ("paisley", "scatter"), "ember": ("flames", "corner"),
+                   "giftgarden": ("ribbons", "scatter"), "greencorner": ("petals", "corner"), "prana": ("lotus", "band"),
+                   "mitti": ("brush", "corner"), "chapter": ("waves", "band")}
 # S22: the items that take custom requests on each demo (matched in the item's name or its category, lower case). The
 # saved Reader replies keep custom = false (nothing is re-captured); a real shop gets it from her words or Review.
 DEMO_CUSTOM = {"meera": ("photo print", "theme topper"), "imran": ("stitching",), "zari": ("stitching",),
                "giftgarden": ("hamper",), "sugarcrumb": ("photo cake",)}
 HEADERS = {"X-Robots-Tag": "noindex"}
+# S23: real sample photos for the demo shops (openly licensed, from Wikimedia Commons; built by scripts/make_demo_photos.py).
+# Each demo page credits its photos (title, author, licence, source) in a "Photo credits" box in its footer.
+PHOTO_DIR = Path(__file__).parent / "demo_photos"
+PHOTO_FILE = re.compile(r"^([a-z]+)-[si]\d{1,2}-(480|1200)\.webp$")
+
+
+@cache
+def manifest() -> dict:
+    path = PHOTO_DIR / "manifest.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def demo_photos(name: str) -> tuple[dict, list[dict]]:
+    """(photos for render_site, credits). A demo without sample photos keeps the drawn placeholders."""
+    m = manifest().get(name)
+    if not m:
+        return {"shop": [], "items": {}}, []
+    base = f"/demo/{name}/photos/"
+
+    def out(ph: dict) -> dict:
+        return {"small": f"{base}{ph['file']}-480.webp", "large": f"{base}{ph['file']}-1200.webp", "alt": ph["alt"],
+                "small_w": ph["small_w"], "small_h": ph["small_h"], "large_w": ph["large_w"], "large_h": ph["large_h"]}
+
+    return {"shop": [out(x) for x in m["shop"]], "items": {k: out(v) for k, v in m["items"].items()}}, m["credits"]
 
 
 def mark_custom(name: str, products: list) -> list:
@@ -68,7 +98,8 @@ def demo_shop(name: str) -> Profile:
 
 
 def page(name: str, which: str = "home", **kw) -> HTMLResponse:
-    html = render_site(demo_shop(name), page=which, demo=True, base=f"/demo/{name}", **kw)
+    photos, credits = demo_photos(name)
+    html = render_site(demo_shop(name), page=which, demo=True, base=f"/demo/{name}", photos=photos, credits=credits, **kw)
     return HTMLResponse(html, headers=HEADERS)
 
 
@@ -80,6 +111,20 @@ def demo_home(name: str) -> HTMLResponse:
 @router.get("/demo/{name}/privacy", response_class=HTMLResponse)
 def demo_privacy(name: str) -> HTMLResponse:
     return page(name, "privacy")
+
+
+@router.get("/demo/{name}/photos/{file}")
+def demo_photo(name: str, file: str) -> Response:
+    """S23: one of a demo shop's sample photos. Only names from the fixed pattern, only that demo's own folder."""
+    m = PHOTO_FILE.match(file)
+    if name not in DEMOS or m is None or m.group(1) != name:
+        raise HTTPException(status_code=404)
+    path = PHOTO_DIR / name / file
+    if not path.is_file():
+        raise HTTPException(status_code=404)
+    return Response(path.read_bytes(), media_type="image/webp",
+                    headers={"Cache-Control": "public, max-age=604800", "X-Content-Type-Options": "nosniff",
+                             "Content-Security-Policy": "default-src 'none'", **HEADERS})
 
 
 @router.get("/demo/{name}/whatsapp", response_class=HTMLResponse)
@@ -110,7 +155,8 @@ async def demo_order(name: str, request: Request) -> HTMLResponse:
                 raise OrderInvalid(str(e)) from None
             data["has_ref_photo"] = True
     except OrderInvalid as e:
-        return HTMLResponse(render_site(profile, form_error=str(e), form_values=form, demo=True,
-                                        base=f"/demo/{name}"), status_code=422, headers=HEADERS)
+        photos, credits = demo_photos(name)
+        return HTMLResponse(render_site(profile, form_error=str(e), form_values=form, demo=True, base=f"/demo/{name}",
+                                        photos=photos, credits=credits), status_code=422, headers=HEADERS)
     data.pop("ref_photo", None)
     return page(name, "thanks", order={**data, "ref": ""})

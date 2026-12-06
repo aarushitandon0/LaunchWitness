@@ -1,0 +1,33 @@
+{
+ "_note": "S23 demo shop: invented sample data (no real person or business). Phone/UPI values are demo samples, not real. Sells class passes and props (orders), never booked time slots.",
+ "name": "Prana Yoga Studio",
+ "tagline": "Small-batch hatha and vinyasa classes, passes and natural props",
+ "about": "We teach slow, careful hatha and vinyasa in batches of ten, so every student gets attention. Buy a pass here and come to any batch that suits you; we'll confirm it on WhatsApp.\nOur mats are handwoven cotton from Panipat and our blocks are natural cork.",
+ "area": "Indiranagar",
+ "city": "Bengaluru",
+ "hours": "Classes 6am to 8pm, Monday to Saturday.",
+ "phone": "98765 43210",
+ "whatsapp": "98765 43210",
+ "upi_id": "prana.demo@example",
+ "tone": "calm",
+ "selling_point": "Batches of ten",
+ "min_notice_days": 0,
+ "selling_mode": "pickup",
+ "pickup_available": true,
+ "delivery_available": false,
+ "payment_terms": "upfront",
+ "upi_display_name": "PRANA YOGA DEMO",
+ "theme": "wellness",
+ "accent": "sage",
+ "section_copy": {"hero_line": "Move, breathe and slow down", "about": "", "how_ordering": "Buy a pass or pack here, then join any batch: we confirm on WhatsApp."},
+ "products": [
+  {"name": "Drop-in class", "price_inr": 450, "description": "One 60-minute class, any batch", "category": "Class passes"},
+  {"name": "10-class pack", "price_inr": 3800, "description": "Use within two months", "category": "Class passes"},
+  {"name": "Monthly unlimited pass", "price_inr": 3400, "description": "Any batch, every day for 30 days", "category": "Class passes"},
+  {"name": "Beginners' 4-week course", "price_inr": 2800, "description": "Eight sessions, Tuesdays and Thursdays at 7am", "category": "Courses"},
+  {"name": "Pranayama and meditation", "price_inr": 1800, "description": "Six evening sessions of breathwork and sitting practice", "category": "Courses"},
+  {"name": "Handwoven cotton mat", "price_inr": 1200, "description": "6 ft, washable", "category": "Mats & props"},
+  {"name": "Cork yoga block", "price_inr": 650, "description": "Natural cork, firm grip", "category": "Mats & props"},
+  {"name": "Meditation cushion", "price_inr": 1400, "description": "Buckwheat filled, cotton cover", "category": "Mats & props"}
+ ]
+}
