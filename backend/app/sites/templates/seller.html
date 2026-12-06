@@ -373,7 +373,7 @@
       </ul>{% endif %}
     </div>
     <div class="cta">
-      <a class="btn btn-primary" href="#menu">{{ theme.cta }}</a>
+      <a class="btn btn-primary" href="#menu">Start your order</a>
       {% if whatsapp_url %}<a class="btn btn-wa" href="{{ whatsapp_url }}"{% if not demo %} target="_blank" rel="noopener"{% endif %}>{{ icon("wa") }}WhatsApp</a>{% endif %}
       {% if p.phone %}<a class="btn btn-line" href="tel:{{ p.phone | replace(' ', '') }}">{{ icon("phone") }}Call</a>{% endif %}
       {% if p.instagram %}<a class="btn btn-line" href="https://www.instagram.com/{{ p.instagram }}/" target="_blank" rel="noopener">{{ icon("ig") }}Instagram</a>{% endif %}
