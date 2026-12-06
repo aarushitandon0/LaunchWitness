@@ -477,7 +477,10 @@ One entry per Claude Code session, newest last. This is what judges read to unde
   (editorial, frame, cover, arch, collage), a `tiles` menu, fonts, accents (all AA), motifs and placeholder drawings;
   `scripts/make_demo_photos.py` + 123 credited Commons photos; `/demo/<slug>/photos/<file>`; three new demo shops; the
   look picker draws the new layouts; strip thumbnails re-made.
-- I changed / rejected: approved Wikimedia Commons as the photo source; asked for no session transcript in the replay.
+  Then, on request: "Common questions" (only from her own data; her own sentence quoted for the restaurant question)
+  and a "Get in touch" band on every shop page (`app/sites/faq.py`, `tests/test_s23_faq.py`).
+- I changed / rejected: approved Wikimedia Commons as the photo source; asked for no session transcript in the replay;
+  chose automatic-only FAQ answers and a buttons-only Get in touch (no contact form).
 - Result: see PROGRESS.md (S23) for the checks run.
 - Next: owner review of the screenshots, then PR.
 

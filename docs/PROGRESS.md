@@ -17,6 +17,9 @@ only repeats it. Demos: 11, one per look (three new made-up shops: Prana Yoga St
 Books; Sugar & Crumb -> Patisserie, Zari -> Boutique, Ember -> Candles, Green Corner -> Plants); landing strip thumbnails
 re-made. Reader prompt lists the new keys; rule-based choice picks Yoga & wellness / Plants & flowers from their words
 (the old six keep their keywords; "bouquet" moved from gifts to plants). Transcript not saved to the replay (owner's request).
+Every shop page (all looks, real shops and demos) also gets **Common questions** (`app/sites/faq.py`, plain `<details>`,
+no script) and a closing **Get in touch** band (`#contact`, which the top bar's Contact link now opens; it replaces the
+Contact tile in "Where, when & how to pay"). The page's inline CSS is sent without comments or indentation.
 
 Decisions (S23): the yoga look and demo sell class passes, packs, courses and props as orders (never booked time slots,
 which stay out of scope: the Reader's "appointments" rule is unchanged). New fonts come from the `@expo-google-fonts` npm
@@ -25,6 +28,14 @@ and subsetting is a modification. Bodoni Moda, Jost and Young Serif have no rupe
 Serif (prices use the body font). Demo photos: no shots where a face is the subject; alt text says what the photo shows;
 Commons thumbnails at 960 px (other sizes are throttled), saved as `-1200`/`-480` WebP names the quick view already uses.
 Every look still has exactly one demo (the test now says eleven).
+Common questions are answered ONLY from her own data (owner's choice: automatic, no new Review fields): shipping /
+delivery from her selling mode (an area is "only" when she listed delivery areas; shipping "anywhere in India" plus "for
+anywhere else, please ask us first"), notice, custom items, delivery fee, payment terms, cancellation rule, allergens.
+"Do you sell to restaurants or businesses?" appears only when one of her own sentences mentions restaurants, cafés,
+hotels, offices, bulk, wholesale, corporate, caterers or events, and the answer is that sentence quoted exactly. At most
+seven questions; none when her data answers none. Get in touch (owner's choice: buttons only) shows only the routes she
+gave: order, WhatsApp, call, Instagram, her area, hours and phone; no form, nothing stored. Two of the new sample
+shops' About texts mention café / office orders so the demo shows that question.
 
 **Session 22 (Nov 20, Opus, laptop, FINAL): hero copy, demo WhatsApp page, custom orders, deployed `a1def82`.**
 Landing hero: H1 "From business idea to customer-ready.", H2 "Be ready before your first customer arrives.", new

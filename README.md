@@ -116,7 +116,7 @@ No account, no payment, nothing to install:
 - **Live shop:** https://meeras-eggless-bakes.launchwitness.com (DNS record written by the app through the GoDaddy API; HTTPS certificate issued on demand by Let's Encrypt).
 - **Its shared proof report:** https://launchwitness.com/r/GsZj7gOAoCydSauqdNpoaWksKHVW-HSz. Press **Verify** to recompute the evidence chain yourself.
 
-**Demo shops.** The landing page's **See shops made with LaunchWitness** strip opens eleven demo shops, one for each look, with real (openly licensed, credited) photos. Orders there are not real, and the WhatsApp button only shows "This is a demo website".
+**Demo shops.** The landing page's **See shops made with LaunchWitness** strip opens eleven demo shops, one for each look, with real (openly licensed, credited) photos. Every shop page ends with **Common questions** (answered only from the seller's own details) and **Get in touch**. Orders there are not real, and the WhatsApp button only shows "This is a demo website".
 
 | Demo | Shop | Look |
 |---|---|---|

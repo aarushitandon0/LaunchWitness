@@ -30,7 +30,7 @@
   Nothing here may be specific to one business or one trade: every word on the page comes from the seller's
   profile, or is generic shop wording. No invented reviews, ratings or "bestseller" labels, ever.
 #}
-<style>
+<style>{% filter css_min %}
   {{ css.faces | safe }}
   {{ css.root | safe }}
   :root { --focus: var(--accent); }
@@ -40,7 +40,7 @@
 {% include "css/menu_" ~ theme.menu ~ ".css" %}
 {% include "css/items.css" %}
 {% include "css/theme_" ~ theme.key ~ ".css" ignore missing %}
-</style>
+{% endfilter %}</style>
 </head>
 <body class="theme-{{ theme.key }}">
 <a class="skip" href="#{{ 'menu' if page == 'home' else 'main' }}">Skip to {{ 'the menu' if page == 'home' else 'the page' }}</a>
@@ -130,6 +130,11 @@
   <p class="section-sub">Messages from customers, shared by the seller.</p>
   <ul class="quotes">{% for t in p.testimonials %}<li><figure><blockquote>“{{ t.text }}”</blockquote><figcaption><b>{{ t.name }}</b> · shared by the seller</figcaption></figure></li>{% endfor %}</ul>
 </section>
+{%- elif name == "faq" and faqs -%}
+<section class="section" id="faq" aria-labelledby="faq-h">
+  <h2 class="section-h" id="faq-h">Common questions</h2>
+  <div class="faq">{% for q, a in faqs %}<details{% if loop.first %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>
+</section>
 {%- elif name == "info" -%}
 <section class="section" id="info" aria-labelledby="info-h">
   <h2 class="section-h" id="info-h">Where, when &amp; how to pay</h2>
@@ -165,15 +170,7 @@
       {% if marks_used %}<p class="fm-legend">{% for k in marks_used %}{{ food_mark(k) }}{% endfor %}</p>{% endif %}
       {% if p.allergens %}<p{% if marks_used %} style="margin-top:8px"{% endif %}><b>Allergens:</b> {{ p.allergens }}</p>{% endif %}
     </div>{% endif %}
-    {% if p.phone or whatsapp_url or p.instagram %}<div class="tile">
-      <h3>Contact</h3>
-      {% if p.phone %}<p>{{ p.phone }}</p>{% endif %}
-      <div class="links">
-        {% if p.phone %}<a class="btn btn-line btn-sm" href="tel:{{ p.phone | replace(' ', '') }}">{{ icon("phone") }}Call</a>{% endif %}
-        {% if whatsapp_url %}<a class="btn btn-wa btn-sm" href="{{ whatsapp_url }}"{% if not demo %} target="_blank" rel="noopener"{% endif %}>{{ icon("wa") }}WhatsApp</a>{% endif %}
-        {% if p.instagram %}<a class="btn btn-line btn-sm" href="https://www.instagram.com/{{ p.instagram }}/" target="_blank" rel="noopener">{{ icon("ig") }}Instagram</a>{% endif %}
-      </div>
-    </div>{% endif %}
+
   </div>
 </section>
 {%- endif -%}
@@ -184,7 +181,7 @@
     <div class="pill">
     <a class="brand" href="{{ base }}/"><span class="mono" aria-hidden="true">{{ monogram }}</span><span>{{ p.name }}</span></a>
     {% if page == "home" %}
-    <nav class="links" aria-label="Sections"><a href="#menu">{{ theme.nav_word }}</a>{% if "how" in theme.before or "how" in theme.after %}<a href="#how">How it works</a>{% endif %}{% if about_text %}<a href="#about">About</a>{% endif %}<a href="#info">Contact</a></nav>
+    <nav class="links" aria-label="Sections"><a href="#menu">{{ theme.nav_word }}</a>{% if "how" in theme.before or "how" in theme.after %}<a href="#how">How it works</a>{% endif %}{% if about_text %}<a href="#about">About</a>{% endif %}<a href="#contact">Contact</a></nav>
     <a class="btn btn-primary btn-sm" href="#order">Order</a>
     {% else %}<a class="btn btn-line btn-sm" href="{{ base }}/">Back to the shop</a>{% endif %}
     </div>
@@ -263,7 +260,7 @@
         </div>
         {% endif %}
       </section>
-      {% for name in theme.after %}{{ section(name) }}{% endfor %}
+      {% for name in theme.after %}{% if name == "info" %}{{ section("faq") }}{% endif %}{{ section(name) }}{% endfor %}
     </div>
 
     <aside class="panel" id="order" aria-labelledby="order-h">
@@ -364,6 +361,24 @@
       <button class="btn btn-primary btn-block" type="submit"{% if is_break %} disabled{% endif %}>{% if is_break %}Not taking orders right now{% else %}Send order{% endif %}</button>
     </aside>
   </form>
+  {# S23: the page ends with a way to reach her: only the contact routes she gave (no form, nothing stored) #}
+  <section class="touch" id="contact" aria-labelledby="contact-h">
+    <div>
+      <h2 class="section-h" id="contact-h">Get in touch</h2>
+      <p class="lede">{% if whatsapp_url or p.phone %}Questions before you order? Message {{ p.name }} on WhatsApp{% if p.phone %} or call{% endif %}.{% else %}Questions before you order? Add them to your order note and {{ p.name }} will get back to you.{% endif %}</p>
+      {% if place or p.hours or p.phone %}<ul class="meta">
+        {% if place %}<li>{{ icon("pin") }}{{ place }}</li>{% endif %}
+        {% if p.hours %}<li>{{ icon("clock") }}{{ p.hours }}</li>{% endif %}
+        {% if p.phone %}<li>{{ icon("phone") }}{{ p.phone }}</li>{% endif %}
+      </ul>{% endif %}
+    </div>
+    <div class="cta">
+      <a class="btn btn-primary" href="#menu">{{ theme.cta }}</a>
+      {% if whatsapp_url %}<a class="btn btn-wa" href="{{ whatsapp_url }}"{% if not demo %} target="_blank" rel="noopener"{% endif %}>{{ icon("wa") }}WhatsApp</a>{% endif %}
+      {% if p.phone %}<a class="btn btn-line" href="tel:{{ p.phone | replace(' ', '') }}">{{ icon("phone") }}Call</a>{% endif %}
+      {% if p.instagram %}<a class="btn btn-line" href="https://www.instagram.com/{{ p.instagram }}/" target="_blank" rel="noopener">{{ icon("ig") }}Instagram</a>{% endif %}
+    </div>
+  </section>
 </main>
 <div class="bar-order" id="bar-order"><a href="#order"><span id="bar-count">0 items</span><span><span id="bar-total"></span> · Review →</span></a></div>
 

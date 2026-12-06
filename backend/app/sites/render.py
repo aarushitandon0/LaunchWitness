@@ -12,9 +12,9 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from app.agents.reader import Product, Profile
+from app.sites import faq, motifs, themes
 from app.sites import fulfilment as ful
 from app.sites import items as sell
-from app.sites import motifs, themes
 from app.sites.items import line_label
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -32,6 +32,16 @@ def format_inr(amount: int) -> str:
 
 
 _env.filters["inr"] = format_inr
+
+
+def css_min(text: str) -> Markup:
+    """S23: the page's inline CSS without comments and indentation (the comments stay in the source files). Only our
+    own fixed CSS passes through here: no seller text is ever inside the <style> block."""
+    text = re.sub(r"/\*.*?\*/", "", str(text), flags=re.S)
+    return Markup(re.sub(r"\n\s*", "\n", text).strip())
+
+
+_env.filters["css_min"] = css_min
 _env.filters["line"] = line_label
 
 
@@ -266,6 +276,8 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
         extras=extras(profile.products),
         new_idx=new_idx,
         custom_items=[(i, x) for i, x in enumerate(profile.products) if x.custom and not x.sold_out],  # S22
+        # S23: "Common questions", answered only from her own data (app/sites/faq.py)
+        faqs=faq.questions(profile, [x.name for x in profile.products if x.custom and not x.sold_out]),
         sell=sell,  # S21: wording for options, units, notes (app/sites/items.py)
         item_notice=sell.longest_notice(profile.products, profile.min_notice_days),
         new_names=[profile.products[i].name for i in new_idx],

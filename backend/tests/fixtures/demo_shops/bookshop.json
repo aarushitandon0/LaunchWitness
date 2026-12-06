@@ -2,7 +2,7 @@
  "_note": "S23 demo shop: invented sample data (no real person or business). Phone/UPI values are demo samples, not real.",
  "name": "Second Chapter Books",
  "tagline": "Pre-loved books, picked one by one and sent to your door",
- "about": "We buy good books from readers who are moving or clearing shelves, check every page, and pass them on.\nNot sure what to read? Order a bundle and tell us what you like: we choose for you.",
+ "about": "We buy good books from readers who are moving or clearing shelves, check every page, and pass them on. We also put together shelves of books for cafés and offices.\nNot sure what to read? Order a bundle and tell us what you like: we choose for you.",
  "area": "Bandra West",
  "city": "Mumbai",
  "hours": "Orders packed daily, 11am to 7pm.",
@@ -23,13 +23,50 @@
  "upi_display_name": "SECOND CHAPTER DEMO",
  "theme": "general",
  "accent": "indigo",
- "section_copy": {"hero_line": "Good books deserve a second reader", "about": "", "how_ordering": ""},
+ "section_copy": {
+  "hero_line": "Good books deserve a second reader",
+  "about": "",
+  "how_ordering": ""
+ },
  "products": [
-  {"name": "Mystery bundle of three", "price_inr": 499, "description": "Three paperbacks we choose for you, wrapped in brown paper", "category": "Bundles"},
-  {"name": "Indian classics bundle", "price_inr": 699, "description": "Four novels by Indian writers, in English", "category": "Bundles"},
-  {"name": "Children's picture books (5)", "price_inr": 599, "description": "For ages 3 to 7", "category": "Bundles"},
-  {"name": "Pre-loved paperback", "price_inr": 180, "price_from": true, "description": "Ask us on WhatsApp what's on the shelf this week", "category": "Single books"},
-  {"name": "Hardback in good condition", "price_inr": 450, "price_from": true, "description": "Clean pages, no markings", "category": "Single books"},
-  {"name": "Gift wrap and a handwritten note", "price_inr": 50, "description": "", "category": "Extras", "addon": true}
+  {
+   "name": "Mystery bundle of three",
+   "price_inr": 499,
+   "description": "Three paperbacks we choose for you, wrapped in brown paper",
+   "category": "Bundles"
+  },
+  {
+   "name": "Indian classics bundle",
+   "price_inr": 699,
+   "description": "Four novels by Indian writers, in English",
+   "category": "Bundles"
+  },
+  {
+   "name": "Children's picture books (5)",
+   "price_inr": 599,
+   "description": "For ages 3 to 7",
+   "category": "Bundles"
+  },
+  {
+   "name": "Pre-loved paperback",
+   "price_inr": 180,
+   "price_from": true,
+   "description": "Ask us on WhatsApp what's on the shelf this week",
+   "category": "Single books"
+  },
+  {
+   "name": "Hardback in good condition",
+   "price_inr": 450,
+   "price_from": true,
+   "description": "Clean pages, no markings",
+   "category": "Single books"
+  },
+  {
+   "name": "Gift wrap and a handwritten note",
+   "price_inr": 50,
+   "description": "",
+   "category": "Extras",
+   "addon": true
+  }
  ]
 }
