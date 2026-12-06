@@ -1,0 +1,1982 @@
+{
+ "meera": {
+  "shop": [
+   {
+    "file": "meera-s1",
+    "alt": "A round cream cake topped with fresh raspberries and mint",
+    "large_w": 1200,
+    "large_h": 900,
+    "small_w": 480,
+    "small_h": 360
+   },
+   {
+    "file": "meera-s2",
+    "alt": "Cupcakes with cream cheese frosting and blueberries",
+    "large_w": 1200,
+    "large_h": 797,
+    "small_w": 480,
+    "small_h": 319
+   },
+   {
+    "file": "meera-s3",
+    "alt": "A celebration cake covered in piped buttercream roses",
+    "large_w": 1200,
+    "large_h": 815,
+    "small_w": 480,
+    "small_h": 326
+   },
+   {
+    "file": "meera-s4",
+    "alt": "A chocolate tart topped with sliced strawberries",
+    "large_w": 1200,
+    "large_h": 480,
+    "small_w": 480,
+    "small_h": 192
+   },
+   {
+    "file": "meera-s5",
+    "alt": "Squares of chocolate fudge brownie on a plate",
+    "large_w": 1200,
+    "large_h": 900,
+    "small_w": 480,
+    "small_h": 360
+   }
+  ],
+  "items": {
+   "Chocolate truffle cake": {
+    "file": "meera-i1",
+    "alt": "A slice of layered chocolate cake with cream",
+    "large_w": 1200,
+    "large_h": 904,
+    "small_w": 480,
+    "small_h": 362
+   },
+   "Pineapple cake": {
+    "file": "meera-i2",
+    "alt": "A round cake covered in white cream",
+    "large_w": 1200,
+    "large_h": 900,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Red velvet cake with cream cheese": {
+    "file": "meera-i3",
+    "alt": "A slice of red velvet cake with cream cheese frosting",
+    "large_w": 1200,
+    "large_h": 878,
+    "small_w": 480,
+    "small_h": 351
+   },
+   "Rasmalai cake": {
+    "file": "meera-i4",
+    "alt": "A cream cake decorated with berries and chocolate",
+    "large_w": 1200,
+    "large_h": 867,
+    "small_w": 480,
+    "small_h": 347
+   },
+   "Cupcakes box of 6": {
+    "file": "meera-i5",
+    "alt": "Chocolate cupcakes with piped frosting and sugar toppers",
+    "large_w": 1200,
+    "large_h": 900,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Brownies box of 9": {
+    "file": "meera-s5",
+    "alt": "Squares of chocolate fudge brownie on a plate",
+    "large_w": 1200,
+    "large_h": 900,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Photo print on cake": {
+    "file": "meera-i7",
+    "alt": "A birthday cake with a printed picture on top",
+    "large_w": 960,
+    "large_h": 805,
+    "small_w": 480,
+    "small_h": 402
+   },
+   "Theme topper": {
+    "file": "meera-i8",
+    "alt": "A chocolate cake with a Happy Birthday topper",
+    "large_w": 960,
+    "large_h": 1218,
+    "small_w": 480,
+    "small_h": 609
+   }
+  },
+  "credits": [
+   {
+    "title": "Bløtkake",
+    "author": "thefuturistics",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bl%C3%B8tkake.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Blueberry cupcakes w maple frosting (5757044402)",
+    "author": "Jessica Fiess-Hill",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Blueberry_cupcakes_w_maple_frosting_(5757044402).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Birthday Cake Bloomsburg, Pennsylvania",
+    "author": "Tim-desser",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Birthday_Cake_Bloomsburg,_Pennsylvania.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Vegan chocolate cake with sliced strawberries",
+    "author": "ConsciousBurning",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegan_chocolate_cake_with_sliced_strawberries.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Chocolate brownies without table",
+    "author": "",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chocolate_brownies_without_table.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Baileys Chocolate Cake - Cafe Coho 2026-01-08",
+    "author": "Andy Li",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Baileys_Chocolate_Cake_-_Cafe_Coho_2026-01-08.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Layered cake with cream",
+    "author": "Nillerdk",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Layered_cake_with_cream.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Red velvet cake slice",
+    "author": "Flickr user ~Twon~ : https://www.flickr.com/photos/twon/",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_velvet_cake_slice.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Bringebærbløtkake",
+    "author": "Øyvind Holmstad",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bringeb%C3%A6rbl%C3%B8tkake.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Engagement cupcakes with chocolate frosting and pink decorations",
+    "author": "Kristin Ausk",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Engagement_cupcakes_with_chocolate_frosting_and_pink_decorations.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Birthday cake 3",
+    "author": "Fuad2007AlZawad",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Birthday_cake_3.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "A birthday cake in West Bengal, India",
+    "author": "Billjones94",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_birthday_cake_in_West_Bengal,_India.jpg",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ },
+ "sugarcrumb": {
+  "shop": [
+   {
+    "file": "sugarcrumb-s1",
+    "alt": "A plated slice of layered cake with cocoa and chocolate drizzle",
+    "large_w": 960,
+    "large_h": 653,
+    "small_w": 480,
+    "small_h": 326
+   },
+   {
+    "file": "sugarcrumb-s2",
+    "alt": "A slice of dark chocolate layer cake with a red sauce",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "sugarcrumb-s3",
+    "alt": "A slice of almond and chocolate cake with a fork",
+    "large_w": 960,
+    "large_h": 723,
+    "small_w": 480,
+    "small_h": 362
+   },
+   {
+    "file": "sugarcrumb-s4",
+    "alt": "Chocolate chip cookies on a board",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   {
+    "file": "sugarcrumb-s5",
+    "alt": "A sliced banana loaf",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   }
+  ],
+  "items": {
+   "Chocolate truffle cake (500 g)": {
+    "file": "sugarcrumb-i1",
+    "alt": "A wedge of dark chocolate truffle cake",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Red velvet cake (500 g)": {
+    "file": "sugarcrumb-i2",
+    "alt": "A small red velvet cake with cream and crumbs",
+    "large_w": 960,
+    "large_h": 540,
+    "small_w": 480,
+    "small_h": 270
+   },
+   "Pineapple cake (1 kg)": {
+    "file": "sugarcrumb-i3",
+    "alt": "A heart-shaped cream cake with fruit",
+    "large_w": 960,
+    "large_h": 827,
+    "small_w": 480,
+    "small_h": 414
+   },
+   "Butterscotch cake (1 kg)": {
+    "file": "sugarcrumb-i4",
+    "alt": "A round cake piped with caramel-coloured cream",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Photo cake (1 kg)": {
+    "file": "sugarcrumb-i5",
+    "alt": "A white cake with pink piped roses",
+    "large_w": 960,
+    "large_h": 432,
+    "small_w": 480,
+    "small_h": 216
+   },
+   "Cupcakes box of 6": {
+    "file": "sugarcrumb-i6",
+    "alt": "Cupcakes with cream cheese frosting and blueberries",
+    "large_w": 1200,
+    "large_h": 797,
+    "small_w": 480,
+    "small_h": 319
+   },
+   "Walnut brownies box of 6": {
+    "file": "sugarcrumb-i7",
+    "alt": "A chocolate brownie topped with nuts",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Dessert jar": {
+    "file": "sugarcrumb-i8",
+    "alt": "Chocolate dessert in glass bowls",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Chocolate chip cookies (12)": {
+    "file": "sugarcrumb-i9",
+    "alt": "A chocolate chip cookie",
+    "large_w": 960,
+    "large_h": 660,
+    "small_w": 480,
+    "small_h": 330
+   },
+   "Banana walnut loaf": {
+    "file": "sugarcrumb-i10",
+    "alt": "A whole banana walnut loaf on a cooling rack",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   }
+  },
+  "credits": [
+   {
+    "title": "Piece of chocolate cake on a white plate decorated with chocolate sauce",
+    "author": "Daria YakovlevaMinor edits made by Subsidiary account",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Red Velvet Cake Waldorf Astoria",
+    "author": "Hennem08",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_Velvet_Cake_Waldorf_Astoria.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Almond, Coconut, Chocolate cake - Lost in the Lanes 2025-07-08",
+    "author": "Andy Li",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Almond,_Coconut,_Chocolate_cake_-_Lost_in_the_Lanes_2025-07-08.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Chocolate chip cookies on cutting board",
+    "author": "Mshuang2",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chocolate_chip_cookies_on_cutting_board.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Banana bread loaf on a plate",
+    "author": "Orangetopic",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Banana_bread_loaf_on_a_plate.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Slice of chocolate cake at the office",
+    "author": "JIP",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Slice_of_chocolate_cake_at_the_office.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Red velvet cake at Cafe Funicular",
+    "author": "Misharim",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_velvet_cake_at_Cafe_Funicular.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Layered cake - Täytekakku C IMG 9422",
+    "author": "Anneli Salo",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Layered_cake_-_T%C3%A4ytekakku_C_IMG_9422.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Mother's birthday cake in birthday dinner",
+    "author": "Geoffreyrabbit",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mother%27s_birthday_cake_in_birthday_dinner.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "A birthday cake",
+    "author": "SuperSwift",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_birthday_cake.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Blueberry cupcakes w maple frosting (5757044402)",
+    "author": "Jessica Fiess-Hill",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Blueberry_cupcakes_w_maple_frosting_(5757044402).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Brownie IMG 001",
+    "author": "Phadke09",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brownie_IMG_001.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Brownies with Ice cream",
+    "author": "Dr. Chinchu C.",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brownies_with_Ice_cream.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Choc-Chip-Cookie",
+    "author": "Evan-Amos",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Choc-Chip-Cookie.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Banana bread loaf, October 2008",
+    "author": "Whitney",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Banana_bread_loaf,_October_2008.jpg",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ },
+ "sunita": {
+  "shop": [
+   {
+    "file": "sunita-s1",
+    "alt": "A South Indian meal of rice and many small dishes on a banana leaf",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   {
+    "file": "sunita-s2",
+    "alt": "A steel thali with dal, curries, rice, curd and chapati",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "sunita-s3",
+    "alt": "A thali with rotis, dal and vegetables",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "sunita-s4",
+    "alt": "A full thali with papad, rice and small bowls of curry",
+    "large_w": 960,
+    "large_h": 665,
+    "small_w": 480,
+    "small_h": 332
+   },
+   {
+    "file": "sunita-s5",
+    "alt": "Jars of homemade pickle",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   }
+  ],
+  "items": {
+   "Mini thali": {
+    "file": "sunita-i1",
+    "alt": "A thali with rice, dal, sabzi and papad",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Full thali": {
+    "file": "sunita-i2",
+    "alt": "A large thali with puris, rice and many small bowls",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Only lunch monthly plan": {
+    "file": "sunita-i3",
+    "alt": "A plate of rice, roti, dal and curry",
+    "large_w": 960,
+    "large_h": 1165,
+    "small_w": 480,
+    "small_h": 582
+   },
+   "Lunch + dinner monthly plan": {
+    "file": "sunita-i4",
+    "alt": "A round steel thali with rice and six small bowls",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Trial meal": {
+    "file": "sunita-i5",
+    "alt": "A thali with rice, paratha and curd",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   }
+  },
+  "credits": [
+   {
+    "title": "A Thali, famous South Indian meal served on a banana leaf",
+    "author": "Melanie M",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Thali,_famous_South_Indian_meal_served_on_a_banana_leaf.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Darjeeling, India, Indian Thali meal",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Darjeeling,_India,_Indian_Thali_meal.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "'8' A Thali, a traditional style of serving meal in India",
+    "author": "Seba Della y Sole Bossio",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%278%27_A_Thali,_a_traditional_style_of_serving_meal_in_India.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Veg Thali Meals",
+    "author": "Vis M",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Veg_Thali_Meals.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Three glass jars filled with homemade Indian pickles",
+    "author": "পাপৰি বৰা",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Three_glass_jars_filled_with_homemade_Indian_pickles.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Spicy Indian full meals",
+    "author": "Sneha G Gupta",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Spicy_Indian_full_meals.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "South Indian thali-Saravana bhawan-New Delhi-6",
+    "author": "Siva301in",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:South_Indian_thali-Saravana_bhawan-New_Delhi-6.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Wholesome Indian Home-Cooked Thali with Steamed Rice, Roti, Chicken Curry, Dal, and Cauliflower Fry",
+    "author": "Compassfoodie",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Wholesome_Indian_Home-Cooked_Thali_with_Steamed_Rice,_Roti,_Chicken_Curry,_Dal,_and_Cauliflower_Fry.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "'0' A thali, meal served in India",
+    "author": "J",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%270%27_A_thali,_meal_served_in_India.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Darjeeling, India, Indian Thali",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Darjeeling,_India,_Indian_Thali.jpg",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ },
+ "imran": {
+  "shop": [
+   {
+    "file": "imran-s1",
+    "alt": "Hands guiding printed cloth through a sewing machine",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   {
+    "file": "imran-s2",
+    "alt": "A tailor's measuring tape",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "imran-s3",
+    "alt": "Spools of coloured thread on fabric",
+    "large_w": 960,
+    "large_h": 540,
+    "small_w": 480,
+    "small_h": 270
+   },
+   {
+    "file": "imran-s4",
+    "alt": "Sewing red fabric on an overlock machine",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "imran-s5",
+    "alt": "A cloth measuring tape on yellow fabric",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   }
+  ],
+  "items": {},
+  "credits": [
+   {
+    "title": "A Tailor Sewing Clothes in Her Shop",
+    "author": "Meritkosy",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Tailor_Sewing_Clothes_in_Her_Shop.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Tape Measure Tailor Tape Measure 387277 Edited 2020 (49917401241)",
+    "author": "Tool Dude8mm",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tape_Measure_Tailor_Tape_Measure_387277_Edited_2020_(49917401241).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Needles with thread and beads",
+    "author": "Girlmath",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Needles_with_thread_and_beads.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Sewing a new cloth with polyester fabric 8",
+    "author": "Kambai Akau",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sewing_a_new_cloth_with_polyester_fabric_8.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Dornbirn-Ebnit-Tape measure-01ASD",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dornbirn-Ebnit-Tape_measure-01ASD.jpg",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ },
+ "zari": {
+  "shop": [
+   {
+    "file": "zari-s1",
+    "alt": "A red and gold lehenga with an embroidered blouse on a stand",
+    "large_w": 960,
+    "large_h": 1620,
+    "small_w": 480,
+    "small_h": 810
+   },
+   {
+    "file": "zari-s2",
+    "alt": "Rows of zari and sequin embroidered borders",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "zari-s3",
+    "alt": "A peacock embroidered on cream silk",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "zari-s4",
+    "alt": "Close-up of pink fabric with zari and sequin work",
+    "large_w": 960,
+    "large_h": 638,
+    "small_w": 480,
+    "small_h": 319
+   },
+   {
+    "file": "zari-s5",
+    "alt": "Embroidered floral borders in bright thread",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   }
+  ],
+  "items": {
+   "Blouse stitching": {
+    "file": "zari-i1",
+    "alt": "A gold silk blouse with embroidered sleeves",
+    "large_w": 960,
+    "large_h": 679,
+    "small_w": 480,
+    "small_h": 340
+   },
+   "Salwar suit stitching": {
+    "file": "zari-i2",
+    "alt": "Suits and dress fabric on rails in a shop",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Lehenga stitching": {
+    "file": "zari-i3",
+    "alt": "A bridal lehenga on a mannequin",
+    "large_w": 960,
+    "large_h": 1705,
+    "small_w": 480,
+    "small_h": 852
+   },
+   "Saree fall and pico": {
+    "file": "zari-i4",
+    "alt": "A needle with green thread on cloth",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Kurta stitching": {
+    "file": "zari-i5",
+    "alt": "A line drawing of a kurta",
+    "large_w": 960,
+    "large_h": 1017,
+    "small_w": 480,
+    "small_h": 508
+   },
+   "Shirt stitching": {
+    "file": "zari-i6",
+    "alt": "Hands sewing a seam on a machine",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Trouser stitching": {
+    "file": "zari-i7",
+    "alt": "A rolled measuring tape on cloth",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Hem and length alteration": {
+    "file": "zari-i8",
+    "alt": "A sewing machine foot stitching a hem",
+    "large_w": 960,
+    "large_h": 641,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Zip replacement": {
+    "file": "zari-i9",
+    "alt": "A machine needle over blue fabric beside scissors",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Take in / let out": {
+    "file": "zari-i10",
+    "alt": "Tailor's scissors, chalk and a measuring tape",
+    "large_w": 960,
+    "large_h": 642,
+    "small_w": 480,
+    "small_h": 321
+   },
+   "Hand embroidery": {
+    "file": "zari-i11",
+    "alt": "Hand-embroidered purple flowers on cloth",
+    "large_w": 960,
+    "large_h": 1280,
+    "small_w": 480,
+    "small_h": 640
+   }
+  },
+  "credits": [
+   {
+    "title": "Ghagra ensemble from India, 20th century, Honolulu Museum of Art",
+    "author": "Hiart",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ghagra_ensemble_from_India,_20th_century,_Honolulu_Museum_of_Art.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Collection of Georgian headgear. Embroidery, golden thread. XVIII-XIX cc. (2)",
+    "author": "Art Palace",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Collection_of_Georgian_headgear._Embroidery,_golden_thread._XVIII-XIX_cc._(2).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Embroidery on a saree 01",
+    "author": "Kritzolina",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Embroidery_on_a_saree_01.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Pink dress with embroidery, detail, Crafts Museum, New Delhi",
+    "author": "Yann (talk)",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pink_dress_with_embroidery,_detail,_Crafts_Museum,_New_Delhi.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Collection of Georgian headgear. Embroidery, golden thread. XVIII-XIX cc",
+    "author": "Art Palace",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Collection_of_Georgian_headgear._Embroidery,_golden_thread._XVIII-XIX_cc.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Aari work blouse tamil traditional dress saree",
+    "author": "Padma Chinapaiyan",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Aari_work_blouse_tamil_traditional_dress_saree.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Dilli Haat Kurta Shop",
+    "author": "Pallav.journo",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dilli_Haat_Kurta_Shop.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Close-up of a red velvet lehenga with intricate gold embroidery, featuring a choli and a flowing skirt",
+    "author": "Iwaqarhashmi",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_a_red_velvet_lehenga_with_intricate_gold_embroidery,_featuring_a_choli_and_a_flowing_skirt.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Knot on embroidery thread",
+    "author": "Albarubescens",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Knot_on_embroidery_thread.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Kurta - Mens",
+    "author": "Veera.sj",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kurta_-_Mens.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "African tailor sewing a leather bag",
+    "author": "Wuzyprod",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:African_tailor_sewing_a_leather_bag.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Dornbirn-Ebnit-Tape measure-02ASD",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dornbirn-Ebnit-Tape_measure-02ASD.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Tailor sewing machine",
+    "author": "Sajid213",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tailor_sewing_machine.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "A sewing machine needle on pink & white fabric",
+    "author": "Stch2022",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_sewing_machine_needle_on_pink_%26_white_fabric.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Tailor´s shop - Werkstatt 2",
+    "author": "Wolfgang Sauber",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tailor%C2%B4s_shop_-_Werkstatt_2.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Brazilian Embroidery Flowers",
+    "author": "TrudiJ",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brazilian_Embroidery_Flowers.jpg",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ },
+ "ember": {
+  "shop": [
+   {
+    "file": "ember-s1",
+    "alt": "Three lit candles reflected on a dark table",
+    "large_w": 960,
+    "large_h": 676,
+    "small_w": 480,
+    "small_h": 338
+   },
+   {
+    "file": "ember-s2",
+    "alt": "Candles setting in their moulds",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   {
+    "file": "ember-s3",
+    "alt": "Handmade candles of different sizes",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   {
+    "file": "ember-s4",
+    "alt": "Lit clay diyas in the dark",
+    "large_w": 960,
+    "large_h": 632,
+    "small_w": 480,
+    "small_h": 316
+   },
+   {
+    "file": "ember-s5",
+    "alt": "A lit beeswax candle",
+    "large_w": 960,
+    "large_h": 709,
+    "small_w": 480,
+    "small_h": 354
+   }
+  ],
+  "items": {
+   "Lavender clay jar": {
+    "file": "ember-i1",
+    "alt": "A white candle in a glass jar against lilac",
+    "large_w": 960,
+    "large_h": 1707,
+    "small_w": 480,
+    "small_h": 854
+   },
+   "Sandalwood clay jar": {
+    "file": "ember-i2",
+    "alt": "Two white poured candles",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Rose and oud clay jar": {
+    "file": "ember-i3",
+    "alt": "Red ribbed candles, lit",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Mini tin trio": {
+    "file": "ember-i4",
+    "alt": "Coloured candles in small tins",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Diwali diya set": {
+    "file": "ember-i5",
+    "alt": "A lit clay diya",
+    "large_w": 960,
+    "large_h": 797,
+    "small_w": 480,
+    "small_h": 398
+   },
+   "Pillar candle": {
+    "file": "ember-i6",
+    "alt": "A row of white pillar candles",
+    "large_w": 960,
+    "large_h": 661,
+    "small_w": 480,
+    "small_h": 330
+   },
+   "Tealights (12)": {
+    "file": "ember-i7",
+    "alt": "Lit tealights in the dark",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   }
+  },
+  "credits": [
+   {
+    "title": "Манастир Моштаница-капела за паљење свећа (Moštanica Monastery, chapel for lighting candles)",
+    "author": "Petar Milošević",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D0%BD%D0%B0%D1%81%D1%82%D0%B8%D1%80_%D0%9C%D0%BE%D1%88%D1%82%D0%B0%D0%BD%D0%B8%D1%86%D0%B0-%D0%BA%D0%B0%D0%BF%D0%B5%D0%BB%D0%B0_%D0%B7%D0%B0_%D0%BF%D0%B0%D1%99%D0%B5%D1%9A%D0%B5_%D1%81%D0%B2%D0%B5%D1%9B%D0%B0_(Mo%C5%A1tanica_Monastery,_chapel_for_lighting_candles).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Candlemaking, candle molds, poured candles",
+    "author": "WillieWax",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Candlemaking,_candle_molds,_poured_candles.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Handmade Pillar Candles 02",
+    "author": "Indrajit Das",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Handmade_Pillar_Candles_02.jpeg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Diwali Oil lamps Darjeeling",
+    "author": "Benoy",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Diwali_Oil_lamps_Darjeeling.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Wax candles lit",
+    "author": "Titus Tscharntke",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Wax_candles_lit.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Candle With Gold Stand",
+    "author": "Amicageniale01",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Candle_With_Gold_Stand.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Handmade Pillar Candles 01",
+    "author": "Indrajit Das",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Handmade_Pillar_Candles_01.jpeg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Candle arrangement",
+    "author": "WillieWax",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Candle_arrangement.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Soy tealight candles",
+    "author": "lindsay.dee.bunny",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Soy_tealight_candles.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "DiwaliOilLampCrop",
+    "author": "Arne Hückelheim",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:DiwaliOilLampCrop.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Interior of Reglerkirche, Erfurt 01",
+    "author": "Kritzolina",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Interior_of_Reglerkirche,_Erfurt_01.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Blue, white, red candles in prayer for people affected by the November 2015 Paris attacks (22974591656)",
+    "author": "Ashley Steel from San Diego, USA",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Blue,_white,_red_candles_in_prayer_for_people_affected_by_the_November_2015_Paris_attacks_(22974591656).jpg",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ },
+ "giftgarden": {
+  "shop": [
+   {
+    "file": "giftgarden-s1",
+    "alt": "A festive gift tray decorated with ribbons and roses",
+    "large_w": 960,
+    "large_h": 960,
+    "small_w": 480,
+    "small_h": 480
+   },
+   {
+    "file": "giftgarden-s2",
+    "alt": "A box of assorted Indian sweets",
+    "large_w": 960,
+    "large_h": 639,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "giftgarden-s3",
+    "alt": "A platter of colourful barfi and sweets",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "giftgarden-s4",
+    "alt": "Lit diyas on a wooden floor",
+    "large_w": 960,
+    "large_h": 916,
+    "small_w": 480,
+    "small_h": 458
+   },
+   {
+    "file": "giftgarden-s5",
+    "alt": "A pink gift box tied with a bow",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   }
+  ],
+  "items": {
+   "Diwali dry fruit hamper": {
+    "file": "giftgarden-i1",
+    "alt": "A tray of almonds and cashews",
+    "large_w": 960,
+    "large_h": 959,
+    "small_w": 480,
+    "small_h": 480
+   },
+   "Diwali sweets and diya box": {
+    "file": "giftgarden-s2",
+    "alt": "A box of assorted Indian sweets",
+    "large_w": 960,
+    "large_h": 639,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Festive thali hamper": {
+    "file": "giftgarden-i3",
+    "alt": "A puja thali with a lit diya, sweets and kumkum",
+    "large_w": 960,
+    "large_h": 716,
+    "small_w": 480,
+    "small_h": 358
+   },
+   "Rakhi gift box": {
+    "file": "giftgarden-i4",
+    "alt": "A beaded rakhi with red thread",
+    "large_w": 960,
+    "large_h": 960,
+    "small_w": 480,
+    "small_h": 480
+   },
+   "Wedding return gift (per piece)": {
+    "file": "giftgarden-i5",
+    "alt": "A small silver gift box",
+    "large_w": 960,
+    "large_h": 728,
+    "small_w": 480,
+    "small_h": 364
+   },
+   "Wedding welcome kit": {
+    "file": "giftgarden-i6",
+    "alt": "Gift baskets wrapped in cellophane with bows",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Birthday surprise box": {
+    "file": "giftgarden-i7",
+    "alt": "A gift wrapped in blue paper with a red ribbon",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Baby shower hamper": {
+    "file": "giftgarden-s5",
+    "alt": "A pink gift box tied with a bow",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   }
+  },
+  "credits": [
+   {
+    "title": "Engagement gifts basket (01)",
+    "author": "Moheen Reeyad",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Engagement_gifts_basket_(01).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Sweets Diwali Mithai India",
+    "author": "Krista",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sweets_Diwali_Mithai_India.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Diwali sweets India 2009",
+    "author": "robertsharp",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Diwali_sweets_India_2009.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Diwali Diyas 2",
+    "author": "Alokjain19883105",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Diwali_Diyas_2.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Open Pink Gifft Box with White Ribbon",
+    "author": "Jpquidores",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Open_Pink_Gifft_Box_with_White_Ribbon.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Karışık kuruyemiş",
+    "author": "Samizambak",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kar%C4%B1%C5%9F%C4%B1k_kuruyemi%C5%9F.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Rakshabandhan Poojan Thali 01",
+    "author": "Suyash.dwivedi",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rakshabandhan_Poojan_Thali_01.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Raksha02",
+    "author": "Suyash Dwivedi",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Raksha02.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Ribbon Box, ca. 1915 (CH 420577177)",
+    "author": "Unknown artistUnknown artist",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Ribbon_Box,_ca._1915_(CH_420577177).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Gift baskets on a table (12001051855)",
+    "author": "Isles Yacht Club",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gift_baskets_on_a_table_(12001051855).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Gift (4344132308)",
+    "author": "Praveen from Bangalore, India",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gift_(4344132308).jpg",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ },
+ "greencorner": {
+  "shop": [
+   {
+    "file": "greencorner-s1",
+    "alt": "Succulents in bright yellow, blue and red pots",
+    "large_w": 960,
+    "large_h": 641,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "greencorner-s2",
+    "alt": "Zebra haworthia succulents in terracotta pots",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "greencorner-s3",
+    "alt": "Hand-painted terracotta pots in a row",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "greencorner-s4",
+    "alt": "A window box planted with succulents",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "greencorner-s5",
+    "alt": "A plant nursery stall full of potted plants",
+    "large_w": 960,
+    "large_h": 539,
+    "small_w": 480,
+    "small_h": 270
+   }
+  ],
+  "items": {
+   "Jade plant": {
+    "file": "greencorner-i1",
+    "alt": "A small jade plant in a square pot",
+    "large_w": 960,
+    "large_h": 1215,
+    "small_w": 480,
+    "small_h": 608
+   },
+   "Snake plant": {
+    "file": "greencorner-i2",
+    "alt": "A young snake plant in a pot",
+    "large_w": 960,
+    "large_h": 1158,
+    "small_w": 480,
+    "small_h": 579
+   },
+   "Money plant in glass jar": {
+    "file": "greencorner-i3",
+    "alt": "A money plant growing in a glass jar of water",
+    "large_w": 960,
+    "large_h": 910,
+    "small_w": 480,
+    "small_h": 455
+   },
+   "Succulent trio": {
+    "file": "greencorner-i4",
+    "alt": "Three kinds of succulents in a white bowl",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Cactus mix pot": {
+    "file": "greencorner-i5",
+    "alt": "Round cacti in pots",
+    "large_w": 960,
+    "large_h": 1295,
+    "small_w": 480,
+    "small_h": 648
+   },
+   "Herb seed kit": {
+    "file": "greencorner-i6",
+    "alt": "Seedlings in small pots of soil",
+    "large_w": 960,
+    "large_h": 637,
+    "small_w": 480,
+    "small_h": 318
+   },
+   "Organic potting mix 2 kg": {
+    "file": "greencorner-i7",
+    "alt": "Potting mix with a garden trowel",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   }
+  },
+  "credits": [
+   {
+    "title": "Colorful succulent pots on display at a local garden market in spring",
+    "author": "Shixart1985",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Colorful_succulent_pots_on_display_at_a_local_garden_market_in_spring.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Potted Succulents (Unsplash)",
+    "author": "Noom Peerapong imnoom",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Potted_Succulents_(Unsplash).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Potted plants in Shilparamam 02",
+    "author": "Kritzolina",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Potted_plants_in_Shilparamam_02.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Pot with Cactaceae 2017",
+    "author": "Jopparn",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pot_with_Cactaceae_2017.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Plant nursery, Tram stop 1897 (now a bus stop), Surabaya, 2025 (01)",
+    "author": "Bahnfrend",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Plant_nursery,_Tram_stop_1897_(now_a_bus_stop),_Surabaya,_2025_(01).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Crassula ovata + Florero",
+    "author": "Arch. Attilio Mileto - attilio.mileto@florero.net",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Crassula_ovata_%2B_Florero.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Young snake plant (Sansevieria) in pot",
+    "author": "999real",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Young_snake_plant_(Sansevieria)_in_pot.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Golden Pothos (Money Plant)",
+    "author": "Kuttykrishnan Photos",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Pothos_(Money_Plant).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Succulent Neighbors",
+    "author": "TylaLyn",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Succulent_Neighbors.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Cactus on the Pots by Sankar",
+    "author": "Sankar 1995",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cactus_on_the_Pots_by_Sankar.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Koriander (Coriandrum sativum) Topfkräuter Produktion--Josef Schlaghecken",
+    "author": "Schlaghecken Josef",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Koriander_(Coriandrum_sativum)_Topfkr%C3%A4uter_Produktion--Josef_Schlaghecken.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Trowel",
+    "author": "Neslihan Gunaydin",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Trowel.jpg",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ },
+ "prana": {
+  "shop": [
+   {
+    "file": "prana-s1",
+    "alt": "Two people holding yoga poses on a terrace above a river, mountains behind",
+    "large_w": 960,
+    "large_h": 1280,
+    "small_w": 480,
+    "small_h": 640
+   },
+   {
+    "file": "prana-s2",
+    "alt": "Hands pressed into a grey yoga mat",
+    "large_w": 960,
+    "large_h": 641,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "prana-s3",
+    "alt": "Two people meditating on a deck above a green valley",
+    "large_w": 960,
+    "large_h": 439,
+    "small_w": 480,
+    "small_h": 220
+   },
+   {
+    "file": "prana-s4",
+    "alt": "An open pavilion with a marble floor beside the sea",
+    "large_w": 960,
+    "large_h": 600,
+    "small_w": 480,
+    "small_h": 300
+   },
+   {
+    "file": "prana-s5",
+    "alt": "Rolled cotton yoga mats in earthy colours",
+    "large_w": 960,
+    "large_h": 480,
+    "small_w": 480,
+    "small_h": 240
+   },
+   {
+    "file": "prana-s6",
+    "alt": "People sitting in meditation on a lawn by the water at dawn",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   }
+  ],
+  "items": {
+   "Drop-in class": {
+    "file": "prana-i1",
+    "alt": "A yoga class stretching with arms raised",
+    "large_w": 960,
+    "large_h": 663,
+    "small_w": 480,
+    "small_h": 332
+   },
+   "10-class pack": {
+    "file": "prana-i2",
+    "alt": "Students in a side stretch in a bright studio",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Monthly unlimited pass": {
+    "file": "prana-s6",
+    "alt": "People sitting in meditation on a lawn by the water at dawn",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   "Beginners' 4-week course": {
+    "file": "prana-i4",
+    "alt": "Rolling out a purple yoga mat on a wooden floor",
+    "large_w": 960,
+    "large_h": 1438,
+    "small_w": 480,
+    "small_h": 719
+   },
+   "Pranayama and meditation": {
+    "file": "prana-s3",
+    "alt": "Two people meditating on a deck above a green valley",
+    "large_w": 960,
+    "large_h": 439,
+    "small_w": 480,
+    "small_h": 220
+   },
+   "Handwoven cotton mat": {
+    "file": "prana-i6",
+    "alt": "Handwoven cotton mats rolled and tied, in bright colours",
+    "large_w": 960,
+    "large_h": 480,
+    "small_w": 480,
+    "small_h": 240
+   }
+  },
+  "credits": [
+   {
+    "title": "Kundalini Yoga Class near the bank of ganga river",
+    "author": "Real happiness kundalini",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kundalini_Yoga_Class_near_the_bank_of_ganga_river.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Closeup of the woman on a yoga mat stretching her hips. (50398220748)",
+    "author": "Nenad Stojkovic",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Closeup_of_the_woman_on_a_yoga_mat_stretching_her_hips._(50398220748).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "The Views From Your Private Yoga Studio (194407539)",
+    "author": "Bali Real Estate",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Views_From_Your_Private_Yoga_Studio_(194407539).jpeg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Meditation Centre, NISER",
+    "author": "Amiwins",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Meditation_Centre,_NISER.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Cotton Yoga Mats",
+    "author": "Sha89sha",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cotton_Yoga_Mats.png",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Group meditation by East Coast Beach, Singapore",
+    "author": "Zcognito",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Group_meditation_by_East_Coast_Beach,_Singapore.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Naam Yoga LA Class",
+    "author": "Drmirshak",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Naam_Yoga_LA_Class.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "LRMC Yoga Class (8727547)",
+    "author": "Travis Jones",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:LRMC_Yoga_Class_(8727547).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Yogi unrolling yoga mat on the floor. (50214718967)",
+    "author": "Nenad Stojkovic",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Yogi_unrolling_yoga_mat_on_the_floor._(50214718967).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Yoga mats",
+    "author": "Sha89sha",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Yoga_mats.png",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ },
+ "mitti": {
+  "shop": [
+   {
+    "file": "mitti-s1",
+    "alt": "Hands shaping a pot on a potter's wheel",
+    "large_w": 960,
+    "large_h": 1440,
+    "small_w": 480,
+    "small_h": 720
+   },
+   {
+    "file": "mitti-s2",
+    "alt": "A dark glazed vase with a pale brushed flower",
+    "large_w": 960,
+    "large_h": 1242,
+    "small_w": 480,
+    "small_h": 621
+   },
+   {
+    "file": "mitti-s3",
+    "alt": "A green glazed plate with a leaf pattern",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   },
+   {
+    "file": "mitti-s4",
+    "alt": "Earthen bowls on a table",
+    "large_w": 960,
+    "large_h": 308,
+    "small_w": 480,
+    "small_h": 154
+   },
+   {
+    "file": "mitti-s5",
+    "alt": "Throwing a tall pot on the wheel",
+    "large_w": 960,
+    "large_h": 1440,
+    "small_w": 480,
+    "small_h": 720
+   }
+  ],
+  "items": {
+   "Speckled stoneware mug": {
+    "file": "mitti-i1",
+    "alt": "Two orange glazed mugs with painted leaves and spirals",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Pair of chai cups": {
+    "file": "mitti-i2",
+    "alt": "Slip-painted jugs and mugs in warm orange",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Serving bowl": {
+    "file": "mitti-i3",
+    "alt": "A shallow bowl with a painted flower",
+    "large_w": 960,
+    "large_h": 980,
+    "small_w": 480,
+    "small_h": 490
+   },
+   "Breakfast bowls (set of 2)": {
+    "file": "mitti-s4",
+    "alt": "Earthen bowls on a table",
+    "large_w": 960,
+    "large_h": 308,
+    "small_w": 480,
+    "small_h": 154
+   },
+   "Bud vase": {
+    "file": "mitti-i5",
+    "alt": "A slender pale blue vase with painted branches",
+    "large_w": 960,
+    "large_h": 2164,
+    "small_w": 480,
+    "small_h": 1082
+   },
+   "Tall glazed vase": {
+    "file": "mitti-i6",
+    "alt": "A blue glazed vase painted with large leaves",
+    "large_w": 960,
+    "large_h": 1329,
+    "small_w": 480,
+    "small_h": 664
+   }
+  },
+  "credits": [
+   {
+    "title": "Pottery at the Chokhi Dhani Resort Panchkula 25",
+    "author": "Kritzolina",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pottery_at_the_Chokhi_Dhani_Resort_Panchkula_25.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Korea, Goryeo period - Iron-glazed Prunus Vase with Inlaid Floral Design - 1961.270 - Cleveland Museum of Art",
+    "author": "",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Korea,_Goryeo_period_-_Iron-glazed_Prunus_Vase_with_Inlaid_Floral_Design_-_1961.270_-_Cleveland_Museum_of_Art.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Bowl (AM 1998.32.8-1)",
+    "author": "Handcraft Pottery Limited; O C Stephens (New Zealander, b.1896, d.1980)",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bowl_(AM_1998.32.8-1).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Group of bowls found at Cleethorpes foreshore (FindID 568904)",
+    "author": "North Lincolnshire Museum, Martin Foreman, 2013-07-16 15:11:56",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Group_of_bowls_found_at_Cleethorpes_foreshore_(FindID_568904).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Pottery at the Chokhi Dhani Resort Panchkula 29",
+    "author": "Kritzolina",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pottery_at_the_Chokhi_Dhani_Resort_Panchkula_29.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "02024 1942 Mid-twentieth pottery from Bielany, Zasole",
+    "author": "Silar",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:02024_1942_Mid-twentieth_pottery_from_Bielany,_Zasole.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "02024 1943 Mid-twentieth pottery from Bielany, Zasole",
+    "author": "Silar",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:02024_1943_Mid-twentieth_pottery_from_Bielany,_Zasole.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Bowl from Tell Aprachiyah, Iraq. The bowl was found fragmented, and the pieces were scattered over the floor before the building was slight. 6000-5000 BCE. British Museum",
+    "author": "Osama Shukir Muhammed Amin FRCP(Glasg)",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bowl_from_Tell_Aprachiyah,_Iraq._The_bowl_was_found_fragmented,_and_the_pieces_were_scattered_over_the_floor_before_the_building_was_slight._6000-5000_BCE._British_Museum.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Vase by John Bennett, 1878, painted and glazed earthenware, Saint Louis Art Museum",
+    "author": "Hiart",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vase_by_John_Bennett,_1878,_painted_and_glazed_earthenware,_Saint_Louis_Art_Museum.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Ceramic wall vase with uranium glaze",
+    "author": "Dozymetr",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ceramic_wall_vase_with_uranium_glaze.jpg",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ },
+ "chapter": {
+  "shop": [
+   {
+    "file": "chapter-s1",
+    "alt": "Floor-to-ceiling shelves in a small, crowded bookshop",
+    "large_w": 960,
+    "large_h": 1280,
+    "small_w": 480,
+    "small_h": 640
+   },
+   {
+    "file": "chapter-s2",
+    "alt": "A stack of old leather-bound books",
+    "large_w": 960,
+    "large_h": 894,
+    "small_w": 480,
+    "small_h": 447
+   },
+   {
+    "file": "chapter-s3",
+    "alt": "Shelves of old hardbacks with faded spines",
+    "large_w": 960,
+    "large_h": 717,
+    "small_w": 480,
+    "small_h": 358
+   },
+   {
+    "file": "chapter-s4",
+    "alt": "Heaps of second-hand books in a shop",
+    "large_w": 960,
+    "large_h": 640,
+    "small_w": 480,
+    "small_h": 320
+   },
+   {
+    "file": "chapter-s5",
+    "alt": "An open antique book with a printed title page",
+    "large_w": 960,
+    "large_h": 720,
+    "small_w": 480,
+    "small_h": 360
+   }
+  ],
+  "items": {
+   "Mystery bundle of three": {
+    "file": "chapter-i1",
+    "alt": "A stack of three old hardback books",
+    "large_w": 960,
+    "large_h": 986,
+    "small_w": 480,
+    "small_h": 493
+   },
+   "Indian classics bundle": {
+    "file": "chapter-i2",
+    "alt": "A stack of four cloth-bound books",
+    "large_w": 960,
+    "large_h": 930,
+    "small_w": 480,
+    "small_h": 465
+   },
+   "Children's picture books (5)": {
+    "file": "chapter-i3",
+    "alt": "Hands holding an open book",
+    "large_w": 960,
+    "large_h": 1438,
+    "small_w": 480,
+    "small_h": 719
+   },
+   "Pre-loved paperback": {
+    "file": "chapter-i4",
+    "alt": "Paperbacks on a desk under a reading lamp",
+    "large_w": 960,
+    "large_h": 641,
+    "small_w": 480,
+    "small_h": 320
+   },
+   "Hardback in good condition": {
+    "file": "chapter-i5",
+    "alt": "Old hardbacks stacked on a table",
+    "large_w": 960,
+    "large_h": 1000,
+    "small_w": 480,
+    "small_h": 500
+   }
+  },
+  "credits": [
+   {
+    "title": "Interior of the Paperback Bookshop May 2023",
+    "author": "Nick-D",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Interior_of_the_Paperback_Bookshop_May_2023.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Old Books 02",
+    "author": "Ch. Maderthoner",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Old_Books_02.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Book Store in Kabul (5274518186)",
+    "author": "Peretz Partensky from San Francisco, USA",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Book_Store_in_Kabul_(5274518186).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Old books (Unsplash)",
+    "author": "Eli Francis elifrancis",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Old_books_(Unsplash).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "C188b178 05",
+    "author": "Southwold1966",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:C188b178_05.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Old Books 01",
+    "author": "Ch. Maderthoner",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Old_Books_01.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Old Books 05",
+    "author": "Ch. Maderthoner",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Old_Books_05.JPG",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Child reading a book while sitting on a soft surface",
+    "author": "Shixart1985",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Child_reading_a_book_while_sitting_on_a_soft_surface.jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Books in stack with lamps (Unsplash)",
+    "author": "chuttersnap chuttersnap",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Books_in_stack_with_lamps_(Unsplash).jpg",
+    "changes": "resized, converted to WebP"
+   },
+   {
+    "title": "Old Books 04",
+    "author": "Ch. Maderthoner",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Old_Books_04.JPG",
+    "changes": "resized, converted to WebP"
+   }
+  ]
+ }
+}

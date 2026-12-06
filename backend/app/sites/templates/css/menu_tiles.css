@@ -1,0 +1,16 @@
+  /* S23 Tiles: photo-first, like a shop window. Name in the headline face, price and Add under it. */
+  .items { display: grid; gap: 26px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 1120px) { .items { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "thumb thumb" "main main" "price qty";
+    grid-template-rows: auto 1fr auto; gap: 8px 8px; align-items: end; }
+  .item .thumb { grid-area: thumb; aspect-ratio: 4 / 5; border-radius: var(--radius-sm); overflow: hidden; background: var(--soft); }
+  .item .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .item:hover .thumb img { transform: scale(1.04); }
+  .item-main { grid-area: main; align-self: start; padding-top: 2px; }
+  .item .name { font: 400 clamp(17px, 2.2vw, 20px)/1.2 var(--display); }
+  .item .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .item .price { grid-area: price; margin: 0; } .item .qty { grid-area: qty; }
+  .item .item-photo, .item .leader { display: none; }
+  .item.chosen .thumb { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .item .qty .btn-sm { padding: 6px 14px; }
+  @media (max-width: 480px) { .item { grid-template-areas: "thumb thumb" "main main" "price price" "qty qty"; } }

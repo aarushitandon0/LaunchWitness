@@ -1,4 +1,4 @@
-"""S21 STEP 5: eight demo shops (every look has at least one) and the landing page's strip that links to them.
+"""S21 STEP 5: demo shops (every look has at least one; S23: eleven, one per look) and the landing page's strip that links to them.
 Kept apart from the S21 item tests so these commits can be merged on their own."""
 
 import json
@@ -20,7 +20,7 @@ def raw(name: str) -> dict:
 
 
 def test_every_look_has_a_demo_and_every_demo_its_own_motif():
-    assert 6 <= len(NAMES) <= 8
+    assert len(NAMES) == len(themes.THEME_KEYS)  # S23: one demo per look (eleven)
     looks = {themes.resolve(demo.demo_shop(n))[0].key for n in NAMES}
     assert looks == set(themes.THEME_KEYS)
     sigs = [motifs.signature(themes.resolve(demo.demo_shop(n))[0].key, demo.demo_shop(n).name, demo.demo_shop(n).motif,

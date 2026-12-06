@@ -5,7 +5,7 @@
   .js .q.chosen .step { display: inline-flex; }
   #menu .item.has-opts { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main price" "qty qty"; row-gap: 10px; }
   #menu .item.has-opts.has-photo { grid-template-columns: 76px minmax(0, 1fr) auto; grid-template-areas: "photo main price" "qty qty qty"; }
-  #menu.menu-cards .item.has-opts, #menu.menu-cards .item.has-opts.has-photo { grid-template-columns: minmax(0, 1fr) auto;
+  #menu.menu-cards .item.has-opts, #menu.menu-cards .item.has-opts.has-photo, #menu.menu-tiles .item.has-opts, #menu.menu-tiles .item.has-opts.has-photo { grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "thumb thumb" "main main" "price price" "qty qty"; grid-template-rows: auto 1fr auto auto; }
   .qty.opts { display: grid; gap: 6px; width: 100%; }
   .qty .opts-h { margin: 0; font-size: 13px; font-weight: 650; color: var(--muted); }

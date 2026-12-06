@@ -37,6 +37,7 @@ ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/demo/{name}"): PUBLIC,
     ("GET", "/demo/{name}/privacy"): PUBLIC,
     ("GET", "/demo/{name}/whatsapp"): PUBLIC,  # S22: plain "this is a demo" page; no number, no WhatsApp
+    ("GET", "/demo/{name}/photos/{file}"): PUBLIC,  # S23: the demo shops' openly licensed sample photos (fixed names)
     ("POST", "/demo/{name}/order"): PUBLIC,
     # --- sign-in ---
     ("POST", "/api/auth/request-link"): PUBLIC,

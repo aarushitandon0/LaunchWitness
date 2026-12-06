@@ -1,0 +1,583 @@
+{
+ "meera": {
+  "shop": [
+   {
+    "title": "File:Bløtkake.jpg",
+    "alt": "A round cream cake topped with fresh raspberries and mint"
+   },
+   {
+    "title": "File:Blueberry cupcakes w maple frosting (5757044402).jpg",
+    "alt": "Cupcakes with cream cheese frosting and blueberries"
+   },
+   {
+    "title": "File:Birthday Cake Bloomsburg, Pennsylvania.jpg",
+    "alt": "A celebration cake covered in piped buttercream roses"
+   },
+   {
+    "title": "File:Vegan chocolate cake with sliced strawberries.jpg",
+    "alt": "A chocolate tart topped with sliced strawberries"
+   },
+   {
+    "title": "File:Chocolate brownies without table.jpg",
+    "alt": "Squares of chocolate fudge brownie on a plate"
+   }
+  ],
+  "items": {
+   "Chocolate truffle cake": {
+    "title": "File:Baileys Chocolate Cake - Cafe Coho 2026-01-08.jpg",
+    "alt": "A slice of layered chocolate cake with cream"
+   },
+   "Pineapple cake": {
+    "title": "File:Layered cake with cream.JPG",
+    "alt": "A round cake covered in white cream"
+   },
+   "Red velvet cake with cream cheese": {
+    "title": "File:Red velvet cake slice.jpg",
+    "alt": "A slice of red velvet cake with cream cheese frosting"
+   },
+   "Rasmalai cake": {
+    "title": "File:Bringebærbløtkake.JPG",
+    "alt": "A cream cake decorated with berries and chocolate"
+   },
+   "Cupcakes box of 6": {
+    "title": "File:Engagement cupcakes with chocolate frosting and pink decorations.jpg",
+    "alt": "Chocolate cupcakes with piped frosting and sugar toppers"
+   },
+   "Brownies box of 9": {
+    "title": "File:Chocolate brownies without table.jpg",
+    "alt": "Squares of chocolate fudge brownie on a plate"
+   },
+   "Photo print on cake": {
+    "title": "File:Birthday cake 3.jpg",
+    "alt": "A birthday cake with a printed picture on top"
+   },
+   "Theme topper": {
+    "title": "File:A birthday cake in West Bengal, India.jpg",
+    "alt": "A chocolate cake with a Happy Birthday topper"
+   }
+  }
+ },
+ "sugarcrumb": {
+  "shop": [
+   {
+    "title": "File:Piece of chocolate cake on a white plate decorated with chocolate sauce.jpg",
+    "alt": "A plated slice of layered cake with cocoa and chocolate drizzle"
+   },
+   {
+    "title": "File:Red Velvet Cake Waldorf Astoria.jpg",
+    "alt": "A slice of dark chocolate layer cake with a red sauce"
+   },
+   {
+    "title": "File:Almond, Coconut, Chocolate cake - Lost in the Lanes 2025-07-08.jpg",
+    "alt": "A slice of almond and chocolate cake with a fork"
+   },
+   {
+    "title": "File:Chocolate chip cookies on cutting board.jpg",
+    "alt": "Chocolate chip cookies on a board"
+   },
+   {
+    "title": "File:Banana bread loaf on a plate.jpg",
+    "alt": "A sliced banana loaf"
+   }
+  ],
+  "items": {
+   "Chocolate truffle cake (500 g)": {
+    "title": "File:Slice of chocolate cake at the office.jpg",
+    "alt": "A wedge of dark chocolate truffle cake"
+   },
+   "Red velvet cake (500 g)": {
+    "title": "File:Red velvet cake at Cafe Funicular.jpg",
+    "alt": "A small red velvet cake with cream and crumbs"
+   },
+   "Pineapple cake (1 kg)": {
+    "title": "File:Layered cake - Täytekakku C IMG 9422.JPG",
+    "alt": "A heart-shaped cream cake with fruit"
+   },
+   "Butterscotch cake (1 kg)": {
+    "title": "File:Mother's birthday cake in birthday dinner.jpg",
+    "alt": "A round cake piped with caramel-coloured cream"
+   },
+   "Photo cake (1 kg)": {
+    "title": "File:A birthday cake.jpg",
+    "alt": "A white cake with pink piped roses"
+   },
+   "Cupcakes box of 6": {
+    "title": "File:Blueberry cupcakes w maple frosting (5757044402).jpg",
+    "alt": "Cupcakes with cream cheese frosting and blueberries"
+   },
+   "Walnut brownies box of 6": {
+    "title": "File:Brownie IMG 001.jpg",
+    "alt": "A chocolate brownie topped with nuts"
+   },
+   "Dessert jar": {
+    "title": "File:Brownies with Ice cream.jpg",
+    "alt": "Chocolate dessert in glass bowls"
+   },
+   "Chocolate chip cookies (12)": {
+    "title": "File:Choc-Chip-Cookie.jpg",
+    "alt": "A chocolate chip cookie"
+   },
+   "Banana walnut loaf": {
+    "title": "File:Banana bread loaf, October 2008.jpg",
+    "alt": "A whole banana walnut loaf on a cooling rack"
+   }
+  }
+ },
+ "sunita": {
+  "shop": [
+   {
+    "title": "File:A Thali, famous South Indian meal served on a banana leaf.jpg",
+    "alt": "A South Indian meal of rice and many small dishes on a banana leaf"
+   },
+   {
+    "title": "File:Darjeeling, India, Indian Thali meal.jpg",
+    "alt": "A steel thali with dal, curries, rice, curd and chapati"
+   },
+   {
+    "title": "File:'8' A Thali, a traditional style of serving meal in India.jpg",
+    "alt": "A thali with rotis, dal and vegetables"
+   },
+   {
+    "title": "File:Veg Thali Meals.jpg",
+    "alt": "A full thali with papad, rice and small bowls of curry"
+   },
+   {
+    "title": "File:Three glass jars filled with homemade Indian pickles.jpg",
+    "alt": "Jars of homemade pickle"
+   }
+  ],
+  "items": {
+   "Mini thali": {
+    "title": "File:Spicy Indian full meals.jpg",
+    "alt": "A thali with rice, dal, sabzi and papad"
+   },
+   "Full thali": {
+    "title": "File:South Indian thali-Saravana bhawan-New Delhi-6.jpg",
+    "alt": "A large thali with puris, rice and many small bowls"
+   },
+   "Only lunch monthly plan": {
+    "title": "File:Wholesome Indian Home-Cooked Thali with Steamed Rice, Roti, Chicken Curry, Dal, and Cauliflower Fry.jpg",
+    "alt": "A plate of rice, roti, dal and curry"
+   },
+   "Lunch + dinner monthly plan": {
+    "title": "File:'0' A thali, meal served in India.jpg",
+    "alt": "A round steel thali with rice and six small bowls"
+   },
+   "Trial meal": {
+    "title": "File:Darjeeling, India, Indian Thali.jpg",
+    "alt": "A thali with rice, paratha and curd"
+   }
+  }
+ },
+ "imran": {
+  "shop": [
+   {
+    "title": "File:A Tailor Sewing Clothes in Her Shop.jpg",
+    "alt": "Hands guiding printed cloth through a sewing machine"
+   },
+   {
+    "title": "File:Tape Measure Tailor Tape Measure 387277 Edited 2020 (49917401241).jpg",
+    "alt": "A tailor's measuring tape"
+   },
+   {
+    "title": "File:Needles with thread and beads.jpg",
+    "alt": "Spools of coloured thread on fabric"
+   },
+   {
+    "title": "File:Sewing a new cloth with polyester fabric 8.jpg",
+    "alt": "Sewing red fabric on an overlock machine"
+   },
+   {
+    "title": "File:Dornbirn-Ebnit-Tape measure-01ASD.jpg",
+    "alt": "A cloth measuring tape on yellow fabric"
+   }
+  ],
+  "items": {}
+ },
+ "zari": {
+  "shop": [
+   {
+    "title": "File:Ghagra ensemble from India, 20th century, Honolulu Museum of Art.JPG",
+    "alt": "A red and gold lehenga with an embroidered blouse on a stand"
+   },
+   {
+    "title": "File:Collection of Georgian headgear. Embroidery, golden thread. XVIII-XIX cc. (2).jpg",
+    "alt": "Rows of zari and sequin embroidered borders"
+   },
+   {
+    "title": "File:Embroidery on a saree 01.jpg",
+    "alt": "A peacock embroidered on cream silk"
+   },
+   {
+    "title": "File:Pink dress with embroidery, detail, Crafts Museum, New Delhi.jpg",
+    "alt": "Close-up of pink fabric with zari and sequin work"
+   },
+   {
+    "title": "File:Collection of Georgian headgear. Embroidery, golden thread. XVIII-XIX cc.jpg",
+    "alt": "Embroidered floral borders in bright thread"
+   }
+  ],
+  "items": {
+   "Blouse stitching": {
+    "title": "File:Aari work blouse tamil traditional dress saree.jpg",
+    "alt": "A gold silk blouse with embroidered sleeves"
+   },
+   "Salwar suit stitching": {
+    "title": "File:Dilli Haat Kurta Shop.jpg",
+    "alt": "Suits and dress fabric on rails in a shop"
+   },
+   "Lehenga stitching": {
+    "title": "File:Close-up of a red velvet lehenga with intricate gold embroidery, featuring a choli and a flowing skirt.jpg",
+    "alt": "A bridal lehenga on a mannequin"
+   },
+   "Saree fall and pico": {
+    "title": "File:Knot on embroidery thread.jpg",
+    "alt": "A needle with green thread on cloth"
+   },
+   "Kurta stitching": {
+    "title": "File:Kurta - Mens.jpg",
+    "alt": "A line drawing of a kurta"
+   },
+   "Shirt stitching": {
+    "title": "File:African tailor sewing a leather bag.jpg",
+    "alt": "Hands sewing a seam on a machine"
+   },
+   "Trouser stitching": {
+    "title": "File:Dornbirn-Ebnit-Tape measure-02ASD.jpg",
+    "alt": "A rolled measuring tape on cloth"
+   },
+   "Hem and length alteration": {
+    "title": "File:Tailor sewing machine.jpg",
+    "alt": "A sewing machine foot stitching a hem"
+   },
+   "Zip replacement": {
+    "title": "File:A sewing machine needle on pink & white fabric.jpg",
+    "alt": "A machine needle over blue fabric beside scissors"
+   },
+   "Take in / let out": {
+    "title": "File:Tailor´s shop - Werkstatt 2.jpg",
+    "alt": "Tailor's scissors, chalk and a measuring tape"
+   },
+   "Hand embroidery": {
+    "title": "File:Brazilian Embroidery Flowers.jpg",
+    "alt": "Hand-embroidered purple flowers on cloth"
+   }
+  }
+ },
+ "ember": {
+  "shop": [
+   {
+    "title": "File:Манастир Моштаница-капела за паљење свећа (Moštanica Monastery, chapel for lighting candles).jpg",
+    "alt": "Three lit candles reflected on a dark table"
+   },
+   {
+    "title": "File:Candlemaking, candle molds, poured candles.JPG",
+    "alt": "Candles setting in their moulds"
+   },
+   {
+    "title": "File:Handmade Pillar Candles 02.jpeg",
+    "alt": "Handmade candles of different sizes"
+   },
+   {
+    "title": "File:Diwali Oil lamps Darjeeling.jpg",
+    "alt": "Lit clay diyas in the dark"
+   },
+   {
+    "title": "File:Wax candles lit.jpg",
+    "alt": "A lit beeswax candle"
+   }
+  ],
+  "items": {
+   "Lavender clay jar": {
+    "title": "File:Candle With Gold Stand.jpg",
+    "alt": "A white candle in a glass jar against lilac"
+   },
+   "Sandalwood clay jar": {
+    "title": "File:Handmade Pillar Candles 01.jpeg",
+    "alt": "Two white poured candles"
+   },
+   "Rose and oud clay jar": {
+    "title": "File:Candle arrangement.JPG",
+    "alt": "Red ribbed candles, lit"
+   },
+   "Mini tin trio": {
+    "title": "File:Soy tealight candles.jpg",
+    "alt": "Coloured candles in small tins"
+   },
+   "Diwali diya set": {
+    "title": "File:DiwaliOilLampCrop.JPG",
+    "alt": "A lit clay diya"
+   },
+   "Pillar candle": {
+    "title": "File:Interior of Reglerkirche, Erfurt 01.jpg",
+    "alt": "A row of white pillar candles"
+   },
+   "Tealights (12)": {
+    "title": "File:Blue, white, red candles in prayer for people affected by the November 2015 Paris attacks (22974591656).jpg",
+    "alt": "Lit tealights in the dark"
+   }
+  }
+ },
+ "giftgarden": {
+  "shop": [
+   {
+    "title": "File:Engagement gifts basket (01).jpg",
+    "alt": "A festive gift tray decorated with ribbons and roses"
+   },
+   {
+    "title": "File:Sweets Diwali Mithai India.jpg",
+    "alt": "A box of assorted Indian sweets"
+   },
+   {
+    "title": "File:Diwali sweets India 2009.jpg",
+    "alt": "A platter of colourful barfi and sweets"
+   },
+   {
+    "title": "File:Diwali Diyas 2.jpg",
+    "alt": "Lit diyas on a wooden floor"
+   },
+   {
+    "title": "File:Open Pink Gifft Box with White Ribbon.JPG",
+    "alt": "A pink gift box tied with a bow"
+   }
+  ],
+  "items": {
+   "Diwali dry fruit hamper": {
+    "title": "File:Karışık kuruyemiş.jpg",
+    "alt": "A tray of almonds and cashews"
+   },
+   "Diwali sweets and diya box": {
+    "title": "File:Sweets Diwali Mithai India.jpg",
+    "alt": "A box of assorted Indian sweets"
+   },
+   "Festive thali hamper": {
+    "title": "File:Rakshabandhan Poojan Thali 01.jpg",
+    "alt": "A puja thali with a lit diya, sweets and kumkum"
+   },
+   "Rakhi gift box": {
+    "title": "File:Raksha02.jpg",
+    "alt": "A beaded rakhi with red thread"
+   },
+   "Wedding return gift (per piece)": {
+    "title": "File:Ribbon Box, ca. 1915 (CH 420577177).jpg",
+    "alt": "A small silver gift box"
+   },
+   "Wedding welcome kit": {
+    "title": "File:Gift baskets on a table (12001051855).jpg",
+    "alt": "Gift baskets wrapped in cellophane with bows"
+   },
+   "Birthday surprise box": {
+    "title": "File:Gift (4344132308).jpg",
+    "alt": "A gift wrapped in blue paper with a red ribbon"
+   },
+   "Baby shower hamper": {
+    "title": "File:Open Pink Gifft Box with White Ribbon.JPG",
+    "alt": "A pink gift box tied with a bow"
+   }
+  }
+ },
+ "greencorner": {
+  "shop": [
+   {
+    "title": "File:Colorful succulent pots on display at a local garden market in spring.jpg",
+    "alt": "Succulents in bright yellow, blue and red pots"
+   },
+   {
+    "title": "File:Potted Succulents (Unsplash).jpg",
+    "alt": "Zebra haworthia succulents in terracotta pots"
+   },
+   {
+    "title": "File:Potted plants in Shilparamam 02.jpg",
+    "alt": "Hand-painted terracotta pots in a row"
+   },
+   {
+    "title": "File:Pot with Cactaceae 2017.jpg",
+    "alt": "A window box planted with succulents"
+   },
+   {
+    "title": "File:Plant nursery, Tram stop 1897 (now a bus stop), Surabaya, 2025 (01).jpg",
+    "alt": "A plant nursery stall full of potted plants"
+   }
+  ],
+  "items": {
+   "Jade plant": {
+    "title": "File:Crassula ovata + Florero.jpg",
+    "alt": "A small jade plant in a square pot"
+   },
+   "Snake plant": {
+    "title": "File:Young snake plant (Sansevieria) in pot.jpg",
+    "alt": "A young snake plant in a pot"
+   },
+   "Money plant in glass jar": {
+    "title": "File:Golden Pothos (Money Plant).jpg",
+    "alt": "A money plant growing in a glass jar of water"
+   },
+   "Succulent trio": {
+    "title": "File:Succulent Neighbors.jpg",
+    "alt": "Three kinds of succulents in a white bowl"
+   },
+   "Cactus mix pot": {
+    "title": "File:Cactus on the Pots by Sankar.jpg",
+    "alt": "Round cacti in pots"
+   },
+   "Herb seed kit": {
+    "title": "File:Koriander (Coriandrum sativum) Topfkräuter Produktion--Josef Schlaghecken.jpg",
+    "alt": "Seedlings in small pots of soil"
+   },
+   "Organic potting mix 2 kg": {
+    "title": "File:Trowel.jpg",
+    "alt": "Potting mix with a garden trowel"
+   }
+  }
+ },
+ "prana": {
+  "shop": [
+   {
+    "title": "File:Kundalini Yoga Class near the bank of ganga river.jpg",
+    "alt": "Two people holding yoga poses on a terrace above a river, mountains behind"
+   },
+   {
+    "title": "File:Closeup of the woman on a yoga mat stretching her hips. (50398220748).jpg",
+    "alt": "Hands pressed into a grey yoga mat"
+   },
+   {
+    "title": "File:The Views From Your Private Yoga Studio (194407539).jpeg",
+    "alt": "Two people meditating on a deck above a green valley"
+   },
+   {
+    "title": "File:Meditation Centre, NISER.jpg",
+    "alt": "An open pavilion with a marble floor beside the sea"
+   },
+   {
+    "title": "File:Cotton Yoga Mats.png",
+    "alt": "Rolled cotton yoga mats in earthy colours"
+   },
+   {
+    "title": "File:Group meditation by East Coast Beach, Singapore.jpg",
+    "alt": "People sitting in meditation on a lawn by the water at dawn"
+   }
+  ],
+  "items": {
+   "Drop-in class": {
+    "title": "File:Naam Yoga LA Class.jpg",
+    "alt": "A yoga class stretching with arms raised"
+   },
+   "10-class pack": {
+    "title": "File:LRMC Yoga Class (8727547).jpg",
+    "alt": "Students in a side stretch in a bright studio"
+   },
+   "Monthly unlimited pass": {
+    "title": "File:Group meditation by East Coast Beach, Singapore.jpg",
+    "alt": "People sitting in meditation on a lawn by the water at dawn"
+   },
+   "Beginners' 4-week course": {
+    "title": "File:Yogi unrolling yoga mat on the floor. (50214718967).jpg",
+    "alt": "Rolling out a purple yoga mat on a wooden floor"
+   },
+   "Pranayama and meditation": {
+    "title": "File:The Views From Your Private Yoga Studio (194407539).jpeg",
+    "alt": "Two people meditating on a deck above a green valley"
+   },
+   "Handwoven cotton mat": {
+    "title": "File:Yoga mats.png",
+    "alt": "Handwoven cotton mats rolled and tied, in bright colours"
+   }
+  }
+ },
+ "mitti": {
+  "shop": [
+   {
+    "title": "File:Pottery at the Chokhi Dhani Resort Panchkula 25.jpg",
+    "alt": "Hands shaping a pot on a potter's wheel"
+   },
+   {
+    "title": "File:Korea, Goryeo period - Iron-glazed Prunus Vase with Inlaid Floral Design - 1961.270 - Cleveland Museum of Art.jpg",
+    "alt": "A dark glazed vase with a pale brushed flower"
+   },
+   {
+    "title": "File:Bowl (AM 1998.32.8-1).jpg",
+    "alt": "A green glazed plate with a leaf pattern"
+   },
+   {
+    "title": "File:Group of bowls found at Cleethorpes foreshore (FindID 568904).jpg",
+    "alt": "Earthen bowls on a table"
+   },
+   {
+    "title": "File:Pottery at the Chokhi Dhani Resort Panchkula 29.jpg",
+    "alt": "Throwing a tall pot on the wheel"
+   }
+  ],
+  "items": {
+   "Speckled stoneware mug": {
+    "title": "File:02024 1942 Mid-twentieth pottery from Bielany, Zasole.jpg",
+    "alt": "Two orange glazed mugs with painted leaves and spirals"
+   },
+   "Pair of chai cups": {
+    "title": "File:02024 1943 Mid-twentieth pottery from Bielany, Zasole.jpg",
+    "alt": "Slip-painted jugs and mugs in warm orange"
+   },
+   "Serving bowl": {
+    "title": "File:Bowl from Tell Aprachiyah, Iraq. The bowl was found fragmented, and the pieces were scattered over the floor before the building was slight. 6000-5000 BCE. British Museum.jpg",
+    "alt": "A shallow bowl with a painted flower"
+   },
+   "Breakfast bowls (set of 2)": {
+    "title": "File:Group of bowls found at Cleethorpes foreshore (FindID 568904).jpg",
+    "alt": "Earthen bowls on a table"
+   },
+   "Bud vase": {
+    "title": "File:Vase by John Bennett, 1878, painted and glazed earthenware, Saint Louis Art Museum.jpg",
+    "alt": "A slender pale blue vase with painted branches"
+   },
+   "Tall glazed vase": {
+    "title": "File:Ceramic wall vase with uranium glaze.jpg",
+    "alt": "A blue glazed vase painted with large leaves"
+   }
+  }
+ },
+ "chapter": {
+  "shop": [
+   {
+    "title": "File:Interior of the Paperback Bookshop May 2023.jpg",
+    "alt": "Floor-to-ceiling shelves in a small, crowded bookshop"
+   },
+   {
+    "title": "File:Old Books 02.JPG",
+    "alt": "A stack of old leather-bound books"
+   },
+   {
+    "title": "File:Book Store in Kabul (5274518186).jpg",
+    "alt": "Shelves of old hardbacks with faded spines"
+   },
+   {
+    "title": "File:Old books (Unsplash).jpg",
+    "alt": "Heaps of second-hand books in a shop"
+   },
+   {
+    "title": "File:C188b178 05.jpg",
+    "alt": "An open antique book with a printed title page"
+   }
+  ],
+  "items": {
+   "Mystery bundle of three": {
+    "title": "File:Old Books 01.JPG",
+    "alt": "A stack of three old hardback books"
+   },
+   "Indian classics bundle": {
+    "title": "File:Old Books 05.JPG",
+    "alt": "A stack of four cloth-bound books"
+   },
+   "Children's picture books (5)": {
+    "title": "File:Child reading a book while sitting on a soft surface.jpg",
+    "alt": "Hands holding an open book"
+   },
+   "Pre-loved paperback": {
+    "title": "File:Books in stack with lamps (Unsplash).jpg",
+    "alt": "Paperbacks on a desk under a reading lamp"
+   },
+   "Hardback in good condition": {
+    "title": "File:Old Books 04.JPG",
+    "alt": "Old hardbacks stacked on a table"
+   }
+  }
+ }
+}

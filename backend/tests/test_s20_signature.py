@@ -47,7 +47,7 @@ def profile(theme="bakery", motif="", art="", name="Meera's Eggless Bakes", acce
 
 def test_lists_are_fixed_and_complete():
     assert set(motifs.MOTIFS) == set(THEMES) and all(len(v) == 3 for v in motifs.MOTIFS.values())
-    assert len(set(motifs.ALL_MOTIFS)) == 18 and set(motifs.MOTION) == set(motifs.ARRANGEMENTS)
+    assert len(set(motifs.ALL_MOTIFS)) == 33 and set(motifs.MOTION) == set(motifs.ARRANGEMENTS)
     assert set(motifs.LABELS) == set(motifs.ALL_MOTIFS)
 
 

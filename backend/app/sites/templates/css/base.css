@@ -18,7 +18,7 @@
   header.bar .pill { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     min-height: 56px; padding: 6px 8px 6px 14px; background: color-mix(in srgb, var(--paper) 88%, transparent);
     backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
-    border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 24px -14px rgba(0,0,0,.28); }
+    border: 1px solid var(--line); border-radius: var(--nav-r, 999px); box-shadow: 0 6px 24px -14px rgba(0,0,0,.28); }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700; text-decoration: none; font-family: var(--display); font-size: 19px; }
   .brand span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mono { flex: none; display: grid; place-items: center; border-radius: 50%; font-family: var(--display);
@@ -31,7 +31,7 @@
 
   /* Buttons */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
-    padding: 10px 22px; border-radius: 999px; border: 1.5px solid transparent; font: inherit; font-weight: 650;
+    padding: 10px 22px; border-radius: var(--btn-r, 999px); border: 1.5px solid transparent; font: inherit; font-weight: 650;
     text-decoration: none; cursor: pointer; transition: transform .12s ease, filter .15s ease, background-color .15s ease;
     -webkit-tap-highlight-color: transparent; white-space: nowrap; }
   .btn:active { transform: scale(.97); }
@@ -54,7 +54,7 @@
   .meta li { display: inline-flex; align-items: flex-start; gap: 6px; }
   .meta svg { width: 16px; height: 16px; flex: none; margin-top: 4px; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
-  .badges li { padding: 6px 14px; border-radius: 999px; background: var(--accent-tint); color: var(--accent); font-size: 14px; font-weight: 650; }
+  .badges li { padding: 6px 14px; border-radius: var(--btn-r, 999px); background: var(--accent-tint); color: var(--accent); font-size: 14px; font-weight: 650; }
   .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
   .art-panel { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--soft); aspect-ratio: 4 / 3.4; }
   .art-panel svg.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -71,7 +71,8 @@
   @media (min-width: 900px) {
     .gallery { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; }
     .gallery.n1 { grid-template-columns: minmax(0, 560px); }
-    .gallery.n2, .gallery.n4 { grid-template-columns: repeat(2, 1fr); }
+    .gallery.n2 { grid-template-columns: repeat(2, 1fr); }
+    .gallery.n4 { grid-template-columns: repeat(4, 1fr); }  /* S23: four photos sit in one row, not a heavy 2 x 2 */
   }
 
   /* Sections */
@@ -98,8 +99,8 @@
   /* Category quick links */
   .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 16px; margin: 0; list-style: none; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
-  .chips a { display: inline-block; padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 650;
-    text-decoration: none; white-space: nowrap; background: var(--accent-tint); color: var(--accent); }
+  .chips a { display: inline-block; padding: 8px 16px; font-size: 14px; font-weight: 650;
+    text-decoration: none; white-space: nowrap; background: var(--accent-tint); color: var(--accent); border-radius: var(--btn-r, 999px); }
   .chips a:hover { background: var(--accent); color: var(--accent-ink); }
 
   /* Menu: shared item parts. The menu variants only change how .items and .item are laid out. */
@@ -150,7 +151,7 @@
   .field label { font-weight: 650; font-size: 15px; }
   .field small { color: var(--muted); font-size: 13px; }
   input, textarea, select { font: inherit; padding: 12px 14px; border: 1.5px solid var(--line2); border-radius: var(--radius-sm);
-    background: #fff; color: var(--ink); width: 100%; }
+    background: var(--field, #fff); color: var(--ink); width: 100%; }
   input:focus, textarea:focus, select:focus { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
   .hint { font-size: 13.5px; color: var(--muted); }
   .error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 10px 12px; border-radius: var(--radius-sm); margin: 10px 0 0; }
@@ -159,7 +160,7 @@
   /* Sticky basket bar (phones, with JS) */
   .bar-order { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20; display: none; }
   .bar-order a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 22px;
-    border-radius: 999px; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 650;
+    border-radius: var(--btn-r, 999px); background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 650;
     box-shadow: 0 12px 30px -10px rgba(0,0,0,.5); }
   .bar-order.show { display: block; }
   @media (min-width: 960px) { .bar-order.show { display: none; } }
@@ -227,11 +228,13 @@
   fieldset.choose { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; min-width: 0; }
   fieldset.choose legend { font-weight: 650; font-size: 15px; padding: 0; margin-bottom: 6px; }
   .radio { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line2); border-radius: var(--radius-sm);
-    background: #fff; cursor: pointer; font-weight: 600; }
+    background: var(--field, #fff); cursor: pointer; font-weight: 600; }
   .radio input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
   .radio:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); }
   .dfields { display: block; }
-  select { appearance: auto; width: 100%; min-height: 48px; background: #fff; color: var(--ink); border: 1.5px solid var(--line2); border-radius: var(--radius-sm); padding: 10px 12px; }
+  select { appearance: auto; width: 100%; min-height: 48px; background: var(--field, #fff); color: var(--ink); border: 1.5px solid var(--line2); border-radius: var(--radius-sm); padding: 10px 12px; }
   .paybox { margin: 14px 0 0; padding: 14px; border-radius: var(--radius-sm); background: var(--soft); }
   .paybox p { margin: 0 0 8px; }
   .paybox .pay { margin: 6px 0 10px; }
+  .credits { flex-basis: 100%; font-size: 12.5px; } .credits summary { cursor: pointer; color: var(--ink2); }
+  .credits ul { margin: 8px 0 0; padding-left: 18px; columns: 2 300px; } .credits li { break-inside: avoid; margin-bottom: 4px; }

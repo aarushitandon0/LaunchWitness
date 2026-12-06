@@ -23,6 +23,23 @@ function Thumb({ t, accent, name }: { t: ThemeInfo; accent: string; name: string
             <rect key={i} x={18 + i * 46} y={56 + (i === 1 ? 4 : 0)} width="40" height="48" rx="18" fill={t.tokens.soft} />
           ))}
         </>
+      ) : t.hero === "cover" ? (
+        <>
+          {/* S23: a full-width photo with the words low on it */}
+          <rect x="0" y="26" width="160" height="84" fill={t.tokens.soft} />
+          <circle cx="118" cy="58" r="16" fill={a.color} opacity=".35" />
+          <rect x="14" y="70" width="70" height="9" rx="2" fill={t.tokens.ink} />
+          <rect x="14" y="83" width="44" height="4" rx="2" fill={t.tokens.ink2} opacity=".6" />
+          <rect x="14" y="92" width="30" height="10" rx="5" fill={a.color} />
+        </>
+      ) : t.hero === "editorial" ? (
+        <>
+          <rect x="14" y="30" width="132" height="11" rx="1" fill={t.tokens.ink} />
+          <rect x="14" y="46" width="132" height="1" fill={t.tokens.ink} />
+          <rect x="14" y="54" width="46" height="4" rx="2" fill={t.tokens.ink2} opacity=".6" />
+          <rect x="14" y="62" width="30" height="10" rx="1" fill={a.color} />
+          <rect x="70" y="54" width="76" height="48" rx="2" fill={t.tokens.soft} />
+        </>
       ) : (
         <>
           {t.hero === "board" && <rect x="8" y="26" width="144" height="78" rx="6" fill={t.tokens.soft} stroke={t.tokens.ink} strokeWidth="2" />}
@@ -30,8 +47,21 @@ function Thumb({ t, accent, name }: { t: ThemeInfo; accent: string; name: string
           <rect x="16" y="46" width="48" height="8" rx="2" fill={t.tokens.ink} />
           <rect x="16" y="60" width="52" height="3" rx="1.5" fill={t.tokens.ink2} opacity=".5" />
           <rect x="16" y="70" width="30" height="10" rx="5" fill={a.color} />
-          <rect x="88" y="34" width="56" height="56" rx={r / 2} fill={t.tokens.soft} />
-          <circle cx="116" cy="62" r="12" fill={a.tint} stroke={a.color} strokeWidth="1.5" />
+          {t.hero === "arch" || t.hero === "frame" ? (
+            <path d={t.hero === "arch" ? "M92 100V58a24 24 0 0 1 48 0v42Z" : "M92 100V56c0-10 12-16 24-24 12 8 24 14 24 24v44Z"}
+              fill={t.tokens.soft} stroke={t.hero === "frame" ? a.color : "none"} />
+          ) : t.hero === "collage" ? (
+            <>
+              <path d="M88 100V50a15 15 0 0 1 30 0v50Z" fill={t.tokens.soft} />
+              <rect x="122" y="34" width="24" height="31" rx="5" fill={a.tint} />
+              <rect x="122" y="69" width="24" height="31" rx="5" fill={t.tokens.soft} />
+            </>
+          ) : (
+            <>
+              <rect x="88" y="34" width="56" height="56" rx={r / 2} fill={t.tokens.soft} />
+              <circle cx="116" cy="62" r="12" fill={a.tint} stroke={a.color} strokeWidth="1.5" />
+            </>
+          )}
           {t.hero === "ledger" && <rect x="92" y="38" width="48" height="48" rx="3" fill="none" stroke={a.color} strokeDasharray="3 2" />}
         </>
       )}

@@ -530,9 +530,14 @@ kind, not_supported_reason, allergens, theme, accent, section_copy, products.
 - allergens: one short line naming allergens the input mentions (e.g. "Contains nuts and dairy"), otherwise "". Never guess.
 - theme: the look of the shop page. Pick exactly one key: "bakery" (cakes, cupcakes, brownies, desserts), "kitchen" (tiffin, home-cooked meals, snacks, pickles),
   "handmade" (candles, resin, jewellery, decor and other handmade things), "tailor" (stitching, alterations, embroidery, custom clothing),
-  "gifts" (hampers, gift boxes, festive and return gifts), "general" (anything else that is in scope). You only choose a key; you never write HTML, CSS, colours or fonts.
+  "gifts" (hampers, gift boxes, festive and return gifts), "patisserie" (a cake studio or patisserie with a polished, elegant feel: celebration cakes,
+  tarts, macarons), "boutique" (designer, bridal or ethnic wear, embroidery and made-to-order outfits with a fashion feel), "glow" (candles, incense,
+  attar, home fragrance), "wellness" (yoga or fitness studios selling class passes or packs, and wellness products), "botanical" (plants, succulents,
+  flowers, bouquets, seeds), "general" (anything else that is in scope). You only choose a key; you never write HTML, CSS, colours or fonts.
 - accent: one accent key that belongs to the theme you chose: bakery: raspberry | caramel | pistachio; kitchen: turmeric | chilli | leaf;
-  handmade: clay | sage | plum; tailor: navy | thread | olive; gifts: ruby | emerald | gold; general: indigo | forest | ink.
+  handmade: clay | sage | plum; tailor: navy | thread | olive; gifts: ruby | emerald | gold; general: indigo | forest | ink;
+  patisserie: rosewater | cocoa | matcha; boutique: rani | peacock | zari; glow: amber | dusk | smoke; wellness: sage | terracotta | dusk;
+  botanical: fern | terracotta | bloom.
   Pick the one that fits the business's own words (e.g. chocolate -> caramel); when nothing hints, use the first one listed.
 - section_copy: an object with three short plain-text lines (no markup, no emoji, no quotes around them):
   hero_line: a confident headline of at most 12 words about what they make or sell (not just the business name, not a slogan you invented).

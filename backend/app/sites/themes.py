@@ -54,6 +54,10 @@ class Theme:
     before: tuple[str, ...]    # sections between the hero and the menu: how | occasions
     after: tuple[str, ...]     # sections after the menu: about | testimonials | info
     art: str                   # placeholder art key (templates/seller.html "art" macro)
+    menu_word: str = "Menu"    # S23: what the list of things she sells is called ("Classes & passes" for a yoga studio)
+    nav_word: str = "Menu"     # S23: the same, short, for the top bar
+    cta: str = "See menu & order"  # S23: the hero's main button
+    dark: bool = False         # S23: light text on a dark page (form fields and photo scrims follow the tokens)
     display_fallback: str = "Georgia, 'Times New Roman', serif"
     body_fallback: str = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', sans-serif"
 
@@ -147,7 +151,81 @@ GENERAL = Theme(
     hero="split", menu="list", before=(), after=("about", "testimonials", "info"), art="soft",
 )
 
-THEMES: dict[str, Theme] = {t.key: t for t in (BAKERY, KITCHEN, HANDMADE, TAILOR, GIFTS, GENERAL)}
+# ---------- S23: five more looks, each made for one kind of business (photo-first; they work without photos too) ----------
+
+PATISSERIE = Theme(
+    key="patisserie", label="Patisserie & cake studio", for_whom="Celebration cakes, patisserie, macarons, tarts and dessert boxes",
+    blurb="Editorial and elegant: ivory, chocolate and a fine italic serif, like a Paris pastry shop.",
+    tokens={"bg": "#f6f0e8", "paper": "#fffdf9", "ink": "#2a1a14", "ink2": "#4d3a31", "muted": "#6a5448",
+            "line": "#e8dccf", "line2": "#d6c3b1", "soft": "#efe4d8", "radius": "6px", "radius-sm": "4px",
+            "btn-r": "2px", "nav-r": "4px", "art-a": "#eedccb", "art-b": "#f6e7e2", "art-c": "#b98a6a"},
+    display=(Font("LW Cormorant", "cormorant.woff2", "600"), Font("LW Cormorant", "cormorant-italic.woff2", "500", "italic")),
+    body=Font("LW Jakarta", "jakarta.woff2", "400 700"),
+    accents=(Accent("rosewater", "Rosewater", "#9a2d4c", tint="#f6dfe4"),
+             Accent("cocoa", "Cocoa", "#5e3424", tint="#efe0d6"),
+             Accent("matcha", "Matcha", "#3a6030", tint="#e1edd8")),
+    hero="editorial", menu="tiles", before=(), after=("about", "testimonials", "info"), art="macaron",
+)
+
+BOUTIQUE = Theme(
+    key="boutique", label="Boutique & designer wear", for_whom="Designer blouses, bridal and ethnic wear, embroidery, made-to-order outfits",
+    blurb="Couture: ivory and rani pink, a fashion serif and an arched window for her work.",
+    tokens={"bg": "#fbf5f0", "paper": "#ffffff", "ink": "#24121c", "ink2": "#4c3140", "muted": "#6a5060",
+            "line": "#f0e2e4", "line2": "#e0c6cd", "soft": "#f6e6e9", "radius": "4px", "radius-sm": "2px",
+            "btn-r": "0px", "nav-r": "0px", "art-a": "#f3d5dd", "art-b": "#f4e6c8", "art-c": "#b0466f"},
+    display=(Font("LW Bodoni", "bodoni.woff2", "600"), Font("LW Bodoni", "bodoni-italic.woff2", "400", "italic")),
+    body=Font("LW Figtree", "figtree.woff2", "400 800"),
+    accents=(Accent("rani", "Rani pink", "#a0145a", tint="#fadbe8"),
+             Accent("peacock", "Peacock", "#105f4b", tint="#d6eee5"),
+             Accent("zari", "Zari gold", "#7a5200", tint="#f5e7c4")),
+    hero="frame", menu="cards", before=("how",), after=("about", "testimonials", "info"), art="paisley",
+    menu_word="Services & prices", nav_word="Services", cta="See services & order",
+)
+
+GLOW = Theme(
+    key="glow", label="Candles & fragrance", for_whom="Candles, incense, attar, diffusers and home fragrance",
+    blurb="Candle-lit and cinematic: a dark page, warm amber light and big photos.",
+    tokens={"bg": "#16120f", "paper": "#201a16", "ink": "#f6ede3", "ink2": "#dccfc0", "muted": "#b4a593",
+            "line": "#30271f", "line2": "#4a3c31", "soft": "#2b231d", "radius": "14px", "radius-sm": "10px",
+            "field": "#271f1a", "art-a": "#2a211b", "art-b": "#3d2d20", "art-c": "#f2b462"},
+    display=(Font("LW Gloock", "gloock.woff2"),), body=Font("LW Manrope", "manrope.woff2", "400 700"),
+    accents=(Accent("amber", "Amber", "#f2b462", ink="#1b130b", tint="#3b2c1c"),
+             Accent("dusk", "Dusk rose", "#f0a8a0", ink="#1b130b", tint="#3a2523"),
+             Accent("smoke", "Smoke sage", "#bcd3a9", ink="#15110e", tint="#29311f")),
+    hero="cover", menu="tiles", before=(), after=("about", "testimonials", "info"), art="flame", dark=True,
+    menu_word="Shop", nav_word="Shop", cta="Shop & order",
+)
+
+WELLNESS = Theme(
+    key="wellness", label="Yoga & wellness", for_whom="Yoga, pilates and fitness studios selling class passes, and wellness products",
+    blurb="Calm and airy: sand and sage, soft arches and a light, open typeface.",
+    tokens={"bg": "#f3f0e8", "paper": "#fbfaf6", "ink": "#23291f", "ink2": "#434a3e", "muted": "#5a6154",
+            "line": "#e2ddd0", "line2": "#cdc6b4", "soft": "#e8e4d8", "radius": "28px", "radius-sm": "18px",
+            "art-a": "#e4dccb", "art-b": "#d7e0d2", "art-c": "#a7b59e"},
+    display=(Font("LW Jost", "jost-light.woff2", "300"),), body=Font("LW DM Sans", "dm-sans.woff2", "400 700"),
+    accents=(Accent("sage", "Sage", "#3d5c43", tint="#dfe9df"),
+             Accent("terracotta", "Terracotta", "#97472b", tint="#f4e0d6"),
+             Accent("dusk", "Dusk", "#4a4878", tint="#e3e2f2")),
+    hero="arch", menu="list", before=("how",), after=("about", "testimonials", "info"), art="lotus",
+    menu_word="Classes & passes", nav_word="Passes", cta="See passes & order", display_fallback="'Helvetica Neue', Arial, sans-serif",
+)
+
+BOTANICAL = Theme(
+    key="botanical", label="Plants & flowers", for_whom="Plants, succulents, flowers, bouquets, seeds and garden supplies",
+    blurb="Fresh from the greenhouse: leaf greens, terracotta and a friendly old-style serif.",
+    tokens={"bg": "#f2f4ec", "paper": "#fbfcf8", "ink": "#15241a", "ink2": "#334536", "muted": "#4d5f50",
+            "line": "#dde5d5", "line2": "#c3cfbb", "soft": "#e3eadb", "radius": "22px", "radius-sm": "14px",
+            "art-a": "#d6e3cc", "art-b": "#eadfcf", "art-c": "#5d8a5f"},
+    display=(Font("LW Young Serif", "young-serif.woff2"),), body=Font("LW Manrope", "manrope.woff2", "400 700"),
+    accents=(Accent("fern", "Fern", "#2e5a35", tint="#dbead7"),
+             Accent("terracotta", "Terracotta", "#984322", tint="#f6e1d6"),
+             Accent("bloom", "Bloom", "#972d5b", tint="#f6dde8")),
+    hero="collage", menu="tiles", before=(), after=("about", "testimonials", "info"), art="leaf",
+    menu_word="Shop", nav_word="Shop", cta="Shop & order",
+)
+
+THEMES: dict[str, Theme] = {t.key: t for t in (BAKERY, KITCHEN, HANDMADE, TAILOR, GIFTS, GENERAL,
+                                               PATISSERIE, BOUTIQUE, GLOW, WELLNESS, BOTANICAL)}
 THEME_KEYS: tuple[str, ...] = tuple(THEMES)
 ACCENT_KEYS: tuple[str, ...] = tuple(dict.fromkeys(a.key for t in THEMES.values() for a in t.accents))
 FALLBACK = "general"
@@ -182,11 +260,16 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
     "tailor": ("tailor", "stitch", "blouse", "embroider", "alteration", "fall and pico", "kurta", "lehenga", "sewing",
                "hemming", "boutique", "made-to-measure", "made to measure", "custom", "saree", "salwar", "dress",
                "garment", "zari", "aari", "applique"),
-    "gifts": ("hamper", "gift", "bouquet", "return gift", "festive", "diwali", "rakhi", "wedding favour", "gifting",
+    "gifts": ("hamper", "gift", "return gift", "festive", "diwali", "rakhi", "wedding favour", "gifting",
               "box", "celebration"),
+    # S23: kinds of business that had no look of their own before
+    "wellness": ("yoga", "pilates", "meditation", "zumba", "fitness", "workout", "pranayama", "dance class", "aerobics",
+                 "wellness", "sound bath", "breathwork", "personal training"),
+    "botanical": ("plant", "succulent", "cactus", "nursery", "florist", "flower", "bouquet", "bonsai", "seed", "sapling",
+                  "garden", "terrarium", "orchid", "potting"),
 }
 NICHE_DEFAULT = {"food": "kitchen", "handmade": "handmade", "custom": "tailor"}
-TIE_ORDER = ("bakery", "kitchen", "handmade", "tailor", "gifts")
+TIE_ORDER = ("bakery", "kitchen", "handmade", "tailor", "gifts", "wellness", "botanical")
 
 
 def _score(text: str, words: tuple[str, ...]) -> int:
@@ -259,6 +342,6 @@ def catalog() -> list[dict]:
     """Everything the review page's picker needs (public: it is the same data the shop pages already carry)."""
     return [{"key": t.key, "label": t.label, "blurb": t.blurb, "for_whom": t.for_whom, "hero": t.hero, "menu": t.menu,
              "tokens": {k: t.tokens[k] for k in ("bg", "paper", "ink", "ink2", "soft", "line", "radius")},
-             "display": t.display[0].family, "body": t.body.family, "art": t.art,
+             "display": t.display[0].family, "body": t.body.family, "art": t.art, "dark": t.dark,
              "accents": [{"key": a.key, "label": a.label, "color": a.color, "ink": a.ink, "tint": a.tint or t.tokens["soft"]}
                          for a in t.accents]} for t in THEMES.values()]
