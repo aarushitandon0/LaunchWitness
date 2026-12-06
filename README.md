@@ -96,7 +96,7 @@ In order of importance:
 1. **Proof.** Before the owner shares their link, a real test order must travel through their public order form and arrive. The address, HTTPS and email settings are also checked. Each step is recorded with the time and the server that answered.
 2. **Repair (the Doctor).** A failed check is explained in one sentence ("Order emails could land in spam: a protection setting is missing"), repaired from a fixed list of five safe fixes, and checked again. Nothing outside that list can run.
 3. **Monitoring.** After launch, the site is re-checked every 15 minutes and the settings daily. The owner is emailed at their personal address (not the business inbox, which might be what's broken).
-4. **Building, last.** If the seller has no site yet, LaunchWitness builds one in one of six looks for home businesses (bakery, home kitchen, handmade, tailoring, gifts, general).
+4. **Building, last.** If the seller has no site yet, LaunchWitness builds one in one of eleven looks for home businesses (bakery, patisserie, home kitchen, handmade, candles & fragrance, tailoring, boutique, gifts, yoga & wellness, plants & flowers, general).
 
 Building is listed last on purpose. Plenty of products build sites. The new part is the proof.
 
@@ -116,18 +116,21 @@ No account, no payment, nothing to install:
 - **Live shop:** https://meeras-eggless-bakes.launchwitness.com (DNS record written by the app through the GoDaddy API; HTTPS certificate issued on demand by Let's Encrypt).
 - **Its shared proof report:** https://launchwitness.com/r/GsZj7gOAoCydSauqdNpoaWksKHVW-HSz. Press **Verify** to recompute the evidence chain yourself.
 
-**Demo shops.** The landing page's **See shops made with LaunchWitness** strip opens eight demo shops, covering all six looks. Orders there are not real, and the WhatsApp button only shows "This is a demo website".
+**Demo shops.** The landing page's **See shops made with LaunchWitness** strip opens eleven demo shops, one for each look, with real (openly licensed, credited) photos. Orders there are not real, and the WhatsApp button only shows "This is a demo website".
 
 | Demo | Shop | Look |
 |---|---|---|
 | [`/demo/meera`](https://launchwitness.com/demo/meera) | Meera's Eggless Bakes | Bakery |
-| [`/demo/imran`](https://launchwitness.com/demo/imran) | Sheikh Ladies & Gents Tailors | Tailoring |
+| [`/demo/sugarcrumb`](https://launchwitness.com/demo/sugarcrumb) | Sugar & Crumb Cake Studio | Patisserie |
+| [`/demo/ember`](https://launchwitness.com/demo/ember) | Ember & Clay Candles | Candles & fragrance |
+| [`/demo/prana`](https://launchwitness.com/demo/prana) | Prana Yoga Studio | Yoga & wellness |
+| [`/demo/zari`](https://launchwitness.com/demo/zari) | Zari & Thread Tailoring | Boutique |
+| [`/demo/greencorner`](https://launchwitness.com/demo/greencorner) | Green Corner Nursery | Plants & flowers |
 | [`/demo/sunita`](https://launchwitness.com/demo/sunita) | Annapurna Ghar Ka Khana | Home kitchen |
-| [`/demo/sugarcrumb`](https://launchwitness.com/demo/sugarcrumb) | Sugar & Crumb Cake Studio | Bakery |
-| [`/demo/zari`](https://launchwitness.com/demo/zari) | Zari & Thread Tailoring | Tailoring |
-| [`/demo/ember`](https://launchwitness.com/demo/ember) | Ember & Clay Candles | Handmade |
 | [`/demo/giftgarden`](https://launchwitness.com/demo/giftgarden) | Gift Garden Hampers | Gifts |
-| [`/demo/greencorner`](https://launchwitness.com/demo/greencorner) | Green Corner Nursery | General |
+| [`/demo/mitti`](https://launchwitness.com/demo/mitti) | Kala Mitti Ceramics | Handmade |
+| [`/demo/imran`](https://launchwitness.com/demo/imran) | Sheikh Ladies & Gents Tailors | Tailoring |
+| [`/demo/chapter`](https://launchwitness.com/demo/chapter) | Second Chapter Books | General |
 
 **Also worth a look:**
 
@@ -141,7 +144,7 @@ No account, no payment, nothing to install:
 | # | Step | Who does it | What happens |
 |---|---|---|---|
 | 1 | **Describe** | Seller + Claude | The seller types a few lines and pastes a price list or uploads a photo of one (even handwritten). One Claude call reads it into a structured profile: name, products and prices in ₹, how each item is sold, hours, area, pickup or delivery, notice needed, UPI name, food licence number if given, plus the shop's wording and look. A business that takes **bookings** (a salon, a tutor) is told so plainly, and no half-working shop is built. |
-| 2 | **Review** | Seller | The profile appears as an ordinary form. The seller fixes anything wrong, adds photos, picks one of six looks and an accent colour, and sees a private live preview. No AI involved. |
+| 2 | **Review** | Seller | The profile appears as an ordinary form. The seller fixes anything wrong, adds photos, picks one of eleven looks and an accent colour, and sees a private live preview. No AI involved. |
 | 3 | **Pick a name** | Claude + code | Claude suggests about ten names. Code checks which are available and what they cost, and shows the best three. (Today, real launches use a free `<shop>.launchwitness.com` address.) |
 | 4 | **Approve** | Seller | One card shows every step, every setting as **before → after**, and the exact cost. **Nothing is bought or changed until the seller taps Approve.** |
 | 5 | **Launch** | Code only | Back up the current DNS settings, point the address at the server, set up email, turn the site on with HTTPS. Each step streams on screen and is logged. |
@@ -527,7 +530,7 @@ A one-page overview is in [`docs/SECURITY.md`](docs/SECURITY.md). Highlights:
 - Private UPI: shops show UPI details only after an order, and customers can tell the shop they paid (UTR and an optional screenshot), which the seller checks before marking the order Paid.
 - Items sold by size or pack, with units, quantity limits, a required choice, extra notice and "Sold out today".
 - Custom orders with a per-item note and one reference photo.
-- Eight demo shops covering all six looks, linked from the landing page.
+- Eleven demo shops, one per look, with real credited photos, linked from the landing page.
 
 **Not done yet**
 

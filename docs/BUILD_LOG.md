@@ -469,3 +469,15 @@ One entry per Claude Code session, newest last. This is what judges read to unde
 - Result: all checks green (one flaky e2e passed on rerun), deployed `a1def82`, live checks green, 7 of 7 proven.
 - Next: submit on HackerEarth.
 
+### Session 23 — 2026-12-06 — Shop looks redone: real photos, five new looks, eleven demos (Opus, cloud)
+- Goal: make the demo shops look like real, distinct businesses (not generic AI templates) without breaking anything.
+- Asked Claude to: redesign every template, add more of them, design each for its kind of business (cake shop, candles,
+  yoga, tailor...), add real photos, put the new shops in "See shops made with LaunchWitness", show screenshots before any PR.
+- Claude built: five looks (`patisserie`, `boutique`, `glow`, `wellness`, `botanical`) with their own hero layouts
+  (editorial, frame, cover, arch, collage), a `tiles` menu, fonts, accents (all AA), motifs and placeholder drawings;
+  `scripts/make_demo_photos.py` + 123 credited Commons photos; `/demo/<slug>/photos/<file>`; three new demo shops; the
+  look picker draws the new layouts; strip thumbnails re-made.
+- I changed / rejected: approved Wikimedia Commons as the photo source; asked for no session transcript in the replay.
+- Result: see PROGRESS.md (S23) for the checks run.
+- Next: owner review of the screenshots, then PR.
+

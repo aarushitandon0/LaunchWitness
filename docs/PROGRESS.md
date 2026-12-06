@@ -4,6 +4,28 @@ Claude Code reads this at the start of every session and updates it at the end. 
 
 ## Current milestone
 
+**Session 23 (Dec 6, Opus, cloud): shop looks redone with real photos, five new looks, eleven demo shops.** Every demo
+shop now opens on real, openly licensed photos (Wikimedia Commons: CC0, CC BY, CC BY-SA, public domain only; 123 photos,
+~14 MB, `backend/app/sites/demo_photos/`, built by `scripts/make_demo_photos.py` from `sources.json`, each credited in a
+"Photo credits" box in the demo's footer; served at `/demo/<slug>/photos/<file>`). Five new looks, each made for one kind
+of business: Patisserie (editorial hero, Cormorant), Boutique (Mughal-arch frame, Bodoni Moda), Candles & fragrance (dark,
+full-bleed cover photo, Gloock), Yoga & wellness (arch + round photo, Jost Light), Plants & flowers (greenhouse collage,
+Young Serif); new photo-first `tiles` menu; 15 new motif drawings (33 in all); five new placeholder drawings for shops
+without photos. The older six looks keep their layouts; split heroes now show a second photo as a round inset, bakery's
+first photo gets a dome top, a strip of four photos is one row on laptops, the line under the headline is dropped when it
+only repeats it. Demos: 11, one per look (three new made-up shops: Prana Yoga Studio, Kala Mitti Ceramics, Second Chapter
+Books; Sugar & Crumb -> Patisserie, Zari -> Boutique, Ember -> Candles, Green Corner -> Plants); landing strip thumbnails
+re-made. Reader prompt lists the new keys; rule-based choice picks Yoga & wellness / Plants & flowers from their words
+(the old six keep their keywords; "bouquet" moved from gifts to plants). Transcript not saved to the replay (owner's request).
+
+Decisions (S23): the yoga look and demo sell class passes, packs, courses and props as orders (never booked time slots,
+which stay out of scope: the Reader's "appointments" rule is unchanged). New fonts come from the `@expo-google-fonts` npm
+packages (same OFL files as Google Fonts); Yeseva One and Marcellus were dropped because they carry Reserved Font Names
+and subsetting is a modification. Bodoni Moda, Jost and Young Serif have no rupee sign: headlines only, like Instrument
+Serif (prices use the body font). Demo photos: no shots where a face is the subject; alt text says what the photo shows;
+Commons thumbnails at 960 px (other sizes are throttled), saved as `-1200`/`-480` WebP names the quick view already uses.
+Every look still has exactly one demo (the test now says eleven).
+
 **Session 22 (Nov 20, Opus, laptop, FINAL): hero copy, demo WhatsApp page, custom orders, deployed `a1def82`.**
 Landing hero: H1 "From business idea to customer-ready.", H2 "Be ready before your first customer arrives.", new
 description + meta description (390/1024/1440 checked, no overlap with the 3D stack; laptop headline 10% smaller to fit).
