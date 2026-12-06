@@ -27,9 +27,11 @@
     dialog.qv[open] { animation: lw-sheet .26s ease-out; }
   }
   .fly { position: fixed; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); z-index: 80; pointer-events: none; }
-  .chips { position: sticky; top: 0; z-index: 15; background: var(--bg); padding-top: 8px; }
+  /* S23 fix: the category row sticks just UNDER the shop's top bar (68-72 px in every look) and below it in the stack, so it
+     never covers the shop's name or its links while the menu scrolls. */
+  .chips { position: sticky; top: 68px; z-index: 9; background: var(--bg); padding-top: 8px; }
   .chips a.on, .chips a[aria-current="true"] { background: var(--accent); color: var(--accent-ink); }
-  .cat { scroll-margin-top: 64px; }
+  .cat { scroll-margin-top: 140px; }  /* the top bar + the stuck category row, so a jumped-to group's title shows */
   .js .item-main { cursor: pointer; }
   .qv-open { background: none; border: 0; padding: 2px 0; margin-top: 4px; color: var(--accent); font: inherit; font-size: 13px; font-weight: 650; text-decoration: underline; cursor: pointer; }
   dialog.qv { border: 0; padding: 0; width: min(520px, 94vw); max-height: 88vh; overflow: auto; border-radius: var(--radius); background: var(--paper); color: var(--ink); }

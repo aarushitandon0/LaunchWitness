@@ -21,3 +21,28 @@ test("Design my shop: suggest, take a headline, accept, set the page order", asy
   const p = (await (await page.request.get(`/api/businesses/${id}`)).json()).profile;
   expect([p.theme, p.motif, p.section_order]).toEqual(["bakery", "cherries", "questions_first"]);
 });
+
+// S23 fix: while the menu scrolls, the category row sticks UNDER the shop's top bar and never covers its name or links.
+for (const slug of ["sunita", "zari", "imran", "sugarcrumb", "ember"]) {
+  for (const width of [390, 1440]) {
+    test(`${slug} at ${width}px: the stuck category row never covers the top bar`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      await page.emulateMedia({ reducedMotion: "reduce" }); // instant scrolling, so the positions are final when read
+      await page.goto(`/demo/${slug}`);
+      await page.evaluate(() => {
+        const m = document.querySelector("#cat-1")!;
+        window.scrollTo(0, m.getBoundingClientRect().top + window.scrollY - 40);
+      });
+      const r = await page.evaluate(() => {
+        const pill = document.querySelector("header.bar .pill")!.getBoundingClientRect();
+        const chips = document.querySelector(".chips")!.getBoundingClientRect();
+        const brand = document.querySelector(".brand")!.getBoundingClientRect();
+        const hit = document.elementFromPoint(brand.left + 12, brand.top + brand.height / 2);
+        return { chipsTop: chips.top, pillBottom: pill.bottom, brandOnTop: !!hit && !!hit.closest(".pill") };
+      });
+      expect(r.brandOnTop).toBe(true);
+      expect(r.chipsTop).toBeGreaterThanOrEqual(r.pillBottom - 6); // under the bar, never above it
+      expect(r.chipsTop).toBeLessThan(r.pillBottom + 12); // and right below it (no gap where the menu shows through)
+    });
+  }
+}
