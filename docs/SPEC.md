@@ -60,7 +60,7 @@ Eight core features first; no stretch item starts until all eight run end to end
 |---|---|---|---|
 | 1 | Business reader | Core | Description + price list (text or photo) → editable profile + site copy, one Claude call |
 | 2 | Name finder | Core | Claude suggests names; code checks real availability and price; shows 3 |
-| 3 | Site builder | Core | One rendering engine, six themes (S14, §5a), for every seller: badges from data, menu + basket, extras, about, hours, pickup/delivery, order form, WhatsApp link, UPI QR, privacy page |
+| 3 | Site builder | Core | One rendering engine, eleven themes (S14 + S23, §5a), for every seller: badges from data, menu + basket, extras, about, hours, pickup/delivery, order form, WhatsApp link, UPI QR, privacy page |
 | 3a | Orders and payment (session 9) | Core | Order date (min notice enforced), pickup/delivery, quantities, totals worked out on the server; per-order UPI pay link + QR (no gateway, no money passes through us); order ID + status page (Received → Confirmed → Paid → Preparing → Ready / Out for delivery → Delivered / Picked up, or Cancelled); seller's order list on her private link; WhatsApp hand-offs via `wa.me` links |
 | 3b | Trust and safety (session 9) | Core | Email-link sign-in (the owner's address is proven) + team approval before any real launch; Claude policy check that can only hold a shop for team review (never launches; fails closed); "Report this shop" link + admin pause switch |
 | 3c | Accounts and tenancy (session 9F) | Core | Guest practice → sign in to keep it; sessions; My shops (max 3); each owner sees only their own shops; team page; account deletion. See §9a |
@@ -74,7 +74,7 @@ Eight core features first; no stretch item starts until all eight run end to end
 | 11 | MCP server | Stretch | Engine tools over MCP behind the same safety gates |
 | 12 | Fleet view | Stretch | Dashboard of all launched businesses |
 
-Out of scope: payment gateways or holding money (UPI pay links only; "Connect Razorpay (after seller KYC)" is future work), appointments/booking, inventory, SMS, WhatsApp Business / Instagram APIs, custom code generation, and any look outside the six fixed themes (S14 themes are one engine with fixed tokens, not separate templates).
+Out of scope: payment gateways or holding money (UPI pay links only; "Connect Razorpay (after seller KYC)" is future work), appointments/booking, inventory, SMS, WhatsApp Business / Instagram APIs, custom code generation, and any look outside the eleven fixed themes (S14 themes are one engine with fixed tokens, not separate templates).
 
 ---
 
@@ -87,6 +87,7 @@ Claude decides and explains; plain code acts and checks. Three steps use Claude;
 | Reader | Profile + site copy + ordering details from text or photo; orders vs bookings; **the shop theme and accent (S14: keys only) and three short lines of page copy** | Claude, 1 call | Strong (vision + structured output) | Profile JSON + copy (code tidies it and validates every key) |
 | Policy check (session 9) | Is this shop OK to put live? | Claude decides, code holds | Cheap | OK, or "hold for review" + one plain reason; it can never launch or unpause |
 | Namer | Suggest names; check availability + price | Claude suggests, code checks | Cheap | 3 available domains with prices |
+| Designer (S23) | "Design my shop" on Review: look, colour, drawings, their placement, page order (keys only), up to 3 headline ideas held to her own words, one sentence why | Claude suggests, code checks, the owner accepts | Cheap | A suggestion (nothing saved until she presses "Use this design"; plain-code rules when there is no reply) |
 | Planner | Every action, setting and cost | Code, fixed schema | — | Plan + before/after preview |
 | Executor | Run the approved plan step by step, backup first | Code only | — | Step log |
 | Checker | Live checks | Code only | — | Pass/fail per check |
@@ -101,8 +102,19 @@ Cost shape: ~3 Claude calls per launch + 1 per failed check.
 ### 5a. Shop themes (S14): a look for each kind of home business, chosen by Claude, drawn by code
 
 The shop page is what a seller's customers (and the judges) see. One engine (`sites/render.py` + `templates/seller.html`) and
-one safety layer serve six themes (`sites/themes.py`): **Bakery & desserts**, **Home kitchen / tiffin / pickles**,
-**Handmade & crafts**, **Tailoring & custom work**, **Gifts & hampers**, **General** (the fallback).
+one safety layer serve eleven themes (`sites/themes.py`): **Bakery & desserts**, **Home kitchen / tiffin / pickles**,
+**Handmade & crafts**, **Tailoring & custom work**, **Gifts & hampers**, **General** (the fallback), and since S23
+**Patisserie & cake studio**, **Boutique & designer wear**, **Candles & fragrance**, **Yoga & wellness** (passes and products
+as orders, never booked slots), **Plants & flowers**. Every theme is open to every seller.
+
+**S23: more design from Claude, still keys only.** The Reader also picks the drawings (`motif`, a key of its theme) and where
+they sit (`art`). On Review, "Design my shop" asks the Designer (cheap model) for a whole suggestion: theme, accent, motif,
+arrangement, page order (`section_order`: the look's own order, questions first, story first or kind words first), up to three
+headline ideas and one sentence why. Code checks every key, drops any headline whose words are mostly not hers or that makes a
+claim she didn't ("best", "award", prices, links), and saves nothing until she accepts (`design_suggested`, `design_applied`
+audited; 10 suggestions per shop per day). A headline goes into her own Review form and is saved like any other edit of her
+words (so a live shop's edit-hold still applies). Every page also gets **Common questions** (answered only from her own data)
+and **Get in touch** (only the contact routes she gave).
 
 | Who decides | What |
 |---|---|

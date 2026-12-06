@@ -17,6 +17,12 @@ only repeats it. Demos: 11, one per look (three new made-up shops: Prana Yoga St
 Books; Sugar & Crumb -> Patisserie, Zari -> Boutique, Ember -> Candles, Green Corner -> Plants); landing strip thumbnails
 re-made. Reader prompt lists the new keys; rule-based choice picks Yoga & wellness / Plants & flowers from their words
 (the old six keep their keywords; "bouquet" moved from gifts to plants). Transcript not saved to the replay (owner's request).
+**Claude does more of the design (owner's request), still keys only:** "Design my shop" on Review (`app/agents/designer.py`,
+`POST/PUT /api/businesses/{id}/design`): look, colour, drawings, placement, page order, 3 headline ideas in her own words, one
+sentence why; she accepts with one press (headline goes into her form). The Reader also picks the drawings + placement. The
+look picker shows a real picture of each look (its demo shop) with "See an example shop", and a page-order choice. Designer
+fixtures `designer_meera_cakes|tailor|tiffin_service` are hand-written placeholders (capture live: `capture_live_fixtures.py
+designer:<seller>`, worst case $0.0004 each); a shop with no saved reply gets a plain-code design from its own words.
 Every shop page (all looks, real shops and demos) also gets **Common questions** (`app/sites/faq.py`, plain `<details>`,
 no script) and a closing **Get in touch** band (`#contact`, which the top bar's Contact link now opens; it replaces the
 Contact tile in "Where, when & how to pay"). The page's inline CSS is sent without comments or indentation.
@@ -28,6 +34,12 @@ and subsetting is a modification. Bodoni Moda, Jost and Young Serif have no rupe
 Serif (prices use the body font). Demo photos: no shots where a face is the subject; alt text says what the photo shows;
 Commons thumbnails at 960 px (other sizes are throttled), saved as `-1200`/`-480` WebP names the quick view already uses.
 Every look still has exactly one demo (the test now says eleven).
+Designer decisions: suggestions are never saved by themselves; a headline is kept only when at least two thirds of its
+meaningful words are already hers and it has no claim / price / link / digit; "kind words first" only with customer messages;
+a fixture-mode shop without a saved Designer reply gets the rule-based design (never another shop's); 10 suggestions per shop
+per day (`DESIGN_SUGGESTIONS_PER_DAY`). The Review form now also keeps motif / art / page order in step after a picker
+change (before, a later "Save changes" could put an older drawing back). `section_order` is the owner's (OWNER_ONLY);
+motif / art are no longer owner-only (the Reader may pick them; the strict live gate wants them in re-captured replies).
 Common questions are answered ONLY from her own data (owner's choice: automatic, no new Review fields): shipping /
 delivery from her selling mode (an area is "only" when she listed delivery areas; shipping "anywhere in India" plus "for
 anywhere else, please ask us first"), notice, custom items, delivery fee, payment terms, cancellation rule, allergens.

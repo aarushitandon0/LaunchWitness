@@ -816,3 +816,20 @@ fieldset.field > legend { font-weight: 600; padding: 0; margin-bottom: 0.35rem; 
 .soldout-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
 .soldout-compact { margin-top: 0.4rem; font-size: var(--fs-sm); }
 .soldout-compact > summary { cursor: pointer; font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
+
+/* S23: real look previews and "Design my shop" */
+.theme-item { display: grid; gap: 4px; align-content: start; }
+.theme-shot { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 8px; display: block; background: #f3f1ec; }
+.theme-example { padding: 0 4px; color: var(--muted, #666); }
+.design-help { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin: 12px 0; padding: 16px 18px; border-radius: 14px; background: linear-gradient(135deg, #fff7e8, #f3efff); border: 1px solid var(--line, #ddd); }
+.design-help > div { flex: 1 1 280px; }
+.design-help p { margin: 4px 0 0; }
+.design-card { margin: 0 0 14px; padding: 16px 18px; border-radius: 14px; border: 2px solid var(--ink, #222); background: #fff; }
+.design-why { margin: 0 0 10px; font-size: 1.05em; }
+.design-keys { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.design-keys li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: #f6f5f1; }
+.design-keys span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted, #666); }
+.design-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.headline-ideas { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.headline-ideas li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #ddd); }
+.ok.small { color: var(--success, #166534); margin: 4px 0 10px; }

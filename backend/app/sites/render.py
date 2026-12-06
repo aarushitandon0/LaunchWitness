@@ -278,6 +278,7 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
         custom_items=[(i, x) for i, x in enumerate(profile.products) if x.custom and not x.sold_out],  # S22
         # S23: "Common questions", answered only from her own data (app/sites/faq.py)
         faqs=faq.questions(profile, [x.name for x in profile.products if x.custom and not x.sold_out]),
+        after_sections=faq.after_sections(theme.after, profile.section_order),  # S23: her page order (keys only)
         sell=sell,  # S21: wording for options, units, notes (app/sites/items.py)
         item_notice=sell.longest_notice(profile.products, profile.min_notice_days),
         new_names=[profile.products[i].name for i in new_idx],

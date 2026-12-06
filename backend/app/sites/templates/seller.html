@@ -260,7 +260,7 @@
         </div>
         {% endif %}
       </section>
-      {% for name in theme.after %}{% if name == "info" %}{{ section("faq") }}{% endif %}{{ section(name) }}{% endfor %}
+      {% for name in after_sections %}{{ section(name) }}{% endfor %}
     </div>
 
     <aside class="panel" id="order" aria-labelledby="order-h">

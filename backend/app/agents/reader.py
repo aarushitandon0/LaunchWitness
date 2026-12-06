@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from app.agents.claude_client import Claude, ClaudeBadJson, ClaudeCutOff
 from app.sites import fulfilment as ful
 from app.sites import items as items_mod
+from app.sites.motifs import ALL_MOTIFS, ARRANGEMENTS, MOTIFS
 from app.sites.themes import ACCENT_KEYS, THEME_KEYS, clean_accent_key, clean_theme_key
 
 SELLER_FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "sellers"
@@ -259,9 +260,13 @@ class Profile(BaseModel):
     # choice, see themes.resolve). The Reader picks them; the owner can change them on the Review page.
     theme: str = ""
     accent: str = ""
-    # S20 signature: keys from app/sites/motifs.py ("" = chosen from the shop's name by code). Never from Claude's prose.
+    # S20 signature: keys from app/sites/motifs.py ("" = chosen from the shop's name by code). S23: the Reader may pick
+    # them too (keys only, validated against the theme); the owner can change them on Review.
     motif: str = ""
     art: str = ""
+    # S23: the order of the sections after the menu, a key from app/sites/faq.SECTION_ORDERS ("" = the look's own order).
+    # Suggested by the Designer, accepted (or chosen) by the owner. Keys only.
+    section_order: str = ""
     section_copy: SectionCopy = Field(default_factory=SectionCopy)
     testimonials: list[Testimonial] = Field(default_factory=list, max_length=6)  # owner-only: real ones she pasted
     # S15: where she sells and how she is paid. Old profiles have none of these: they load with the defaults below.
@@ -306,6 +311,13 @@ class Profile(BaseModel):
     @classmethod
     def _motif_text(cls, v):
         return v if isinstance(v, str) else ""
+
+    @field_validator("section_order", mode="before")
+    @classmethod
+    def _section_order(cls, v):
+        from app.sites.faq import clean_section_order
+
+        return clean_section_order(v)
 
     @model_validator(mode="after")
     def _motif_fits_theme(self):
@@ -458,7 +470,7 @@ class Profile(BaseModel):
 OWNER_ONLY = {"instagram", "delivery_areas", "niche", "testimonials", "selling_mode", "city", "free_delivery_above_inr",
               "shipping_fee_inr", "dispatch_days", "shipping_note", "payment_terms", "advance_percent", "accepts_cash",
               "cancellation_preset", "cancellation_text", "on_break", "back_on", "days_off", "time_slots",
-              "max_orders_per_day", "motif", "art"}  # S20: the shop's signature is chosen by code / the owner, never by Claude
+              "max_orders_per_day", "section_order"}  # S23: the page order is the owner's (the Designer only suggests it)
 # Item fields only the owner sets (S19D): the New badge's date is hers alone, never the Reader's.
 PRODUCT_OWNER_ONLY = {"new_until", "sold_out"}  # S21: "Sold out today" is hers alone too
 
@@ -478,6 +490,9 @@ _TOP = {
     # S14: Claude only picks keys from these lists and writes three short plain-text lines. Never HTML, CSS, colours or fonts.
     "theme": {"type": "string", "enum": list(THEME_KEYS)},
     "accent": {"type": "string", "enum": list(ACCENT_KEYS)},
+    # S23: the little drawings and where they sit: keys only (code draws them; a key from another theme is dropped)
+    "motif": {"type": "string", "enum": ["", *ALL_MOTIFS]},
+    "art": {"type": "string", "enum": ["", *ARRANGEMENTS]},
     "section_copy": {"type": "object", "additionalProperties": False, "required": ["hero_line", "about", "how_ordering"],
                      "properties": {"hero_line": _STR, "about": _STR, "how_ordering": _STR}},
 }
@@ -511,7 +526,7 @@ SYSTEM = """You turn a small Indian home business's own words into a profile for
 Return ONLY a JSON object with exactly these keys:
 name, tagline, about, area, hours, phone, whatsapp, upi_id, tone, selling_point, min_notice_days,
 pickup_available, delivery_available, delivery_fee_inr, allow_item_message, upi_display_name, fssai_number,
-kind, not_supported_reason, allergens, theme, accent, section_copy, products.
+kind, not_supported_reason, allergens, theme, accent, motif, art, section_copy, products.
 - name: the business name as the owner would say it. If none is given, make a simple one from the owner's name and what they sell.
 - tagline: one short line (max ~10 words) saying what they sell. Don't repeat the area in it.
 - about: 2-4 warm, plain sentences in the owner's voice ("we"/"I"). Use only facts from the input; never invent awards, years, ingredients or promises.
@@ -539,6 +554,10 @@ kind, not_supported_reason, allergens, theme, accent, section_copy, products.
   patisserie: rosewater | cocoa | matcha; boutique: rani | peacock | zari; glow: amber | dusk | smoke; wellness: sage | terracotta | dusk;
   botanical: fern | terracotta | bloom.
   Pick the one that fits the business's own words (e.g. chocolate -> caramel); when nothing hints, use the first one listed.
+- motif: the little drawings on the page, one key that belongs to the theme you chose: """ + "; ".join(
+    f"{k}: {' | '.join(v)}" for k, v in MOTIFS.items()) + """.
+  Pick what suits what they sell (e.g. a candle shop -> flames); "" if unsure.
+- art: where the drawings sit: scatter (spread out, playful), corner (top corner, calm), band (along the bottom, tidy); "" if unsure.
 - section_copy: an object with three short plain-text lines (no markup, no emoji, no quotes around them):
   hero_line: a confident headline of at most 12 words about what they make or sell (not just the business name, not a slogan you invented).
   about: one short paragraph (at most 3 sentences) in the owner's voice, only from facts in the input.
@@ -643,6 +662,9 @@ def choose_theme(p: Profile) -> Profile:
 
         p = p.model_copy(update={"theme": rule_choice(p)})
         p.accent = clean_accent_key(p.theme, p.accent)
+    from app.sites.motifs import clean_motif
+
+    p.motif = clean_motif(p.theme, p.motif)  # S23: a drawing from another look is dropped (code picks one instead)
     return p
 
 

@@ -70,6 +70,8 @@ ROUTES: dict[tuple[str, str], str] = {
     ("POST", "/api/businesses/{business_id}/describe-problem"): OWNER,  # S12: symptom → Doctor (data), 5/day per user
     ("PUT", "/api/businesses/{business_id}/theme"): OWNER,  # S14: the owner's look; fixed keys only, audited
     ("PUT", "/api/businesses/{business_id}/signature"): OWNER,  # S20: motif + arrangement keys, audited
+    ("POST", "/api/businesses/{business_id}/design"): OWNER,  # S23: Designer suggestion (cheap Claude, 10/day/shop, nothing saved)
+    ("PUT", "/api/businesses/{business_id}/design"): OWNER,  # S23: accept a design: keys only, checked, audited
     ("GET", "/api/businesses/{business_id}/photos"): OWNER,  # S12 product photos
     ("POST", "/api/businesses/{business_id}/photos"): OWNER,  # content-checked, re-encoded, stripped, 60/day per shop
     ("DELETE", "/api/businesses/{business_id}/photos/{photo_id}"): OWNER,

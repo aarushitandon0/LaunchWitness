@@ -1,0 +1,11 @@
+{
+  "_note": "S23: hand-written placeholder in the shape of a Designer reply; replace with a live capture (capture_live_fixtures.py designer:tailor).",
+  "_placeholder": true,
+  "theme": "tailor",
+  "accent": "navy",
+  "motif": "stitches",
+  "art": "band",
+  "order": "questions_first",
+  "headlines": ["Ladies and gents stitching in Aminabad", "Blouses, suits and sherwanis stitched to your measurements", "Best tailor in town since forever"],
+  "reason": "A clean rate card with prices up front suits a tailoring shop, and customers see how ordering works first."
+}

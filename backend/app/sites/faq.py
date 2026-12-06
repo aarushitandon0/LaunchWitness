@@ -77,3 +77,30 @@ def questions(profile, custom_names: list[str]) -> list[tuple[str, str]]:
     if profile.allergens.strip():
         out.append(("Do you list allergens?", profile.allergens.strip()))
     return out[:MAX_ITEMS]
+
+
+# ---------- S23: the order of the sections after the menu (keys only; the Designer suggests, the owner chooses) ----------
+
+SECTION_ORDERS = {
+    "": "The look's own order",
+    "questions_first": "Common questions first",
+    "story_first": "Your story first",
+    "reviews_first": "Kind words first",
+}
+
+
+def clean_section_order(value: object) -> str:
+    v = value.strip().lower() if isinstance(value, str) else ""
+    return v if v in SECTION_ORDERS else ""
+
+
+def after_sections(theme_after: tuple[str, ...], order: str) -> list[str]:
+    """The sections after the menu, in order. Common questions always sit just before "Where, when & how to pay" unless a
+    preset moves them; every preset keeps the same sections (only the order changes), and "info" always comes last."""
+    base = [x for x in theme_after if x != "info"]
+    base.append("faq")
+    first = {"questions_first": "faq", "story_first": "about", "reviews_first": "testimonials"}.get(order)
+    if first and first in base:
+        base.remove(first)
+        base.insert(0, first)
+    return [*base, "info"] if "info" in theme_after else base

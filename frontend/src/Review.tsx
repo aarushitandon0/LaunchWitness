@@ -481,8 +481,15 @@ export default function Review({ id }: { id: number }) {
         biz={biz}
         onSaved={(b) => {
           setBiz(b);
-          setProfile((p) => (p ? { ...p, theme: b.profile.theme, accent: b.profile.accent } : p));
+          // S23: keep every design key in step, so a later "Save changes" never puts an older design back
+          setProfile((p) =>
+            p
+              ? { ...p, theme: b.profile.theme, accent: b.profile.accent, motif: b.profile.motif, art: b.profile.art,
+                  section_order: b.profile.section_order }
+              : p,
+          );
         }}
+        onHeadline={(h) => update({ section_copy: { ...profile.section_copy, hero_line: h } })}
       />
 
       <h2>Words on your page</h2>
