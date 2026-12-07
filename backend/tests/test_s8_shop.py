@@ -141,7 +141,8 @@ def test_old_saved_profiles_still_load():
 def test_reader_schema_lists_every_profile_field():
     from app.agents.reader import OWNER_ONLY, PRODUCT_OWNER_ONLY
 
-    assert set(PROFILE_SCHEMA["required"]) == set(Profile.model_fields) - OWNER_ONLY
+    legacy = {"kind", "not_supported_reason"}  # S24: no longer asked (booking shops are built); kept so old profiles load
+    assert set(PROFILE_SCHEMA["required"]) == set(Profile.model_fields) - OWNER_ONLY - legacy
     assert set(PROFILE_SCHEMA["properties"]["products"]["items"]["required"]) == set(Product.model_fields) - PRODUCT_OWNER_ONLY
 
 
@@ -217,33 +218,38 @@ def test_item_message_only_when_seller_allows_it(client, engine):
     assert notes[1].startswith("Message on the item: Happy Birthday Riya")
 
 
-# ---------- Scope guard: booking businesses get a plain sentence, not a shop ----------
+# ---------- S24: a booking business gets a booking page (it used to be refused) ----------
 
-def test_booking_business_gets_one_plain_sentence_and_no_shop(client, engine, claude):
+def test_booking_business_now_gets_a_booking_page(client, engine, claude):
     salon = json.loads((FIX / "sellers_hard" / "salon.json").read_text(encoding="utf-8"))
     r = client.post("/api/businesses", data={"description": salon["description"], "price_list": salon["price_list"]})
     assert claude.calls == ["reader_salon"]
-    assert r.status_code == 422
-    sentence = r.json()["detail"]
-    assert sentence.endswith(".") and sentence.count(". ") == 0 and len(sentence) < 200
-    assert "book" in sentence  # the live reply names booking; it need not say "orders" (S11c)
+    assert r.status_code == 201, r.text
+    products = r.json()["profile"]["products"]
+    assert products and all(p["sold_as"] == "service" for p in products if not p["addon"])  # threading, waxing, facials
+    assert r.json()["profile"]["meet_at"] == "studio"
     with Session(engine) as s:
-        assert s.exec(select(Business)).all() == []
+        assert len(s.exec(select(Business)).all()) == 1
         ev = s.exec(select(AuditEvent).where(AuditEvent.action == "read_business")).all()[-1]
-        assert ev.result == "refused"
+        assert ev.result == "ok"
 
 
-def test_booking_business_without_reason_gets_default_sentence(client, engine):
-    from app.routers.businesses import NOT_SUPPORTED_DEFAULT, get_claude
+def test_the_owners_answer_decides_what_customers_do(client):
+    """Tuition read as an order shop by Claude: the owner said "classes", so every main item is a class."""
+    from app.routers.businesses import get_claude
 
-    class Booking:
+    class Reply:
         def ask_json(self, **kw):
             d = json.loads((FIX / "claude" / "reader_salon.json").read_text(encoding="utf-8"))
-            return {**d, "not_supported_reason": ""}
+            return {**d, "kind": "orders"}
 
-    client.app.dependency_overrides[get_claude] = lambda: Booking()
-    r = client.post("/api/businesses", data={"description": "Tuition classes for class 10 maths, Rs 2000 a month"})
-    assert r.status_code == 422 and r.json()["detail"] == NOT_SUPPORTED_DEFAULT
+    client.app.dependency_overrides[get_claude] = lambda: Reply()
+    r = client.post("/api/businesses", data={"description": "Tuition classes for class 10 maths, Rs 2000 a month",
+                                             "offers": "classes", "timings": "Mon, Wed 5pm\nSat 10am"})
+    assert r.status_code == 201, r.text
+    prof = r.json()["profile"]
+    assert {p["sold_as"] for p in prof["products"]} == {"class"}
+    assert prof["batches"] == ["Mon, Wed 5pm", "Sat 10am"]
 
 
 def test_order_shops_are_still_built(client):

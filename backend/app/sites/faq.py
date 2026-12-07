@@ -20,24 +20,47 @@ def _days(n: int) -> str:
     return f"{n} day{'s' if n != 1 else ''}"
 
 
-def shipping(profile) -> str:
-    """Answer to "Do you ship to my country?" from her selling mode; "" when she hasn't said how she sells."""
+def shipping(profile) -> tuple[str, str]:
+    """(question, answer) about how her THINGS reach the customer, worded for her selling mode; ("", "") when she hasn't
+    said how she sells or sells no things. S24: the question fits the answer ("Where do you ship?", "Where do you
+    deliver?", "Do you deliver?"), never "Do you ship to my country?" followed by "no"."""
+    from app.sites import offering
     from app.sites.render import public_place  # locality and city only, never a street address (no import cycle)
 
+    if offering.has_bookings(profile.products) and not offering.has_goods(profile.products):
+        return "", ""
     o = ful.offers(profile)
     place = public_place(profile)
+    things = " Products" if offering.has_bookings(profile.products) else ""
     if o["india"]:
         when = f", sent within {_days(profile.dispatch_days)}" if profile.dispatch_days else ""
         pick = f" You can also pick up your order{' in ' + place if place else ''}." if o["pickup"] else ""
-        return f"We ship anywhere in India{when}.{pick} For anywhere else, please ask us first."
+        return "Where do you ship?", f"Anywhere in India{when}.{pick} For an address outside India, please ask us first."
     if o["local"]:
         area = ful.area_phrase(profile)  # only the areas she listed: her locality alone is not a delivery limit
         pick = " You can also pick up your order." if o["pickup"] else ""
-        where = f" in {area} only" if area else (f" locally, from {place}" if place else " locally")
-        return f"We deliver{where}.{pick} We don't ship to other cities or countries."
+        where = f"In {area} only." if area else (f"Locally, around {place}." if place else "Locally, near us.")
+        return "Where do you deliver?", f"{where}{pick} We don't ship to other cities."
     if o["pickup"]:
-        return f"Orders are picked up{' in ' + place if place else ''}. We don't deliver or ship."
-    return ""
+        what = (things.strip() or "Orders").lower().capitalize()
+        return "Do you deliver?", f"No. {what} are picked up{' in ' + place if place else ''}; the exact address is shared on WhatsApp once your order is confirmed."
+    return "", ""
+
+
+def where_we_meet(profile) -> tuple[str, str]:
+    """S24: a shop with classes or services: where they happen, from her `meet_at`."""
+    from app.sites import offering
+    from app.sites.render import public_place
+
+    if not offering.has_bookings(profile.products):
+        return "", ""
+    kind = offering.primary(profile.products)
+    q = "Where do the classes happen?" if kind == "class" else (
+        "Do you come to my home?" if profile.meet_at == "visit" else "Where do we meet?")
+    a = offering.where_line(profile, public_place(profile))
+    if profile.meet_at == "visit":
+        a = "Yes. " + a
+    return q, a
 
 
 def business_line(profile) -> str:
@@ -51,29 +74,40 @@ def business_line(profile) -> str:
 
 
 def questions(profile, custom_names: list[str]) -> list[tuple[str, str]]:
-    """(question, answer) pairs, in the order a customer usually wonders. Only questions her data answers."""
+    """(question, answer) pairs, in the order a customer usually wonders. Only questions her data answers, worded for what
+    the page is for (S24: things to order, a service to book, a class to join)."""
+    from app.sites import offering
+
+    kind = offering.primary(profile.products)
     out: list[tuple[str, str]] = []
+    meet = where_we_meet(profile)
+    if meet[0]:
+        out.append(meet)
+    if kind == "class" and profile.batches:
+        out.append(("Which batches can I join?", "; ".join(profile.batches) + ". Pick one on the booking form."))
     ship = shipping(profile)
-    if ship:
-        out.append(("Do you ship to my country?", ship))
+    if ship[0]:
+        out.append(ship)
     biz = business_line(profile)
     if biz:
         out.append(("Do you sell to restaurants or businesses?", biz))
     if profile.min_notice_days:
-        out.append(("How early should I order?", f"Please order at least {_days(profile.min_notice_days)} ahead."))
+        verb = "book" if kind else "order"
+        out.append((f"How early should I {verb}?", f"Please {verb} at least {_days(profile.min_notice_days)} ahead."))
     if custom_names:
         names = ", ".join(custom_names[:4])
-        out.append(("Can I ask for something made my way?",
-                    f"Yes, for {names}. Tell us what you want on the order form, and add a reference photo if you have one."))
+        form = "booking form" if kind else "order form"
+        q = "Can I show you the design I want?" if kind == "service" else "Can I ask for something made my way?"
+        out.append((q, f"Yes, for {names}. Describe it on the {form}, and add a reference photo if you have one."))
     o = ful.offers(profile)
-    if o["local"] and profile.delivery_fee_inr:
+    if o["local"] and profile.delivery_fee_inr and offering.has_goods(profile.products):
         out.append(("Is there a delivery charge?", ful.fee_words(profile) + "."))
     pay = ful.terms_words(profile)
     if pay:
         out.append(("How do I pay?", pay))
     cancel = ful.cancellation_line(profile)
     if cancel:
-        out.append(("Can I cancel my order?", cancel))
+        out.append(("Can I cancel or change my booking?" if kind else "Can I cancel my order?", cancel))
     if profile.allergens.strip():
         out.append(("Do you list allergens?", profile.allergens.strip()))
     return out[:MAX_ITEMS]

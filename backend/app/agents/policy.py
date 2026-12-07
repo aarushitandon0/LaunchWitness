@@ -53,7 +53,19 @@ def _sold_words(p) -> str:
 def shop_text(profile: Profile) -> str:
     items = "\n".join(f"- {p.name}: {p.description}" + _sold_words(p) for p in profile.products[:60])
     return (f"Shop name: {profile.name}\nTagline: {profile.tagline}\nAbout: {profile.about}\n"
-            f"Selling point: {profile.selling_point}\nItems:\n{items}")[:6000]
+            f"Selling point: {profile.selling_point}\nItems:\n{items}" + _s24_words(profile))[:6000]
+
+
+def _s24_words(profile: Profile) -> str:
+    """S24: class times and video titles are her words too (and a new video on a live shop is looked at, like any new
+    words; businesses.edit_hold also holds a changed link). Empty for a shop without them, so older shops' text is
+    unchanged."""
+    out = ""
+    if profile.batches:
+        out += "\nBatches: " + "; ".join(profile.batches)
+    if profile.videos:
+        out += "\nVideos: " + "; ".join(f"{v.title or 'untitled'} ({v.provider})" for v in profile.videos)
+    return out
 
 
 def policy_check(claude: Claude, profile: Profile) -> Verdict:

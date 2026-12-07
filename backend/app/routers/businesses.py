@@ -13,7 +13,7 @@ from sqlmodel import Session, func, select
 
 from app import accounts, audit, golive
 from app.agents.claude_client import FALLBACK_NOTE, Claude, ClaudeBudgetExceeded, make_claude_client
-from app.agents.reader import MAX_IMAGE_BYTES, Profile, ReaderError, read_business
+from app.agents.reader import MAX_IMAGE_BYTES, Profile, ReaderError, Video, read_business
 from app.config import Settings, get_settings
 from app.db import get_engine, get_session
 from app.integrations import Integrations, for_business, get_integrations, get_practice_integrations
@@ -28,8 +28,9 @@ from app.safety.access import (
     user_describes_today,
     visitor_id,
 )
-from app.sites import faq, live_contact, motifs, themes
+from app.sites import faq, live_contact, motifs, offering, themes
 from app.sites.hosts import is_public, site_url, slug_problem
+from app.sites.offering import clean_offers
 from app.sites.orders import STATUS_LABELS, STATUS_STEPS, can_move, customer_whatsapp_link, tel_link
 from app.sites.render import render_site, upi_qr_svg, upi_uri
 from app.tenancy import purge_business
@@ -312,8 +313,6 @@ def apply_design(body: DesignChoice, actor: ActorDep, b: Annotated[Business, Dep
     return business_out(b, settings, session)
 
 
-NOT_SUPPORTED_DEFAULT = ("Your customers book a time with you, and for now we can only build shops that take orders, "
-                         "so we can't make your website yet.")
 
 @router.get("/samples")
 def samples() -> list[dict]:
@@ -322,7 +321,9 @@ def samples() -> list[dict]:
     for path in sorted(SELLERS.glob("*.json")):
         d = json.loads(path.read_text(encoding="utf-8"))
         out.append({"id": d["id"], "owner_name": d["owner_name"], "city": d["city"],
-                    "description": d["description"], "price_list": d["price_list"]})
+                    "description": d["description"], "price_list": d["price_list"],
+                    # S24: what her customers do, for Describe's second step (a tailor takes bookings)
+                    "offers": ["services"] if "tailor" in d["id"] else ["items"]})
     return out
 
 
@@ -341,14 +342,19 @@ def check_describe_limits(session: Session, settings: Settings, actor, visitor: 
 
 
 async def read_words(session: Session, claude: Claude, actor, description: str, price_list: str,
-                     photo: UploadFile | None) -> tuple[Profile, tuple[bytes, str] | None]:
-    """The Reader on her words (and menu photo). Plain errors; a booking business is refused (v1 takes orders)."""
+                     photo: UploadFile | None, offers: str = "", timings: str = "",
+                     videos: str = "") -> tuple[Profile, tuple[bytes, str] | None]:
+    """The Reader on her words (and menu photo). Plain errors. S24: shops that take bookings or run classes are built
+    too (the old "appointments" refusal is gone); her answers on Describe's steps go with her words, and her video links
+    (owner-only, never shown to Claude) are checked here and added to the profile."""
+    links = parse_video_lines(videos)
     image = None
     if photo is not None and photo.filename:
         data = await photo.read(MAX_IMAGE_BYTES + 1)
         image = (data, (photo.content_type or "").lower())
     try:
-        profile = read_business(claude, description=description, price_list=price_list, image=image)
+        profile = read_business(claude, description=description, price_list=price_list, image=image,
+                                offers=clean_offers(offers), timings=timings)
     except ReaderError as e:
         audit.record(session, actor="reader", action="read_business", result="failed", detail=str(e)[:300],
                      user_id=actor.user_id)
@@ -356,13 +362,26 @@ async def read_words(session: Session, claude: Claude, actor, description: str, 
     except ClaudeBudgetExceeded as e:
         audit.record(session, actor="reader", action="read_business", result="blocked", detail=str(e))
         raise HTTPException(status_code=503, detail="Our assistant has reached today's limit. Please try again tomorrow.") from e
-    if profile.kind == "appointments":
-        # Scope guard: v1 builds shops that take orders. Don't build a shop for a booking business.
-        reason = profile.not_supported_reason.strip() or NOT_SUPPORTED_DEFAULT
-        audit.record(session, actor="reader", action="read_business", result="refused",
-                     detail="needs appointments/booking, not orders; no shop built")
-        raise HTTPException(status_code=422, detail=reason)
+    if links:
+        profile = profile.model_copy(update={"videos": links})
     return profile, image
+
+
+def parse_video_lines(text: str) -> list[Video]:
+    """S24: one video link per line (YouTube or Instagram), at most six; a line that isn't one is a plain 422."""
+    out: list[Video] = []
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        hit = offering.parse_video(line)
+        if hit is None:
+            raise HTTPException(status_code=422, detail=offering.VIDEO_ERROR)
+        if all(v.vid != hit[1] for v in out):
+            out.append(Video(provider=hit[0], vid=hit[1]))
+    if len(out) > offering.MAX_VIDEOS:
+        raise HTTPException(status_code=422, detail=f"Please add at most {offering.MAX_VIDEOS} videos.")
+    return out
 
 
 def _empty(v) -> bool:
@@ -392,6 +411,9 @@ async def reread_business(
     description: Annotated[str, Form(max_length=4000)] = "",
     price_list: Annotated[str, Form(max_length=4000)] = "",
     photo: Annotated[UploadFile | None, File()] = None,
+    offers: Annotated[str, Form(max_length=100)] = "",
+    timings: Annotated[str, Form(max_length=600)] = "",
+    videos: Annotated[str, Form(max_length=2000)] = "",
 ) -> dict:
     """S17: back to Describe. Read her (changed) words again for THIS shop: same address, no second shop. Only before
     launch (after it, details change on Review). Same daily limit as describing a shop."""
@@ -401,7 +423,7 @@ async def reread_business(
         raise HTTPException(status_code=409, detail="Your shop is already launched, so it can't be read again from "
                             "scratch. Change its details on the Review page instead.")
     check_describe_limits(session, settings, actor, visitor_id(request))
-    new, image = await read_words(session, claude, actor, description, price_list, photo)
+    new, image = await read_words(session, claude, actor, description, price_list, photo, offers, timings, videos)
     old = Profile.model_validate_json(b.profile_json)
     picked = session.exec(select(AuditEvent.id).where(AuditEvent.business_id == b.id,
                                                       AuditEvent.action == "theme_changed")).first() is not None
@@ -436,6 +458,9 @@ async def create_business(
     description: Annotated[str, Form(max_length=4000)] = "",
     price_list: Annotated[str, Form(max_length=4000)] = "",
     photo: Annotated[UploadFile | None, File()] = None,
+    offers: Annotated[str, Form(max_length=100)] = "",
+    timings: Annotated[str, Form(max_length=600)] = "",
+    videos: Annotated[str, Form(max_length=2000)] = "",
 ) -> dict:
     visitor = visitor_id(request)
     admin, user = actor.is_admin, actor.user
@@ -443,7 +468,7 @@ async def create_business(
         raise HTTPException(status_code=409, detail=f"You already have {settings.max_shops_per_user} shops, which is "
                             "the most one account can have. Delete one you don't need to make another.")
     check_describe_limits(session, settings, actor, visitor)
-    profile, image = await read_words(session, claude, actor, description, price_list, photo)
+    profile, image = await read_words(session, claude, actor, description, price_list, photo, offers, timings, videos)
 
     # Every shop starts as practice. It becomes real only through an approved user's real launch.
     guest_raw, guest_hash = None, ""
@@ -581,7 +606,8 @@ def edit_hold(b: Business, new: Profile, settings: Settings, claude: Claude):
 
     if not live_contact.is_real_live(b):
         return None
-    if shop_text(Profile.model_validate_json(b.profile_json)) == shop_text(new):
+    old = Profile.model_validate_json(b.profile_json)
+    if shop_text(old) == shop_text(new) and old.videos == new.videos:  # S24: a new video link is looked at too
         return None  # no words changed (prices, photos, hours, the New badge...): nothing to check
     if fixture_on_real_server(settings):
         return Verdict(False, "Our team looks at changes to a live shop's words before they go up.", by="fixture")

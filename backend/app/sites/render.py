@@ -12,7 +12,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from app.agents.reader import Product, Profile
-from app.sites import faq, motifs, themes
+from app.sites import faq, motifs, offering, themes
 from app.sites import fulfilment as ful
 from app.sites import items as sell
 from app.sites.items import line_label
@@ -60,7 +60,10 @@ def order_whatsapp_link(profile: Profile, order: dict | None) -> str | None:
     if len(number) < 11 or not order or not order.get("ref"):
         return None
     items = ", ".join(f"{it['qty']} x {line_label(it)}" for it in order.get("items", []))[:600]
-    text = f"Hi {profile.name}, this is my order {order['ref']}" + (f": {items}" if items else "") + "."
+    what = "booking request" if any(it.get("sold_as") for it in order.get("items", [])) else "order"  # S24
+    text = f"Hi {profile.name}, this is my {what} {order['ref']}" + (f": {items}" if items else "") + "."
+    if order.get("time_slot"):
+        text += f" ({order['time_slot']})"
     wishes = " ".join(f"{it['name']}: {it['custom_note']}." for it in order.get("items", []) if it.get("custom_note"))
     if wishes:  # S22: what she asked for travels with the order
         text += f" What I want: {wishes[:700]}"
@@ -73,7 +76,9 @@ def whatsapp_link(profile: Profile) -> str | None:
     number = whatsapp_digits(profile.whatsapp or profile.phone)
     if len(number) < 11:
         return None
-    text = f"Hi {profile.name}, I'd like to place an order."
+    kind = offering.primary(profile.products)  # S24: the first message fits the page
+    text = f"Hi {profile.name}, " + {"": "I'd like to place an order.", "service": "I'd like to book an appointment.",
+                                     "class": "I'd like to join a class."}[kind]
     return f"https://wa.me/{number}?{urlencode({'text': text}, quote_via=quote)}"
 
 
@@ -131,11 +136,18 @@ def badges(profile: Profile) -> list[str]:
     out = []
     if profile.selling_point.strip():
         out.append(profile.selling_point.strip())
+    verb = "Book" if offering.primary(profile.products) else "Order"
     if profile.min_notice_days == 1:
-        out.append("Order 1 day ahead")
+        out.append(f"{verb} 1 day ahead")
     elif profile.min_notice_days > 1:
-        out.append(f"Order {profile.min_notice_days} days ahead")
-    o = ful.offers(profile)
+        out.append(f"{verb} {profile.min_notice_days} days ahead")
+    o = ful.offers(profile) if offering.has_goods(profile.products) else {"pickup": False, "local": False, "india": False}
+    if offering.has_bookings(profile.products):  # S24: where a class or service happens
+        noun = "Classes" if offering.primary(profile.products) == "class" else "Bookings"
+        out.append({"studio": f"{noun} at our place", "visit": "We come to you", "online": f"{noun} online",
+                    "studio_online": f"{noun} in person or online"}[profile.meet_at or "studio"])
+        if profile.batches:
+            out.append(f"{len(profile.batches)} batch{'es' if len(profile.batches) != 1 else ''} to choose from")
     if o["pickup"] and (o["local"] or o["india"]):
         out.append("Pickup or " + ("shipping across India" if o["india"] else "delivery"))
     elif o["pickup"]:
@@ -150,24 +162,48 @@ def badges(profile: Profile) -> list[str]:
 
 
 def how_steps(profile: Profile) -> list[tuple[str, str]]:
-    """"How ordering works": the steps of the real order path, with only the facts the seller gave."""
-    first = "Pick what you'd like from the menu."
-    if profile.min_notice_days:
-        first += f" Please order at least {profile.min_notice_days} day{'s' if profile.min_notice_days != 1 else ''} ahead."
-    steps = [("Choose", first), ("Send your order", "Add your name and phone number. Nothing is charged on this page."),
-             ("We confirm", "The shop contacts you to confirm the details, timing and the final amount.")]
-    o = ful.offers(profile)
+    """"How ordering works" (or booking / joining, S24): the steps of the real order path, with only the facts the seller
+    gave."""
+    kind = offering.primary(profile.products)
+    ahead = (f" Please {'book' if kind else 'order'} at least {profile.min_notice_days} day{'s' if profile.min_notice_days != 1 else ''} ahead."
+             if profile.min_notice_days else "")
+    if kind == "class":
+        steps = [("Choose", "Pick a class, course or pass." + ahead)]
+        if profile.batches:
+            steps.append(("Pick your batch", "Choose the batch that suits you: " + "; ".join(profile.batches) + "."))
+        steps += [("Send your request", "Add your name and phone number. Nothing is charged on this page."),
+                  ("We confirm", "The studio contacts you on WhatsApp to confirm your batch, start date and the amount."),
+                  ("Come to class" if profile.meet_at != "online" else "Join online", offering.where_line(profile, public_place(profile)))]
+    elif kind == "service":
+        steps = [("Choose", "Pick what you need." + ahead),
+                 ("Pick a day & time", "Tell us the day and the time that suit you. Nothing is charged on this page."),
+                 ("We confirm", "The shop contacts you on WhatsApp to confirm the time and the final amount."),
+                 ({"visit": "We come to you", "online": "Meet online"}.get(profile.meet_at, "Visit us"),
+                  offering.where_line(profile, public_place(profile)))]
+    else:
+        steps = [("Choose", "Pick what you'd like from the menu." + ahead),
+                 ("Send your order", "Add your name and phone number. Nothing is charged on this page."),
+                 ("We confirm", "The shop contacts you to confirm the details, timing and the final amount.")]
+    o = ful.offers(profile) if offering.has_goods(profile.products) else {"pickup": False, "local": False, "india": False}
+    things = "Products" if kind else None  # on a booking page, how the things she also sells reach you
     if o["pickup"] and (o["local"] or o["india"]):
-        steps.append(("Pickup or delivery", "Collect it yourself or have it " + ("shipped" if o["india"] else "delivered") + ", as you choose on the order form."))
+        steps.append((things or "Pickup or delivery", "Collect it yourself or have it " + ("shipped" if o["india"] else "delivered") + ", as you choose on the order form."))
     elif o["pickup"]:
-        steps.append(("Pickup", "You collect it. The shop shares the exact address on WhatsApp once your order is confirmed."))
+        steps.append((things or "Pickup", "You collect it. The shop shares the exact address on WhatsApp once your order is confirmed."))
     elif o["local"]:
-        steps.append(("Delivery", "The shop delivers it" + (f" in {ful.area_phrase(profile)}" if ful.area_phrase(profile) else "") + "."))
+        steps.append((things or "Delivery", "The shop delivers it" + (f" in {ful.area_phrase(profile)}" if ful.area_phrase(profile) else "") + "."))
     elif o["india"]:
-        steps.append(("Shipping", "It is sent by courier" + (f" within {profile.dispatch_days} day{'s' if profile.dispatch_days != 1 else ''}" if profile.dispatch_days else "") + "."))
+        steps.append((things or "Shipping", "It is sent by courier" + (f" within {profile.dispatch_days} day{'s' if profile.dispatch_days != 1 else ''}" if profile.dispatch_days else "") + "."))
     if profile.upi_id or profile.accepts_cash:
         steps.append(("Pay", ful.terms_words(profile)))
     return steps
+
+
+def video_cards(profile: Profile) -> list[dict]:
+    """S24: her video links as play cards (title, the public page, the no-cookie player for YouTube)."""
+    return [{"title": v.title or ("Watch on YouTube" if v.provider == "youtube" else "Watch on Instagram"),
+             "provider": v.provider, "url": offering.video_url(v.provider, v.vid), "embed": offering.embed_url(v.provider, v.vid)}
+            for v in profile.videos]
 
 
 def lowest_price(categories: list["Category"]) -> int | None:
@@ -190,7 +226,7 @@ def pay_view(profile: Profile, order: dict) -> dict | None:
     amount = now
     uri = ful.upi_order_uri(profile, amount, order.get("ref", "")) if amount and order.get("ref") and not order.get("is_test") else None
     return {"now": now, "later": later, "uri": uri, "upi_amount": amount, "qr": upi_qr_svg(uri) if uri else None,
-            "when": "delivery" if order.get("fulfilment") == "delivery" else "pickup"}
+            "when": {"delivery": "delivery", "visit": "visit"}.get(order.get("fulfilment", ""), "pickup")}
 
 
 def share_view(profile: Profile, url: str, photos: dict) -> dict:
@@ -231,7 +267,8 @@ HERO_PHOTOS = {"centered": 3, "collage": 3, "split": 2, "arch": 2}
 def render_site(profile: Profile, *, page: str = "home", order: dict | None = None, form_error: str = "",
                 form_values: dict | None = None, claim_error: str = "", preview: bool = False, shop: str = "", demo: bool = False,
                 base: str = "", photos: dict | None = None, full_dates: list[str] | None = None,
-                today: "date | None" = None, share_url: str = "", credits: list[dict] | None = None) -> str:
+                today: "date | None" = None, share_url: str = "", credits: list[dict] | None = None,
+                video_cards_override: list[dict] | None = None) -> str:
     """page: 'home' | 'privacy' | 'thanks' | 'whatsapp' (demo only). preview=True: the owner's private look at a shop that
     isn't public (banner on top, the order button is off). demo=True: a sample shop served by the app at
     `base` (e.g. /demo/meera), labelled as a demo; its form places no order."""
@@ -251,7 +288,13 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
     from app.sites.newness import is_new
 
     new_idx = [i for i, x in enumerate(profile.products) if is_new(x.new_until, day)]  # S19D: "New" badge
-    take = HERO_PHOTOS.get(theme.hero, 1)  # photos shown in the hero; the rest go to the strip below it
+    take = HERO_PHOTOS.get(theme.hero, 1)
+    kind = offering.primary(profile.products)  # S24: "" items, "service", "class": the page's main verb
+    goods = offering.has_goods(profile.products) or not offering.has_bookings(profile.products)
+    after = faq.after_sections(theme.after, profile.section_order)
+    cards = video_cards_override if video_cards_override is not None and not profile.videos else video_cards(profile)
+    if cards:  # S24: her videos sit right after the menu
+        after.insert(0, "videos")  # photos shown in the hero; the rest go to the strip below it
     return _env.get_template("seller.html").render(
         theme=theme,
         accent=accent,
@@ -278,7 +321,19 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
         custom_items=[(i, x) for i, x in enumerate(profile.products) if x.custom and not x.sold_out],  # S22
         # S23: "Common questions", answered only from her own data (app/sites/faq.py)
         faqs=faq.questions(profile, [x.name for x in profile.products if x.custom and not x.sold_out]),
-        after_sections=faq.after_sections(theme.after, profile.section_order),  # S23: her page order (keys only)
+        after_sections=after,  # S23: her page order (keys only); S24: videos first when she added some
+        kind=kind,
+        words=offering.words(profile.products),
+        verbs=offering.VERBS,
+        menu_title=offering.menu_title(theme, profile.products),
+        cta=offering.cta(theme, profile.products),
+        goods=goods,
+        booked=offering.counts(profile.products),
+        mixed=goods and offering.has_bookings(profile.products),
+        where_text=offering.where_line(profile, public_place(profile)) if offering.has_bookings(profile.products) else "",
+        visit=profile.meet_at == "visit" and offering.has_bookings(profile.products),
+        service_times=offering.time_choices(profile) if offering.counts(profile.products)["service"] else [],
+        videos=cards,
         sell=sell,  # S21: wording for options, units, notes (app/sites/items.py)
         item_notice=sell.longest_notice(profile.products, profile.min_notice_days),
         new_names=[profile.products[i].name for i in new_idx],
@@ -301,8 +356,8 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
         photos=ph,  # S12 (app/photos.py for_site); none = the placeholders stay
         credits=credits or [],  # S23: demo shops only: where each sample photo comes from and its licence
         # S15: where she sells, when, how she is paid. All the rules live in app/sites/fulfilment.py.
-        offers=o,
-        choices=[c for c, on in (("pickup", o["pickup"]), ("delivery", o["local"] or o["india"])) if on],
+        offers=o if goods else {"pickup": False, "local": False, "india": False},
+        choices=[c for c, on in (("pickup", o["pickup"]), ("delivery", o["local"] or o["india"])) if on] if goods else [],
         delivery_word="Shipping" if shipped else "Delivery",
         fee_text=ful.fee_words(profile) if (o["local"] or o["india"]) else "",
         area_text=ful.area_phrase(profile),

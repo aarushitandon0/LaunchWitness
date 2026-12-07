@@ -15,6 +15,7 @@ from app.models import Business, Order, utcnow
 from app.safety.access import owner_emails, run_by_team
 from app.sites import fulfilment as ful
 from app.sites import items as items_mod
+from app.sites import offering
 
 MAX_QTY = 50
 
@@ -70,22 +71,41 @@ def test_defaults(profile: Profile) -> dict[str, str]:
     otherwise a delivery INSIDE her area (her first listed PIN, or a test address naming her first locality). The same
     checks a customer's order faces then run on it, so a test order proves the real path in every selling mode."""
     o = ful.offers(profile)
+    out: dict[str, str] = {}
+    a = ful.parse_areas(profile.delivery_areas)
+    where = a.localities[0] if a.localities else ""
     if o["pickup"]:
-        return {"fulfilment": "pickup"}
-    if o["local"]:
-        a = ful.parse_areas(profile.delivery_areas)
-        where = a.localities[0] if a.localities else ""
-        return {"fulfilment": "delivery", "delivery_address": f"{TEST_ADDRESS} {where}".strip(),
-                "delivery_pin": a.pins[0] if a.pins else TEST_PIN}
-    if o["india"]:
-        return {"fulfilment": "delivery", "delivery_address": TEST_ADDRESS, "delivery_pin": TEST_PIN}
-    return {}
+        out = {"fulfilment": "pickup"}
+    elif o["local"]:
+        out = {"fulfilment": "delivery", "delivery_address": f"{TEST_ADDRESS} {where}".strip(),
+               "delivery_pin": a.pins[0] if a.pins else TEST_PIN}
+    elif o["india"]:
+        out = {"fulfilment": "delivery", "delivery_address": TEST_ADDRESS, "delivery_pin": TEST_PIN}
+    if profile.meet_at == "visit" and "delivery_address" not in out:  # S24: a booking where she comes to the customer
+        out.update({"delivery_address": f"{TEST_ADDRESS} {where}".strip(), "delivery_pin": a.pins[0] if a.pins else TEST_PIN})
+    if profile.batches:
+        out["batch"] = profile.batches[0]
+    return out
 
 
 def clean_address(text: str) -> str:
     """A multi-line address: each line tidied, blank lines dropped, 300 characters at most."""
     lines = [" ".join(line.split()) for line in text.splitlines()]
     return "\n".join(x for x in lines if x)[:300]
+
+
+DUE_ON = {"delivery": "delivery", "pickup": "pickup", "visit": "the visit"}
+
+
+def is_booking(items: list[dict]) -> bool:
+    """S24: an order with a service or a class in it reads as a booking request (email, Orders, thank-you page)."""
+    return any(it.get("sold_as") for it in items)
+
+
+def visit_refusal(profile: Profile) -> str:
+    """S24: she comes to the customer, but only in the areas she listed."""
+    where = ful.area_phrase(profile)
+    return f"{profile.name} comes to customers only in {where}." if where else f"{profile.name} can't come to that address yet."
 
 
 def delivery_refusal(profile: Profile) -> str:
@@ -189,6 +209,8 @@ def order_lines(form: dict[str, str], profile: Profile) -> tuple[list[dict], tup
                 line["choice"] = choice
             if product.custom:  # S22: a custom item; its note (if any) rides on its first line
                 line["custom"] = True
+            if product.sold_as:  # S24: a service booked or a class joined (an item has no key, as before)
+                line["sold_as"] = product.sold_as
             lines.append(line)
         if product.custom and (wish := custom_note(form.get(f"custom_{i}", ""))):
             lines[first]["custom_note"] = wish
@@ -221,56 +243,73 @@ def parse_order_form(form: dict[str, str], profile: Profile, *, test: bool = Fal
         raise OrderInvalid("Please choose at least one item, or tell us what you'd like in the note.")
     if items and all(it["addon"] for it in items):
         raise OrderInvalid("Extras go with another item. Please choose an item too.")
+    goods = any(not it.get("sold_as") and not it["addon"] for it in items)  # S24: something to hand over or deliver
+    booked = {it.get("sold_as") for it in items} - {None, ""}  # S24: "service" / "class" lines
     for it in items:
         del it["addon"]
 
-    # --- how it gets to the customer
+    # --- how it gets to the customer (things only: a booking or a class has nothing to pick up or deliver)
     o = ful.offers(profile)
     choices = [c for c, on in (("pickup", o["pickup"]), ("delivery", o["local"] or o["india"])) if on]
     fulfilment, address, pin = "", "", ""
-    if choices:
+    shop_goods = offering.has_goods(profile.products) or not offering.has_bookings(profile.products)
+    if choices and (goods or (not booked and shop_goods)):
         asked = form.get("fulfilment", "").strip()
         if not asked and len(choices) == 1:
             asked = choices[0]
         if asked not in choices:
             raise OrderInvalid("Please choose " + (" or ".join(c if c == "pickup" else "delivery" for c in choices)) + ".")
         fulfilment = asked
-    if fulfilment == "delivery":
+    visit = bool(booked) and profile.meet_at == "visit"  # S24: she goes to the customer: we need where
+    if fulfilment == "delivery" or visit:
         address = clean_address(form.get("delivery_address", ""))
         pin = re.sub(r"\s", "", form.get("delivery_pin", ""))
         if len(address) < 6:
-            raise OrderInvalid("Please add the address we should deliver to.")
+            raise OrderInvalid("Please add the address we should deliver to." if fulfilment == "delivery"
+                               else "Please add the address where we should come.")
         if not ful.PIN.fullmatch(pin):
             raise OrderInvalid("Please add your 6-digit PIN code.")
-        if o["local"] and not ful.serves(profile, address, pin):
-            raise OrderInvalid(delivery_refusal(profile))
+        if (o["local"] or visit) and profile.delivery_areas.strip() and not ful.serves(profile, address, pin):
+            raise OrderInvalid(delivery_refusal(profile) if fulfilment == "delivery" else visit_refusal(profile))
+        if not fulfilment:
+            fulfilment = "visit"
 
     # --- when
+    pick_date = "Please pick the day you'd like." if booked else "Please pick the date you want your order by."
     wanted = ""
     raw_date = form.get("wanted_date", "").strip()
     if raw_date:
         day = ful.parse_date(raw_date)
         if day is None:
-            raise OrderInvalid("Please pick the date you want your order by.")
+            raise OrderInvalid(pick_date)
         taken = orders_on(session, business.id, day.isoformat()) if session is not None and business is not None else 0
         if problem := ful.date_problem(profile, day, today, taken):
             raise OrderInvalid(problem)
         wanted = day.isoformat()
     elif ful.date_required(profile) and not test:
-        raise OrderInvalid("Please pick the date you want your order by.")
+        raise OrderInvalid(pick_date)
     if notice and not test:  # S21: an item that needs more notice than the shop's own (the test order ignores it, like the shop's)
         days, what = notice
         first = today + timedelta(days=days)
         need = f"{what} needs {days} day{'s' if days != 1 else ''}' notice."
         if not wanted:
-            raise OrderInvalid(f"{need} Please pick the date you want your order by.")
+            raise OrderInvalid(f"{need} {pick_date}")
         if date.fromisoformat(wanted) < first:
             raise OrderInvalid(f"{need} The earliest date you can pick is {ful.nice_date(first)}.")
-    slot =" ".join(form.get("time_slot", "").split())
-    if profile.time_slots and slot and slot not in profile.time_slots:
-        raise OrderInvalid("Please pick one of the time slots on the list.")
-    if not profile.time_slots:
+    slot = " ".join(form.get("time_slot", "").split())
+    allowed = offering.time_choices(profile) if "service" in booked else list(profile.time_slots)
+    if allowed and slot and slot not in allowed:
+        raise OrderInvalid("Please pick one of the times on the list.")
+    if not allowed:
         slot = ""
+    if "class" in booked and profile.batches:  # S24: the class batch she joins (one of the shop's own)
+        batch = " ".join(form.get("batch", "").split())
+        if batch not in profile.batches:
+            if test:
+                batch = profile.batches[0]
+            else:
+                raise OrderInvalid("Please choose the batch you'd like to join.")
+        slot = batch if not slot else f"{batch}; {slot}"
 
     # --- the money, worked out here from the menu
     items_sum = ful.items_total(items)
@@ -303,8 +342,9 @@ def order_email(business: Business, profile: Profile, order: Order, items: list[
             lines.append(f"Test code: {order.nonce}")
         lines.append("")
     else:
-        subject = f"New order for {profile.name} from {order.customer_name} ({order.ref})"
-        lines = [f"New order {order.ref} for {profile.name}", "", f"Customer: {order.customer_name}",
+        what = "booking request" if is_booking(items) else "order"  # S24: a service booked or a class joined
+        subject = f"New {what} for {profile.name} from {order.customer_name} ({order.ref})"
+        lines = [f"New {what} {order.ref} for {profile.name}", "", f"Customer: {order.customer_name}",
                  f"Phone: {order.customer_phone}"]
         if tel := tel_link(order.customer_phone):
             lines.append(f"Call: {tel}")
@@ -325,7 +365,7 @@ def order_email(business: Business, profile: Profile, order: Order, items: list[
         lines.append(f"Paid now (asked of the customer): {format_inr(order.pay_now_inr)}" if order.pay_now_inr
                      else "Nothing asked to be paid now.")
         if order.pay_later_inr:
-            lines.append(f"Due on {'delivery' if order.fulfilment == 'delivery' else 'pickup'}: {format_inr(order.pay_later_inr)}")
+            lines.append(f"Due on {DUE_ON.get(order.fulfilment, 'the day')}: {format_inr(order.pay_later_inr)}")
     if order.fulfilment == "pickup" and order.is_test:
         lines += ["", "How: pickup (test)."]
     elif order.fulfilment == "pickup":
@@ -335,9 +375,17 @@ def order_email(business: Business, profile: Profile, order: Order, items: list[
                   "Deliver to:", *order.delivery_address.splitlines(), f"PIN code: {order.delivery_pin}"]
         if ful.offers(profile)["india"] and profile.dispatch_days:
             lines.append(f"Dispatch within {profile.dispatch_days} day{'s' if profile.dispatch_days != 1 else ''}.")
+    elif order.fulfilment == "visit":  # S24: she goes to the customer for the booking
+        lines += ["", "How: YOU VISIT the customer", "Address:", *order.delivery_address.splitlines(),
+                  f"PIN code: {order.delivery_pin}"]
+    elif is_booking(items) and not order.is_test:
+        lines += ["", f"Where: {offering.where_line(profile, '').split('.')[0]}. Confirm the day and time on WhatsApp."]
     if order.wanted_date:
         d = ful.parse_date(order.wanted_date)
-        lines.append(f"Wanted by: {ful.nice_date(d) if d else order.wanted_date}" + (f", {order.time_slot}" if order.time_slot else ""))
+        label = "Preferred date" if is_booking(items) else "Wanted by"
+        lines.append(f"{label}: {ful.nice_date(d) if d else order.wanted_date}" + (f", {order.time_slot}" if order.time_slot else ""))
+    elif order.time_slot:
+        lines.append(f"{'Batch / time' if is_booking(items) else 'Time'}: {order.time_slot}")
     if (cancel := ful.cancellation_line(profile)) and not order.is_test:
         lines += ["", f"Your cancellation rule shown to the customer: {cancel}"]
     if order.note:

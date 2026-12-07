@@ -1,0 +1,10 @@
+  /* S24: videos (play cards; a YouTube card becomes the no-cookie player when pressed) and the booking form's parts */
+  .videos { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .video-card { display: flex; align-items: center; gap: 14px; padding: 16px; min-height: 96px; border-radius: var(--radius-sm); background: var(--soft); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+  .video-card:hover { border-color: var(--accent); }
+  .video-card .play { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--accent-ink, #fff); }
+  .video-card .play svg { width: 24px; height: 24px; margin-left: 3px; }
+  .video-card .vt { display: grid; gap: 2px; } .video-card small { color: var(--ink2); }
+  .video-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-sm); background: #000; }
+  .goods-box { margin: 12px 0 0; padding: 12px 14px 2px; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
+  .goods-box .goods-h { margin: 0 0 6px; }

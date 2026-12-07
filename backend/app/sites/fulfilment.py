@@ -314,14 +314,18 @@ def cancellation_line(profile) -> str:
 # ---------- go-live ----------
 
 def selling_problem(profile) -> str:
-    """'' when the selling mode and everything it needs are filled in; else the next thing to do, in plain words."""
-    if profile.selling_mode not in SELLING_MODES:
+    """'' when the selling mode and everything it needs are filled in; else the next thing to do, in plain words.
+    S24: a shop with only services or classes has nothing to hand over, so it needs no selling mode (only where she is)."""
+    from app.sites import offering
+
+    goods = offering.has_goods(profile.products) or not offering.has_bookings(profile.products)
+    if goods and profile.selling_mode not in SELLING_MODES:
         return "Choose how customers get their order: pickup, local delivery or shipping across India."
     if not profile.city.strip():
         return "Add your city."
     if not profile.area.strip():
         return "Add your area or locality (not your full address)."
-    o = offers(profile)
+    o = offers(profile) if goods else {"pickup": False, "local": False, "india": False}
     if o["local"]:
         a = parse_areas(profile.delivery_areas)
         if not (a.localities or a.pins):
