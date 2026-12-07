@@ -4,6 +4,38 @@ Claude Code reads this at the start of every session and updates it at the end. 
 
 ## Current milestone
 
+**Session 24 (Dec 7, Opus, cloud): every shop page fits the business: buy, book or join.** Each item is now sold as a
+thing (Add, basket, pickup/delivery as before), a **service** (Book: a booking request with a preferred date and time, no
+online order) or a **class** (Join: pick a batch). The page's verb, headings, menu title, order panel, button, thank-you
+and email ("New booking request") follow from that (`app/sites/offering.py`, fixed words, never written by Claude). Shops
+can mix them (a yoga studio's mats are still added to a basket). Bookings travel the normal order pipeline (owner's
+choice): confirmed on WhatsApp, no live calendar; "We come to you" bookings ask for an address and PIN and respect her
+delivery areas. Yoga: batches (owner's list, one per line), "Where we meet" (studio / her visit / online / both), and
+**videos** from her own YouTube or Instagram links (owner-only field, a play card; nothing loads from YouTube until a
+visitor presses play: `youtube-nocookie` iframe, CSP `frame-src` added only on pages that have one). Common questions ask
+what makes sense: "Where do you deliver?" / "Where do you ship?" / "Do you deliver? No, ... picked up", nothing about
+shipping on a booking-only page, "Where do the classes happen?", "Which batches can I join?", "How early should I book?",
+"Can I cancel or change my booking?". **Describe is five short parts** (your idea / what customers do / your list /
+photos & videos / check & make) and asks what customers do on her page (buy / book / join, several allowed) instead of a
+business type; the Reader proposes per-item keys and her answer settles them (`offering.settle`). Review: per-item
+"Customers" choice, meeting place, batches, video links. Landing: Product menu fixed (every link checked from the landing
+and from another page), "Who it's for" now five groups each with demo links, "See the demo shops" opens a new **demo
+gallery** (`#/demos`, also `/demo` and `/demos`) grouped by what customers do. Owner's Orders page labels booking
+requests and home visits. Tailors (Zari, Imran) are now booking pages; Prana Yoga joins batches and shows two sample
+video cards (demo cards linking to `/demo/prana/video`, no real video attributed to a made-up shop). Screenshots
+`docs/screenshots/s24/`; tests `tests/test_s24_offerings.py`, `e2e/tests/u-s24.spec.ts`. PR opened, not merged (owner
+merges).
+
+Decisions (S24): booked time is now IN scope (owner approved, replacing the S23 "appointments stay out" rule and the
+Reader's refusal): a booking is a request, never a confirmed slot. No business-type list anywhere: what customers do is
+the only question. The Reader's new keys (`sold_as`, `batches`, `meet_at`) are absent from the saved live fixtures:
+code fills them from the owner's answer (`offering.settle`, `guess` from item words when she gave none), so fixture mode
+behaves; re-capture on the laptop when convenient. Video links: YouTube (watch / youtu.be / shorts / embed) and
+Instagram reels/posts only, at most 6, anything else is refused with a plain message; providers are stored, never the
+raw URL. S24 CSS/JS are sent only on pages that need them (page budget 85 KB holds for all looks). Dropdowns across the
+app now share the text-box style (they were unstyled). The Describe "Next" / "Make my website" buttons have separate
+keys (React reused the element, so the click that opened the last part also sent the form).
+
 **Session 23 (Dec 6, Opus, cloud): shop looks redone with real photos, five new looks, eleven demo shops.** Every demo
 shop now opens on real, openly licensed photos (Wikimedia Commons: CC0, CC BY, CC BY-SA, public domain only; 123 photos,
 ~14 MB, `backend/app/sites/demo_photos/`, built by `scripts/make_demo_photos.py` from `sources.json`, each credited in a

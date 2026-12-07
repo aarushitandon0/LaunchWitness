@@ -487,3 +487,18 @@ One entry per Claude Code session, newest last. This is what judges read to unde
 - Result: see PROGRESS.md (S23) for the checks run.
 - Next: owner review of the screenshots, then PR.
 
+
+### Session 24 — 2026-12-07 — Buy, book or join: pages that fit the business (Opus, cloud)
+- Goal: every generated shop page fits what the business does (food: basket; tailor/boutique: booking request; yoga:
+  classes, batches, videos), FAQs that make sense, a shorter Describe form, a working Product menu and a demo gallery.
+- Asked Claude to: fix and route the Product menu, send "See a demo shop" to all demo shops, update "Who it's for",
+  make FAQ questions sensible ("Where do you ship?", nothing about shipping on a yoga page), make tailoring a booking,
+  give yoga courses, batches and session videos, split Describe into parts with no fixed business-type list, use Claude
+  properly, break nothing, open a PR and not merge it.
+- Claude built: `app/sites/offering.py` (per-item sold_as, page words, batches, video links); Reader schema/prompt +
+  owner's answer settling the keys; booking requests and home visits through the order pipeline and email; FAQ rewrite;
+  video cards with click-to-play and a conditional CSP; Describe in five parts; Review fields; `#/demos` gallery; Product
+  menu + "Who it's for"; Orders labels; demo shops updated; 39 backend tests + 7 e2e flows; screenshots `docs/screenshots/s24/`.
+- I changed / rejected: chose owner-pasted video links, booking requests (no calendar), a new gallery page, PR without merge.
+- Result: see PROGRESS.md (S24).
+- Next: owner reviews the screenshots and the PR, then merges; re-capture the Reader fixtures live for the new keys.
