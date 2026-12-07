@@ -368,7 +368,7 @@
       {% if custom_items %}{# S22: custom requests. Without JavaScript every box shows; the basket script hides the ones not ordered. #}
       <div class="custom-box" id="custom-box">
         {% for i, x in custom_items %}<div class="field" id="custom_{{ i }}_f">
-          <label for="custom_{{ i }}">Tell us what you want: {{ x.name }} <span class="hint">(only if you order it)</span></label>
+          <label for="custom_{{ i }}">Tell us what you want: {{ x.name }} <span class="hint">(only if you {{ "book" if x.sold_as == "service" else ("join" if x.sold_as == "class" else "order") }} it)</span></label>
           <textarea id="custom_{{ i }}" name="custom_{{ i }}" rows="2" maxlength="500" placeholder="e.g. the name or message you want, design, colours, measurements">{{ form.get('custom_' ~ i, '') }}</textarea>
         </div>{% endfor %}
         <div class="field">
@@ -380,7 +380,7 @@
       {% endif %}
       <div class="field">
         <label for="note">Anything else? <span class="hint">(optional)</span></label>
-        <textarea id="note" name="note" rows="2" maxlength="1000" placeholder="Date you need it, size, colour…">{{ form.get('note', '') }}</textarea>
+        <textarea id="note" name="note" rows="2" maxlength="1000" placeholder="{{ words.note }}">{{ form.get('note', '') }}</textarea>
       </div>
       <div class="field">
         <label for="customer_name">Your name</label>
@@ -446,7 +446,7 @@
     {% if order.fulfilment == "pickup" %}<p class="hint">Pickup{% if order.wanted_date %} on {{ order.wanted_date }}{% endif %}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}. The shop will share the exact address on WhatsApp once your order is confirmed.</p>
     {% elif order.fulfilment == "delivery" %}<p class="hint">{{ delivery_word }} to PIN code {{ order.delivery_pin }}{% if order.wanted_date %}, wanted by {{ order.wanted_date }}{% endif %}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}.</p>
     {% elif order.fulfilment == "visit" %}<p class="hint">We come to you at PIN code {{ order.delivery_pin }}{% if order.wanted_date %}, on {{ order.wanted_date }}{% endif %}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}. The shop confirms the time on WhatsApp.</p>
-    {% elif bk %}<p class="hint">{% if order.wanted_date %}{{ "Start date" if bk | selectattr("sold_as", "equalto", "class") | list else "Preferred date" }}: {{ order.wanted_date }}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}. {% elif order.time_slot %}{{ order.time_slot }}. {% endif %}{{ where_text or "The shop confirms the details on WhatsApp." }}</p>
+    {% elif bk %}<p class="hint">{% if order.wanted_date %}{{ "Start date" if bk | selectattr("sold_as", "equalto", "class") | list else "Preferred date" }}: {{ order.wanted_date }}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}. {% elif order.time_slot %}{{ "Batch" if bk | selectattr("sold_as", "equalto", "class") | list else "Time" }}: {{ order.time_slot }}. {% endif %}{{ where_text or "The shop confirms the details on WhatsApp." }}</p>
     {% elif order.wanted_date %}<p class="hint">Wanted by {{ order.wanted_date }}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}.</p>{% endif %}
     {% if pay %}
     <div class="paybox" id="paybox">

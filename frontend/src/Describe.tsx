@@ -80,18 +80,18 @@ const OFFERS: { key: Offer; title: string; text: string }[] = [
 const OFFER_LABELS: Record<Offer, string> = { items: "buy things", services: "book a service", classes: "join classes" };
 
 /** What step 3 calls her list, and the example in its first row, from what she chose in step 2. */
-function listWords(offers: Offer[]): { legend: string; hint: string; first: string; paste: string } {
+function listWords(offers: Offer[]): { legend: string; hint: string; first: string; paste: string; more: string } {
   if (offers.length === 1 && offers[0] === "services")
     return { legend: "Your services and prices", hint: "One line per service: its name and price (a “from” price is fine).",
-      first: "Blouse stitching", paste: "Blouse stitching - from ₹650\nAlterations - from ₹150" };
+      first: "Blouse stitching", paste: "Blouse stitching - from ₹650\nAlterations - from ₹150", more: "+ Add another service" };
   if (offers.length === 1 && offers[0] === "classes")
     return { legend: "Your classes, courses and passes", hint: "One line each: its name and price. Add what it includes in the name if you like.",
-      first: "Drop-in class", paste: "Drop-in class - ₹450\n10-class pack - ₹3800\nBeginners' 4-week course - ₹2800" };
+      first: "Drop-in class", paste: "Drop-in class - ₹450\n10-class pack - ₹3800\nBeginners' 4-week course - ₹2800", more: "+ Add another class" };
   if (offers.length > 1)
     return { legend: "Everything you offer", hint: "Classes, services and things you sell: one line each, with the price. We sort them out.",
-      first: "Item, service or class", paste: "Drop-in class - ₹450\nYoga mat - ₹1200" };
+      first: "Item, service or class", paste: "Drop-in class - ₹450\nYoga mat - ₹1200", more: "+ Add another line" };
   return { legend: "What you sell", hint: "One line per item: its name (with the size, if it has one), the price, and a photo if you have one.",
-    first: "Chocolate truffle cake 1/2 kg", paste: "Chocolate cake 1/2 kg - ₹650\nCupcakes box of 6 - ₹420" };
+    first: "Chocolate truffle cake 1/2 kg", paste: "Chocolate cake 1/2 kg - ₹650\nCupcakes box of 6 - ₹420", more: "+ Add another item" };
 }
 
 /** A rough check before anything is sent (the server checks every link again). */
@@ -530,7 +530,7 @@ export default function Describe({
                     onClick={() => setRows((rs) => [...rs, emptyRow()])}
                     disabled={rows.length >= 60}
                   >
-                    + Add another
+                    {words.more}
                   </button>
                   <button
                     type="button"
@@ -683,11 +683,12 @@ export default function Describe({
               </button>
             )}
             {part === "check" ? (
-              <button className="btn btn-primary" type="submit" disabled={!!busy}>
+              // distinct keys: React must not reuse the "Next" button, or the click that opens this part also sends the form
+              <button key="make" className="btn btn-primary" type="submit" disabled={!!busy}>
                 {busy || (again ? "Read it again" : "Make my website")}
               </button>
             ) : (
-              <button className="btn btn-primary" type="button" onClick={next}>
+              <button key={`next-${part}`} className="btn btn-primary" type="button" onClick={next}>
                 Next: {PARTS[index + 1].title}
               </button>
             )}

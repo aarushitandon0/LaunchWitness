@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_EMAIL, BASE, describe, signIn } from "./helpers";
+import { ADMIN_EMAIL, BASE, describe, pickDate, signIn } from "./helpers";
 
 // S14: each kind of shop has its own look. The same order path works in every look, the fonts come from the app itself.
 
@@ -34,11 +34,12 @@ for (const [demo, theme] of DEMOS) {
 }
 
 test("the demo order form still works in a themed shop (demo: places nothing)", async ({ page }) => {
-  await page.goto("/demo/imran");
+  await page.goto("/demo/imran"); // S24: a tailor takes booking requests, not orders: same path, its own words
   await page.locator(".item .add").first().click();
   await page.getByLabel("Your name").fill("Asha");
   await page.getByLabel("Your phone number").fill("98765 43210");
-  await page.getByRole("button", { name: "Send order" }).click();
+  await pickDate(page, 0);
+  await page.getByRole("button", { name: "Send booking request" }).click();
   await expect(page.getByRole("heading", { name: "This is a demo" })).toBeVisible();
 });
 

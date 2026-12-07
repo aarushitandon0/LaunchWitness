@@ -131,12 +131,13 @@ pre { white-space: pre-wrap; margin: var(--s-2) 0 0; font-family: var(--font-mon
 .field { display: grid; gap: 0.4rem; margin: 0 0 var(--s-4); }
 .field > span { font-weight: var(--fw-medium); }
 .field small { color: var(--muted); }
-input, textarea {
+input, textarea, .field select {
   font: inherit; padding: 0.7rem 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
   background: #fff; color: var(--text); width: 100%;
   transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
 }
-input:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--accent); }
+.field select { min-height: 2.9rem; }
+input:focus, textarea:focus, .field select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--accent); }
 input[type="file"] { border: 1px dashed var(--line-strong); padding: 0.7rem; background: transparent; }
 input[type="checkbox"] { accent-color: var(--ink); width: 18px; height: 18px; }
 .check { display: flex; align-items: flex-start; gap: 0.6rem; margin-top: var(--s-3); cursor: pointer; }
@@ -855,7 +856,7 @@ fieldset.field > legend { font-weight: 600; padding: 0; margin-bottom: 0.35rem; 
 @media (prefers-reduced-motion: reduce) { .gallery-card { transition: none; } .gallery-card:hover { transform: none; } }
 
 /* S24: Describe in five short parts */
-.part-row { list-style: none; padding: 0; margin: 0 0 var(--s-4); display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; }
+.part-row { list-style: none; padding: 0; margin: 0 0 var(--s-4); display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .part-row button { display: inline-flex; align-items: center; gap: 0.45rem; height: 34px; padding: 0 0.8rem 0 0.35rem; border-radius: var(--r-pill);
   border: 1px solid var(--line-strong); background: var(--paper); color: var(--text); font: inherit; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap; }
 .part-row button:disabled { cursor: default; opacity: .55; }
