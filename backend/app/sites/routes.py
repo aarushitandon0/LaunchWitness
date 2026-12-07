@@ -43,6 +43,8 @@ def shop_headers(html: str) -> dict[str, str]:
                       for m in SCRIPT.findall(html))
     csp = ("default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; "
            f"script-src {hashes or chr(39) + 'none' + chr(39)}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+    if "data-embed=" in html:  # S24: the shop has YouTube videos: only the no-cookie player may be framed, after a press
+        csp += "; frame-src https://www.youtube-nocookie.com"
     return {"Content-Security-Policy": csp, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin"}
 
 

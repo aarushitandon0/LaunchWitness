@@ -1,7 +1,7 @@
 // S17: on Describe, each item is a row with its own photo. After "Make my website" the photos are on the items the
 // Reader made from those rows (the server matches her words), shown on Review and in the shop's preview.
 import { expect, Page, test } from "@playwright/test";
-import { ADMIN_EMAIL, api, signIn } from "./helpers";
+import { ADMIN_EMAIL, api, signIn, toLastPart, toPart } from "./helpers";
 
 async function canvasJpeg(page: Page, color: string): Promise<Buffer> {
   const bytes = await page.evaluate(async (c) => {
@@ -22,9 +22,10 @@ test("each item gets its photo on Describe and keeps it on Review and in the sho
   await signIn(page, ADMIN_EMAIL);
   await page.goto("/#/new");
   await expect(page.getByRole("heading", { name: "Describe your business" })).toBeVisible();
-  // The rows are the default; the example fills them (one row per line of Meera's list).
-  await expect(page.getByLabel("Item 1 name")).toBeVisible();
+  // The example fills every part (one row per line of Meera's list); the rows are the default in "What you offer".
   await page.getByRole("button", { name: /Meera/ }).click();
+  await toPart(page, "What you offer");
+  await expect(page.getByLabel("Item 1 name")).toBeVisible();
   const first = await page.getByLabel("Item 1 name").inputValue();
   const second = await page.getByLabel("Item 3 name").inputValue();
   expect(first).toMatch(/truffle/i);
@@ -49,6 +50,7 @@ test("each item gets its photo on Describe and keeps it on Review and in the sho
   await page.getByLabel(`Photo of item 1: ${first}`).setInputFiles({ name: "a.jpg", mimeType: "image/jpeg", buffer: await canvasJpeg(page, "#6b3a1f") });
   await page.getByLabel(`Photo of item 3: ${second}`).setInputFiles({ name: "b.jpg", mimeType: "image/jpeg", buffer: await canvasJpeg(page, "#e9c46a") });
 
+  await toLastPart(page);
   await page.getByRole("button", { name: "Make my website" }).click();
   await page.waitForURL(/#\/b\/\d+$/);
   const id = Number(page.url().match(/#\/b\/(\d+)/)![1]);
@@ -70,6 +72,10 @@ test("each item gets its photo on Describe and keeps it on Review and in the sho
 test("a photo too big is refused in its row, before anything is sent", async ({ page }) => {
   await signIn(page, ADMIN_EMAIL);
   await page.goto("/#/new");
+  await page.getByLabel("About your business").fill("I bake brownies at home in Baner, Pune.");
+  await page.getByRole("button", { name: /^Next: What customers do/ }).click();
+  await page.getByLabel("Buy things I make or sell").check();
+  await page.getByRole("button", { name: /^Next: What you offer/ }).click();
   await page.getByLabel("Item 1 name").fill("Brownies box of 9");
   const big = Buffer.alloc(7 * 1024 * 1024 + 10, 0xff);
   await page.getByLabel("Photo of item 1: Brownies box of 9").setInputFiles({ name: "huge.jpg", mimeType: "image/jpeg", buffer: big });
@@ -82,6 +88,7 @@ test("Review -> back to Describe: her words come back, Read it again keeps the s
   await signIn(page, ADMIN_EMAIL);
   await page.goto("/#/new");
   await page.getByRole("button", { name: /Meera/ }).click();
+  await toLastPart(page);
   await page.getByRole("button", { name: "Make my website" }).click();
   await page.waitForURL(/#\/b\/\d+$/);
   const id = Number(page.url().match(/#\/b\/(\d+)/)![1]);
@@ -98,8 +105,10 @@ test("Review -> back to Describe: her words come back, Read it again keeps the s
 
   // Her words are back, as rows.
   await expect(page.getByLabel("About your business")).toHaveValue(before.description);
+  await toPart(page, "What you offer");
   await expect(page.getByLabel("Item 1 name")).toHaveValue(/truffle/i);
   await page.getByLabel("Item 1 price").fill("700");
+  await toLastPart(page);
   await page.getByRole("button", { name: "Read it again" }).click();
   await page.waitForURL(new RegExp(`#/b/${id}$`));
 

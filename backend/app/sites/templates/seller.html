@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% if shop %}<meta name="lw-shop" content="{{ shop }}">
-{% endif %}<title>{% if page == "privacy" %}Privacy · {% elif page == "whatsapp" %}WhatsApp (demo) · {% elif page == "thanks" %}Order received · {% endif %}{{ p.name }}</title>
+{% endif %}<title>{% if page == "privacy" %}Privacy · {% elif page == "whatsapp" %}WhatsApp (demo) · {% elif page == "video" %}Video (demo) · {% elif page == "thanks" %}{{ "Booking request sent" if order and order["items"] | selectattr("sold_as") | list else "Order received" }} · {% endif %}{{ p.name }}</title>
 <meta name="description" content="{{ p.tagline or p.about[:150] }}">
 {% if share %}{# S21: the link preview when someone shares the shop (public shop home only; never preview or demo) #}
 <meta property="og:type" content="website">
@@ -39,13 +39,14 @@
 {% include "css/hero_" ~ theme.hero ~ ".css" %}
 {% include "css/menu_" ~ theme.menu ~ ".css" %}
 {% include "css/items.css" %}
+{% if videos or mixed %}{% include "css/s24.css" %}{% endif %}
 {% include "css/theme_" ~ theme.key ~ ".css" ignore missing %}
 {% endfilter %}</style>
 </head>
 <body class="theme-{{ theme.key }}">
 <a class="skip" href="#{{ 'menu' if page == 'home' else 'main' }}">Skip to {{ 'the menu' if page == 'home' else 'the page' }}</a>
 {% if preview %}<div role="note" class="banner" style="background:#1f2937">Preview: only you can see this page. It isn't public.</div>{% endif %}
-{% if demo %}<div role="note" class="banner demo-banner" style="background:#7c2d12"><strong>Demo shop: orders here are not real.</strong> A sample made by LaunchWitness. <a href="/" style="color:#fff;text-decoration:underline">Back to LaunchWitness</a></div>{% endif %}
+{% if demo %}<div role="note" class="banner demo-banner" style="background:#7c2d12"><strong>Demo shop: orders here are not real.</strong> A sample made by LaunchWitness. <a href="/#/demos" style="color:#fff;text-decoration:underline">All demo shops</a> · <a href="/" style="color:#fff;text-decoration:underline">LaunchWitness</a></div>{% endif %}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><g id="lw-art">{% include "art/" ~ theme.art ~ ".html" %}</g></defs></svg>
 {%- macro claim_form() -%}
 <form method="post" action="{{ order.status_url }}/paid" enctype="multipart/form-data" class="claim-form">
@@ -78,13 +79,13 @@
 {%- macro qty_unit(i, item, field, name, price, label="") -%}
 <div class="q{% if label %} opt{% endif %}">{% if label %}<label class="opt-l" for="{{ field }}"><span>{{ label }}</span> <b>{{ price | inr }}</b></label>{% else %}<label for="{{ field }}">Qty</label>{% endif %}
 <input id="{{ field }}" name="{{ field }}" type="number" inputmode="numeric" min="0" max="{{ [50, sell.cap(item)] | max }}" step="1" value="{{ form.get(field, 0) }}" data-price="{{ price }}" data-name="{{ name }}">
-<button type="button" class="btn btn-line btn-sm add" aria-describedby="n{{ i }}"{% if label %} aria-label="Add {{ name }}"{% endif %}>Add</button>
+<button type="button" class="btn btn-line btn-sm add" aria-describedby="n{{ i }}"{% if label %} aria-label="{{ verbs[item.sold_as] }} {{ name }}"{% endif %}>{{ verbs[item.sold_as] }}</button>
 <span class="step"><button type="button" class="minus" aria-label="One less {{ name }}">−</button><output aria-live="polite">0</output><button type="button" class="plus" aria-label="One more {{ name }}">+</button></span></div>
 {%- endmacro -%}
 {%- macro item_row(i, item) -%}
 {%- set ph = photos["items"].get(item.name) -%}
 {%- set notes = sell.notes(item, p.min_notice_days) -%}
-<li class="item{% if ph %} has-photo{% endif %}{% if item.options and not item.sold_out %} has-opts{% endif %}{% if item.sold_out %} sold-out{% endif %}" data-i="{{ i }}" data-item="{{ item.name }}"{% if item.min_qty > 1 %} data-min="{{ item.min_qty }}"{% endif %}>
+<li class="item{% if ph %} has-photo{% endif %}{% if item.options and not item.sold_out %} has-opts{% endif %}{% if item.sold_out %} sold-out{% endif %}" data-i="{{ i }}" data-item="{{ item.name }}"{% if item.sold_as %} data-kind="{{ item.sold_as }}"{% endif %}{% if item.min_qty > 1 %} data-min="{{ item.min_qty }}"{% endif %}>
   {% if theme.menu in ("cards", "tiles") %}{% if ph %}<div class="thumb"><img src="{{ ph.small }}" width="{{ ph.small_w }}" height="{{ ph.small_h }}" alt="{{ ph.alt }}" loading="lazy" decoding="async"></div>{% else %}<div class="thumb art-tile"><svg class="art" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" style="transform:rotate({{ (i % 4) * 90 }}deg) scale(1.7) translate({{ (i % 3) * 6 - 6 }}px,{{ (i % 5) * 4 - 8 }}px)"><use href="#lw-art"/></svg><b aria-hidden="true">{{ item.name[:1] | upper }}</b></div>{% endif %}
   {% elif ph %}<img class="item-photo" src="{{ ph.small }}" width="{{ ph.small_w }}" height="{{ ph.small_h }}" alt="{{ ph.alt }}" loading="lazy" decoding="async">{% endif %}
   <div class="item-main">
@@ -109,7 +110,7 @@
 {%- macro section(name) -%}
 {%- if name == "how" -%}
 <section class="section" id="how" aria-labelledby="how-h">
-  <h2 class="section-h" id="how-h">How ordering works</h2>
+  <h2 class="section-h" id="how-h">{{ words.how }}</h2>
   {% if p.section_copy.how_ordering %}<p class="how-line">{{ p.section_copy.how_ordering }}</p>{% endif %}
   <ol class="steps">{% for title, text in steps %}<li><b>{{ title }}</b><span>{{ text }}</span></li>{% endfor %}</ol>
 </section>
@@ -130,6 +131,12 @@
   <p class="section-sub">Messages from customers, shared by the seller.</p>
   <ul class="quotes">{% for t in p.testimonials %}<li><figure><blockquote>“{{ t.text }}”</blockquote><figcaption><b>{{ t.name }}</b> · shared by the seller</figcaption></figure></li>{% endfor %}</ul>
 </section>
+{%- elif name == "videos" and videos -%}
+<section class="section" id="videos" aria-labelledby="vid-h">
+  <h2 class="section-h" id="vid-h">{{ "See a class" if kind == "class" else "Watch" }}</h2>
+  <p class="section-sub">Videos shared by {{ p.name }}.{% if videos | selectattr("embed") | list %} Nothing loads from YouTube until you press play.{% endif %}</p>
+  <ul class="videos">{% for v in videos %}<li><a class="video-card" href="{{ v.url }}"{% if v.provider != "demo" %} target="_blank" rel="noopener"{% endif %}{% if v.embed %} data-embed="{{ v.embed }}"{% endif %} data-title="{{ v.title }}"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="vt"><b>{{ v.title }}</b><small>{{ "Play here" if v.embed else ("Sample video (demo)" if v.provider == "demo" else "Opens Instagram") }}</small></span></a></li>{% endfor %}</ul>
+</section>
 {%- elif name == "faq" and faqs -%}
 <section class="section" id="faq" aria-labelledby="faq-h">
   <h2 class="section-h" id="faq-h">Common questions</h2>
@@ -145,8 +152,13 @@
       {% if p.days_off %}<p class="hint" style="margin-top:6px">Closed on {{ days_off_text }}.</p>{% endif %}
       {% if place %}<p{% if p.hours %} class="hint" style="margin-top:6px"{% endif %}>{{ place }}</p>{% endif %}
     </div>{% endif %}
+    {% if where_text %}<div class="tile" id="meet">
+      <h3>{{ "Where classes happen" if kind == "class" else "Where we meet" }}</h3>
+      <p>{{ where_text }}</p>
+      {% if p.batches %}<p class="hint" style="margin-top:6px">Batches: {{ p.batches | join("; ") }}</p>{% endif %}
+    </div>{% endif %}
     {% if choices %}<div class="tile" id="where">
-      <h3>Where we sell</h3>
+      <h3>{{ "Products" if where_text else "Where we sell" }}</h3>
       {% if offers.pickup %}<p><b>Pickup{% if place %} in {{ place }}{% endif %}</b></p>
       <p class="hint">The exact pickup address is shared on WhatsApp once your order is confirmed.</p>{% endif %}
       {% if offers.local %}<p{% if offers.pickup %} style="margin-top:10px"{% endif %}><b>Local delivery{% if area_text %} in {{ area_text }}{% endif %}</b></p>
@@ -181,8 +193,8 @@
     <div class="pill">
     <a class="brand" href="{{ base }}/"><span class="mono" aria-hidden="true">{{ monogram }}</span><span>{{ p.name }}</span></a>
     {% if page == "home" %}
-    <nav class="links" aria-label="Sections"><a href="#menu">{{ theme.nav_word }}</a>{% if "how" in theme.before or "how" in theme.after %}<a href="#how">How it works</a>{% endif %}{% if about_text %}<a href="#about">About</a>{% endif %}<a href="#contact">Contact</a></nav>
-    <a class="btn btn-primary btn-sm" href="#order">Order</a>
+    <nav class="links" aria-label="Sections"><a href="#menu">{{ theme.nav_word if menu_title == theme.menu_word else ("Classes" if kind == "class" else "Services") }}</a>{% if "how" in theme.before or "how" in theme.after %}<a href="#how">How it works</a>{% endif %}{% if about_text %}<a href="#about">About</a>{% endif %}<a href="#contact">Contact</a></nav>
+    <a class="btn btn-primary btn-sm" href="#order">{{ words.nav }}</a>
     {% else %}<a class="btn btn-line btn-sm" href="{{ base }}/">Back to the shop</a>{% endif %}
     </div>
   </div>
@@ -202,7 +214,7 @@
       </ul>{% endif %}
       {% if badges %}<ul class="badges" aria-label="About ordering">{% for b in badges %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
       <div class="cta">
-        <a class="btn btn-primary" href="#menu">{{ theme.cta }}</a>
+        <a class="btn btn-primary" href="#menu">{{ cta }}</a>
         {% if whatsapp_url %}<a class="btn btn-wa" href="{{ whatsapp_url }}"{% if not demo %} target="_blank" rel="noopener"{% endif %}>{{ icon("wa") }}WhatsApp</a>{% endif %}
         {% if p.phone %}<a class="btn btn-line" href="tel:{{ p.phone | replace(' ', '') }}">{{ icon("phone") }}Call</a>{% endif %}
       </div>
@@ -232,11 +244,11 @@
   <form class="layout" method="post" action="{{ base }}/order" id="order-form" enctype="multipart/form-data"
     data-fee="{{ p.shipping_fee_inr if offers.india else p.delivery_fee_inr }}" data-free-above="{{ p.free_delivery_above_inr if offers.local else 0 }}"
     data-local="{{ 1 if offers.local else 0 }}" data-terms="{{ p.payment_terms }}" data-advance="{{ p.advance_percent }}"
-    data-pins="{{ area_pins }}" data-places="{{ area_places }}" data-refusal="{{ refusal_text }}">
+    data-pins="{{ area_pins }}" data-places="{{ area_places }}" data-refusal="{{ refusal_text }}"{% if mixed %} data-mixed="1"{% endif %}>
     <div>
       <section class="section menu-{{ theme.menu }}" id="menu" aria-labelledby="menu-h" style="padding-top:{{ '44px' if not theme.before else '40px' }}">
-        <h2 class="section-h" id="menu-h">{{ 'Price list' if theme.menu == 'pricelist' else theme.menu_word }}</h2>
-        <p class="section-sub">Prices in rupees. Tap Add to build your order.</p>
+        <h2 class="section-h" id="menu-h">{{ 'Price list' if theme.menu == 'pricelist' else menu_title }}</h2>
+        <p class="section-sub">{{ words.menu_sub }}</p>
         {% if new_names %}<p class="new-strip"><span class="new-badge">New</span> New on the menu: {{ new_names | join(", ") }}</p>{% endif %}
         {% if categories | length > 1 %}
         <ul class="chips" aria-label="Jump to">{% for cat in categories %}<li><a class="chip" href="#cat-{{ loop.index0 }}">{{ cat.name }}</a></li>{% endfor %}</ul>
@@ -264,26 +276,27 @@
     </div>
 
     <aside class="panel" id="order" aria-labelledby="order-h">
-      <h2 id="order-h">Your order</h2>
+      <h2 id="order-h">{{ words.panel }}</h2>
       <p class="hint" style="margin:0">Nothing is charged on this page. {{ terms_text }}</p>
       {% if is_break %}<p class="break-note" role="status"><b>{{ break_text }}.</b> This shop isn't taking orders right now.</p>{% endif %}
       {% if form_error %}<p class="error" role="alert">{{ form_error }}</p>{% endif %}
-      <ul class="basket" id="basket" aria-live="polite"><li class="empty">Add items from the menu{% if not categories %} below{% endif %}.</li></ul>
+      <ul class="basket" id="basket" aria-live="polite"><li class="empty">{{ words.empty }}</li></ul>
       <div class="sums" id="sums" hidden>
         <div class="sub" id="items-row"><span>Items</span><span id="items-sum"></span></div>
         <div class="sub" id="fee-row" hidden><span id="fee-label">{{ delivery_word }}</span><span id="fee"></span></div>
       </div>
       <div class="total" id="total-row" hidden><span>Total</span><span id="total"></span></div>
       <p class="hint pay-now" id="pay-now" hidden></p>
-      {% if p.min_notice_days or choices %}
+      {% if p.min_notice_days or choices or where_text %}
       <ul class="facts-sm">
-        {% if p.min_notice_days %}<li>{{ icon("cal") }}<span>Please order at least {{ p.min_notice_days }} day{% if p.min_notice_days != 1 %}s{% endif %} ahead.</span></li>{% endif %}
+        {% if p.min_notice_days %}<li>{{ icon("cal") }}<span>Please {{ "book" if kind else "order" }} at least {{ p.min_notice_days }} day{% if p.min_notice_days != 1 %}s{% endif %} ahead.</span></li>{% endif %}
+        {% if where_text %}<li>{{ icon("pin") }}<span>{{ where_text }}</span></li>{% endif %}
         {% if offers.pickup %}<li>{{ icon("bag") }}<span>Pickup{% if place %} from {{ place }}{% endif %}.</span></li>{% endif %}
         {% if offers.local %}<li>{{ icon("truck") }}<span>{{ fee_text }}{% if area_text %}, in {{ area_text }}{% endif %}.</span></li>{% endif %}
         {% if offers.india %}<li>{{ icon("truck") }}<span>{{ fee_text }} across India{% if p.dispatch_days %}, sent within {{ p.dispatch_days }} day{% if p.dispatch_days != 1 %}s{% endif %}{% endif %}.</span></li>{% endif %}
       </ul>
       {% endif %}
-      {% if choices %}
+      {% if choices %}{% if mixed %}<div id="goods-box" class="goods-box"><p class="hint goods-h">For products you order:</p>{% endif %}
       {% if choices | length > 1 %}
       <fieldset class="field choose" id="fulfil">
         <legend>How would you like it?</legend>
@@ -305,17 +318,42 @@
         <p class="notice" id="area-msg" role="status" hidden></p>
       </div>
       {% endif %}
+      {% if mixed %}</div>{% endif %}{% endif %}
+      {% if visit and "delivery" not in choices %}{# S24: she comes to the customer for the booking #}
+      <div id="visit-fields" class="dfields">
+        <div class="field">
+          <label for="delivery_address">Where should we come?</label>
+          <textarea id="delivery_address" name="delivery_address" rows="3" maxlength="300" autocomplete="street-address" placeholder="House / flat, street, area"{% if not mixed %} required{% endif %}>{{ form.get('delivery_address', '') }}</textarea>
+          <small>Only {{ p.name }} sees this. It is never shown on the website.</small>
+        </div>
+        <div class="field">
+          <label for="delivery_pin">PIN code</label>
+          <input id="delivery_pin" name="delivery_pin" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" autocomplete="postal-code" placeholder="411045" value="{{ form.get('delivery_pin', '') }}"{% if not mixed %} required{% endif %}>
+        </div>
+      </div>
       {% endif %}
-      {% if p.min_notice_days or p.days_off or p.max_orders_per_day or choices or item_notice %}
+      {% if booked["class"] and p.batches %}{# S24: the batch she joins, one of the shop's own #}
+      <div class="field" id="batch-field">
+        <label for="batch">Batch</label>
+        <select id="batch" name="batch"{% if not mixed %} required{% endif %}><option value="">Choose a batch…</option>{% for b in p.batches %}<option value="{{ b }}"{% if form.get('batch') == b %} selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+        {% if mixed %}<small>Only if you're joining a class.</small>{% endif %}
+      </div>
+      {% endif %}
+      {% if p.min_notice_days or p.days_off or p.max_orders_per_day or choices or item_notice or kind %}
       <div class="field">
-        <label for="wanted_date">Date you want it by{% if not (p.min_notice_days or p.days_off or p.max_orders_per_day) %} <span class="hint">(optional)</span>{% endif %}</label>
+        <label for="wanted_date">{{ words.date }}{% if not (p.min_notice_days or p.days_off or p.max_orders_per_day) %} <span class="hint">(optional)</span>{% endif %}</label>
         <input id="wanted_date" name="wanted_date" type="date" min="{{ date_min }}" max="{{ date_max }}" value="{{ form.get('wanted_date', '') }}"
           {% if p.min_notice_days or p.days_off or p.max_orders_per_day %}required{% endif %} data-off="{{ days_off }}" data-full="{{ full_dates }}" data-shop="{{ p.name }}">
         <small>{% if p.min_notice_days %}Earliest: {{ date_min }}. {% endif %}{% if p.days_off %}Not on {{ days_off_text }}. {% endif %}{% if p.max_orders_per_day %}Fully booked days can't be picked.{% endif %}{% if item_notice %}Some items need more notice: see the menu.{% endif %}</small>
         <p class="notice" id="date-msg" role="status" hidden></p>
       </div>
       {% endif %}
-      {% if p.time_slots %}
+      {% if service_times %}
+      <div class="field">
+        <label for="time_slot">Preferred time <span class="hint">(optional)</span></label>
+        <select id="time_slot" name="time_slot"><option value="">Any time</option>{% for sl in service_times %}<option value="{{ sl }}" {% if form.get('time_slot') == sl %}selected{% endif %}>{{ sl }}</option>{% endfor %}</select>
+      </div>
+      {% elif p.time_slots %}
       <div class="field">
         <label for="time_slot">Time slot <span class="hint">(optional)</span></label>
         <select id="time_slot" name="time_slot"><option value="">Any time</option>{% for sl in p.time_slots %}<option value="{{ sl }}" {% if form.get('time_slot') == sl %}selected{% endif %}>{{ sl }}</option>{% endfor %}</select>
@@ -330,7 +368,7 @@
       {% if custom_items %}{# S22: custom requests. Without JavaScript every box shows; the basket script hides the ones not ordered. #}
       <div class="custom-box" id="custom-box">
         {% for i, x in custom_items %}<div class="field" id="custom_{{ i }}_f">
-          <label for="custom_{{ i }}">Tell us what you want: {{ x.name }} <span class="hint">(only if you order it)</span></label>
+          <label for="custom_{{ i }}">Tell us what you want: {{ x.name }} <span class="hint">(only if you {{ "book" if x.sold_as == "service" else ("join" if x.sold_as == "class" else "order") }} it)</span></label>
           <textarea id="custom_{{ i }}" name="custom_{{ i }}" rows="2" maxlength="500" placeholder="e.g. the name or message you want, design, colours, measurements">{{ form.get('custom_' ~ i, '') }}</textarea>
         </div>{% endfor %}
         <div class="field">
@@ -342,7 +380,7 @@
       {% endif %}
       <div class="field">
         <label for="note">Anything else? <span class="hint">(optional)</span></label>
-        <textarea id="note" name="note" rows="2" maxlength="1000" placeholder="Date you need it, size, colour…">{{ form.get('note', '') }}</textarea>
+        <textarea id="note" name="note" rows="2" maxlength="1000" placeholder="{{ words.note }}">{{ form.get('note', '') }}</textarea>
       </div>
       <div class="field">
         <label for="customer_name">Your name</label>
@@ -354,18 +392,18 @@
       </div>
       <div class="hp" aria-hidden="true"><label for="website">Leave empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
       <input type="hidden" name="order_token" value="{{ order_token }}">
-      <p class="hint">We use these details only to handle your order. <a href="{{ base }}/privacy">Privacy</a></p>
+      <p class="hint">We use these details only to handle your {{ words.noun }}. <a href="{{ base }}/privacy">Privacy</a></p>
       {% if preview %}<p class="hint" role="note">This is a preview. Customers can order once your shop is live.</p>
       <p class="error" id="preview-off" role="status" hidden>Preview: orders are turned off until your shop is live.</p>{% endif %}
       {% if demo %}<p class="hint" role="note">This is a demo shop: sending this form places no order.</p>{% endif %}
-      <button class="btn btn-primary btn-block" type="submit"{% if is_break %} disabled{% endif %}>{% if is_break %}Not taking orders right now{% else %}Send order{% endif %}</button>
+      <button class="btn btn-primary btn-block" type="submit"{% if is_break %} disabled{% endif %}>{% if is_break %}{{ words.closed }}{% else %}{{ words.submit }}{% endif %}</button>
     </aside>
   </form>
   {# S23: the page ends with a way to reach her: only the contact routes she gave (no form, nothing stored) #}
   <section class="touch" id="contact" aria-labelledby="contact-h">
     <div>
       <h2 class="section-h" id="contact-h">Get in touch</h2>
-      <p class="lede">{% if whatsapp_url or p.phone %}Questions before you order? Message {{ p.name }} on WhatsApp{% if p.phone %} or call{% endif %}.{% else %}Questions before you order? Add them to your order note and {{ p.name }} will get back to you.{% endif %}</p>
+      <p class="lede">{% if whatsapp_url or p.phone %}{{ words.contact }} Message {{ p.name }} on WhatsApp{% if p.phone %} or call{% endif %}.{% else %}{{ words.contact }} Add them to your {{ words.noun }} note and {{ p.name }} will get back to you.{% endif %}</p>
       {% if place or p.hours or p.phone %}<ul class="meta">
         {% if place %}<li>{{ icon("pin") }}{{ place }}</li>{% endif %}
         {% if p.hours %}<li>{{ icon("clock") }}{{ p.hours }}</li>{% endif %}
@@ -373,7 +411,7 @@
       </ul>{% endif %}
     </div>
     <div class="cta">
-      <a class="btn btn-primary" href="#menu">Start your order</a>
+      <a class="btn btn-primary" href="#menu">{{ words.start }}</a>
       {% if whatsapp_url %}<a class="btn btn-wa" href="{{ whatsapp_url }}"{% if not demo %} target="_blank" rel="noopener"{% endif %}>{{ icon("wa") }}WhatsApp</a>{% endif %}
       {% if p.phone %}<a class="btn btn-line" href="tel:{{ p.phone | replace(' ', '') }}">{{ icon("phone") }}Call</a>{% endif %}
       {% if p.instagram %}<a class="btn btn-line" href="https://www.instagram.com/{{ p.instagram }}/" target="_blank" rel="noopener">{{ icon("ig") }}Instagram</a>{% endif %}
@@ -383,20 +421,21 @@
 <div class="bar-order" id="bar-order"><a href="#order"><span id="bar-count">0 items</span><span><span id="bar-total"></span> · Review →</span></a></div>
 
 {% elif page == "thanks" %}
+{%- set bk = order and order["items"] | selectattr("sold_as") | list -%}
 <main class="wrap narrow" id="main">
   <div class="plain-hero">
     <span class="done-mark">{{ icon("check") }}</span>
     <div>
       {% if demo %}<h1>This is a demo</h1>
-      <p class="lede" role="status">This is a demo shop, so no order was placed and nobody was contacted. On a real shop, the order would reach the seller's inbox and you would get an order reference here.</p>
+      <p class="lede" role="status">This is a demo shop, so no {{ "booking" if bk else "order" }} was placed and nobody was contacted. On a real shop, the {{ "booking request" if bk else "order" }} would reach the seller's inbox and you would get a reference here.</p>
       {% else %}<h1>Thank you{% if order %}, {{ order.customer_name }}{% endif %}!</h1>
-      <p class="lede">{{ p.name }} has your order and will contact you soon to confirm it.</p>{% endif %}
-      {% if order and order.ref %}<p class="hint" style="margin-top:12px">Your order reference: <strong>{{ order.ref }}</strong></p>{% endif %}
+      <p class="lede">{{ p.name }} {{ ("has your booking request and will contact you soon to confirm " ~ ("your batch and start date." if bk | selectattr("sold_as", "equalto", "class") | list else "the day and time.")) if bk else "has your order and will contact you soon to confirm it." }}</p>{% endif %}
+      {% if order and order.ref %}<p class="hint" style="margin-top:12px">Your {{ "booking" if bk else "order" }} reference: <strong>{{ order.ref }}</strong></p>{% endif %}
     </div>
   </div>
   {% if order %}
   <section class="panel" style="position:static">
-    <h2>Your order</h2>
+    <h2>{{ "Your booking" if bk else "Your order" }}</h2>
     <ul class="basket">
       {% for it in order["items"] %}<li><span>{{ it.qty }} × {{ it | line }}{% if it.custom_note %}<br><span class="hint">Your request: {{ it.custom_note }}</span>{% endif %}</span><span>{{ (it.qty * it.price_inr) | inr }}</span></li>{% endfor %}
     </ul>
@@ -406,6 +445,8 @@
     {% if order.has_ref_photo %}<p class="hint">{% if demo %}On a real shop, your reference photo would go to the seller. Here it was checked and thrown away.{% else %}Your reference photo was sent to the shop.{% endif %}</p>{% endif %}
     {% if order.fulfilment == "pickup" %}<p class="hint">Pickup{% if order.wanted_date %} on {{ order.wanted_date }}{% endif %}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}. The shop will share the exact address on WhatsApp once your order is confirmed.</p>
     {% elif order.fulfilment == "delivery" %}<p class="hint">{{ delivery_word }} to PIN code {{ order.delivery_pin }}{% if order.wanted_date %}, wanted by {{ order.wanted_date }}{% endif %}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}.</p>
+    {% elif order.fulfilment == "visit" %}<p class="hint">We come to you at PIN code {{ order.delivery_pin }}{% if order.wanted_date %}, on {{ order.wanted_date }}{% endif %}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}. The shop confirms the time on WhatsApp.</p>
+    {% elif bk %}<p class="hint">{% if order.wanted_date %}{{ "Start date" if bk | selectattr("sold_as", "equalto", "class") | list else "Preferred date" }}: {{ order.wanted_date }}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}. {% elif order.time_slot %}{{ "Batch" if bk | selectattr("sold_as", "equalto", "class") | list else "Time" }}: {{ order.time_slot }}. {% endif %}{{ where_text or "The shop confirms the details on WhatsApp." }}</p>
     {% elif order.wanted_date %}<p class="hint">Wanted by {{ order.wanted_date }}{% if order.time_slot %}, {{ order.time_slot }}{% endif %}.</p>{% endif %}
     {% if pay %}
     <div class="paybox" id="paybox">
@@ -428,13 +469,13 @@
         {{ claim_form() }}{% endif %}
       </div>{% endif %}
       {% elif demo %}<p class="hint">On a real shop, the UPI link and QR code for the exact amount appear here after you order, and a form to tell the shop you paid.</p>{% endif %}
-      {% if pay.later %}<p>{% if pay.now %}Still to pay{% else %}Nothing to pay now. To pay{% endif %}: <b>{{ pay.later | inr }}</b> when you {{ "receive" if pay.when == "delivery" else "collect" }} your order.{% if p.accepts_cash %} Cash is fine.{% endif %}</p>
+      {% if pay.later %}<p>{% if pay.now %}Still to pay{% else %}Nothing to pay now. To pay{% endif %}: <b>{{ pay.later | inr }}</b> {% if pay.when == "visit" or (bk and pay.when != "delivery" and order.fulfilment != "pickup") %}on the day{% else %}when you {{ "receive" if pay.when == "delivery" else "collect" }} your order{% endif %}.{% if p.accepts_cash %} Cash is fine.{% endif %}</p>
       {% endif %}
     </div>
     {% else %}<p class="hint">The final amount{% if p.delivery_available %} (for example delivery){% endif %} is confirmed by the shop.</p>{% endif %}
     {% if order.status_url %}<p class="hint" id="status-link">Keep this page: <a href="{{ order.status_url }}">your order's own page</a> (anyone with the link can see it, so don't share it). {% if order.status_label %}The shop's update: <b>{{ order.status_label }}</b>.{% endif %}</p>{% endif %}
     {% if cancel_text %}<p class="hint"><b>Cancelling:</b> {{ cancel_text }}</p>{% endif %}
-    <div class="cta">{% if order_whatsapp_url %}<a class="btn btn-wa" href="{{ order_whatsapp_url }}" target="_blank" rel="noopener">{{ icon("wa") }}Send this order to the shop</a>{% elif whatsapp_url %}<a class="btn btn-wa" href="{{ whatsapp_url }}"{% if not demo %} target="_blank" rel="noopener"{% endif %}>{{ icon("wa") }}Message on WhatsApp</a>{% endif %}<a class="btn btn-line" href="{{ base }}/">Back to the shop</a></div>
+    <div class="cta">{% if order_whatsapp_url %}<a class="btn btn-wa" href="{{ order_whatsapp_url }}" target="_blank" rel="noopener">{{ icon("wa") }}Send this {{ "booking" if bk else "order" }} to the shop</a>{% elif whatsapp_url %}<a class="btn btn-wa" href="{{ whatsapp_url }}"{% if not demo %} target="_blank" rel="noopener"{% endif %}>{{ icon("wa") }}Message on WhatsApp</a>{% endif %}<a class="btn btn-line" href="{{ base }}/">Back to the shop</a></div>
   </section>
   {% endif %}
   <div style="height:40px"></div>
@@ -452,11 +493,23 @@
   <div style="height:40px"></div>
 </main>
 
+{% elif page == "video" %}
+<main class="wrap narrow" id="main">
+  <div class="plain-hero">
+    <div>
+      <h1>Video</h1>
+      <p class="lede" role="status">This is a demo website. On a real shop, the owner's own YouTube video plays right on the page when you press play (nothing loads from YouTube before that), and an Instagram reel opens on Instagram.</p>
+    </div>
+  </div>
+  <div class="cta"><a class="btn btn-line" href="{{ base }}/#videos">Back to the shop</a></div>
+  <div style="height:40px"></div>
+</main>
+
 {% elif page == "privacy" %}
 <main class="wrap narrow" id="main">
   <div class="plain-hero"><h1>Privacy</h1><p class="lede">How {{ p.name }} uses your details.</p></div>
   <section class="prose" style="padding-bottom:40px">
-    <p><strong>What we collect.</strong> When you place an order on this site we collect your name, your phone number, what you ordered, the date you want it and any note you add. If you choose delivery or shipping, we also collect your delivery address and PIN code. We don't use cookies for tracking and we don't run ads. We never ask for Aadhaar, PAN or bank details.</p>
+    <p><strong>What we collect.</strong> When you place an order or send a booking request on this site we collect your name, your phone number, what you ordered or booked, the date (and time or batch) you want and any note you add. If you choose delivery or shipping, we also collect your delivery address and PIN code (or your address and PIN code, if the shop comes to you). We don't use cookies for tracking and we don't run ads. We never ask for Aadhaar, PAN or bank details.</p>
     <p><strong>Why.</strong> Only to prepare your order and contact you about it (to confirm timing, delivery and payment).</p>
     <p><strong>Who sees it.</strong> Your order, including your delivery address, is sent by email to {{ p.name }} and shown to {{ p.name }} on their orders page. Nobody else can see your address: it is never shown on this website, and it is not in the reports or logs that LaunchWitness keeps about the shop. It is stored securely by the service that runs this website, LaunchWitness, so the order isn't lost. We never sell or share your details for marketing.</p>
     <p><strong>Payments.</strong> This site does not take payments. If you pay by UPI, the payment happens in your own UPI app, and the shop's UPI details appear only after you place an order. If you tell the shop you paid, we keep the 12-digit UPI reference number you type and, if you add one, your screenshot (we re-save it as a plain picture, so nothing hidden in the file such as a location travels with it). Only {{ p.name }} can see them, on their orders page. The LaunchWitness team can also open a screenshot when it is helping the shop with a problem, and each time it does, that is logged. They are never shown on this website, and they are not in the reports or logs that LaunchWitness keeps. Telling us you paid does not mark your order paid: the shop checks its own UPI app first.</p>
@@ -483,7 +536,17 @@
    the server works out the real total from the menu. */
 (function () {
   document.documentElement.classList.add("js");
-  var form = document.getElementById("order-form");
+  {% if videos | selectattr("embed") | list %}/* S24: a YouTube card becomes the no-cookie player only when pressed (nothing loads from YouTube before that). */
+  Array.prototype.forEach.call(document.querySelectorAll(".video-card[data-embed]"), function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var f = document.createElement("iframe");
+      f.src = a.dataset.embed; f.title = a.dataset.title || "Video"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.setAttribute("allowfullscreen", ""); f.referrerPolicy = "strict-origin-when-cross-origin"; f.className = "video-frame";
+      a.parentNode.replaceChild(f, a);
+    });
+  });
+  {% endif %}  var form = document.getElementById("order-form");
   if (!form) return;
   var inr = function (n) {
     var s = String(Math.round(n)), head = s.slice(0, -3), tail = s.slice(-3);
@@ -493,8 +556,14 @@
   var basket = document.getElementById("basket"), totalRow = document.getElementById("total-row");
   var sums = document.getElementById("sums"), feeRow = document.getElementById("fee-row"), payNow = document.getElementById("pay-now");
   var deliveryBox = document.getElementById("delivery-fields");
+  /* S24: a page with things AND bookings / classes: the pickup / delivery questions show only for things, the batch only
+     for a class, the visit address only for a booking. The server checks the same rules again. */
+  var goodsBox = document.getElementById("goods-box"), visitBox = document.getElementById("visit-fields");
+  var batchBox = document.getElementById("batch-field"), batchSel = document.getElementById("batch");
+  var emptyText = (basket.querySelector(".empty") || {}).textContent || "";
   var d = form.dataset, baseFee = parseInt(d.fee, 10) || 0, freeAbove = parseInt(d.freeAbove, 10) || 0, advance = parseInt(d.advance, 10) || 0;
   function wantsDelivery() {
+    if (goodsBox && goodsBox.hidden) return false;
     var r = form.querySelector('input[name="fulfilment"]:checked');
     if (r) return r.value === "delivery";
     var h = form.querySelector('input[type="hidden"][name="fulfilment"]');
@@ -510,7 +579,7 @@
   function units(row) { return Array.prototype.slice.call(row.querySelectorAll(".q")); }
   function rowSum(row) { return units(row).reduce(function (a, q) { return a + val(q.querySelector("input")); }, 0); }
   function refresh() {
-    var count = 0, total = 0, lines = [], anyCustom = false;
+    var count = 0, total = 0, lines = [], anyCustom = false, kinds = {};
     rows.forEach(function (row) {
       var sum = 0, sel = row.querySelector(".choice select"), pick = sel && sel.value ? " · " + sel.value : "";
       units(row).forEach(function (q) {
@@ -526,15 +595,23 @@
         }
       });
       row.classList.toggle("chosen", sum > 0);
+      if (sum > 0) kinds[row.dataset.kind || "item"] = true;
       if (sel) sel.required = sum > 0;
       var cf = document.getElementById("custom_" + row.dataset.i + "_f"); /* S22: a custom item's "tell us what you want" */
       if (cf) { cf.hidden = sum === 0; anyCustom = anyCustom || sum > 0; }
     });
     var cbox = document.getElementById("custom-box");
     if (cbox) cbox.hidden = !anyCustom;
+    {% if mixed %}if (d.mixed) {
+      var booking = !!(kinds.service || kinds["class"]);
+      if (goodsBox) goodsBox.hidden = !kinds.item;
+      if (visitBox) { visitBox.hidden = !booking; Array.prototype.forEach.call(visitBox.querySelectorAll("textarea,input"), function (x) { x.required = booking; }); }
+      if (batchBox) { batchBox.hidden = !kinds["class"]; batchSel.required = !!kinds["class"]; }
+      if (deliveryBox) { var on = wantsDelivery(); if (!deliveryBox.dataset.only) deliveryBox.hidden = !on; pinBox.required = on; addr.required = on; }
+    }{% endif %}
     basket.innerHTML = "";
     if (lines.length) { lines.forEach(function (li) { basket.appendChild(li); }); }
-    else { var e = document.createElement("li"); e.className = "empty"; e.textContent = "Add items from the menu."; basket.appendChild(e); }
+    else { var e = document.createElement("li"); e.className = "empty"; e.textContent = emptyText; basket.appendChild(e); }
     var fee = feeFor(total), grand = total + fee;
     totalRow.hidden = !count;
     sums.hidden = !count || !wantsDelivery() || !(fee || baseFee);

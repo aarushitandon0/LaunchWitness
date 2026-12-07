@@ -158,7 +158,8 @@ def notes(item, shop_notice: int = 0) -> list[str]:
     if item.max_qty:
         out.append(f"Max {item.max_qty}")
     if item.notice_days > shop_notice:
-        out.append(notice_words(item.notice_days))
+        words = notice_words(item.notice_days)
+        out.append(words.replace("Order", "Book", 1) if getattr(item, "sold_as", "") else words)  # S24
     return out
 
 

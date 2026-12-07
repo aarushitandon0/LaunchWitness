@@ -12,9 +12,10 @@ from functools import cache
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.agents.reader import Profile
+from app.sites import offering
 from app.sites.items import group_sizes
 from app.sites.orders import OrderInvalid, parse_order_form
 from app.sites.render import render_site
@@ -43,6 +44,13 @@ DEMO_SIGNATURES = {"sugarcrumb": ("macarons", "scatter"), "zari": ("paisley", "s
 # saved Reader replies keep custom = false (nothing is re-captured); a real shop gets it from her words or Review.
 DEMO_CUSTOM = {"meera": ("photo print", "theme topper"), "imran": ("stitching",), "zari": ("stitching",),
                "giftgarden": ("hamper",), "sugarcrumb": ("photo cake",)}
+# S24: what customers do on each demo that isn't a plain order page (the owner's answer on Describe, for a real shop). The
+# tailors take booking requests (a fitting / stitching appointment, a day and time, a design photo); the yoga studio's
+# passes and courses are classes with batches (its fixture says so per item) and its props are picked up.
+DEMO_OFFERS = {"zari": ["services"], "imran": ["services"]}
+# S24: a demo's video cards open a plain "this is a demo" page (like its WhatsApp button): no real person's video is
+# shown as the shop's. A real shop's YouTube links play in a no-cookie player after a press.
+DEMO_VIDEOS = {"prana": ["Morning flow, 20 minutes", "Beginners: sun salutation, step by step"]}
 HEADERS = {"X-Robots-Tag": "noindex"}
 # S23: real sample photos for the demo shops (openly licensed, from Wikimedia Commons; built by scripts/make_demo_photos.py).
 # Each demo page credits its photos (title, author, licence, source) in a "Photo credits" box in its footer.
@@ -83,10 +91,13 @@ def demo_profile(name: str) -> Profile:
     profile = Profile.model_validate(json.loads((FIXTURES / f"{DEMOS[name]}.json").read_text(encoding="utf-8")))
     # Never point a demo at a real person's phone, WhatsApp or UPI ID, even if a sample gains one later.
     theme, accent = DEMO_LOOKS[name]
+    products = offering.settle(profile.products, DEMO_OFFERS.get(name, []))
+    if offering.has_bookings(products) and not profile.meet_at:
+        profile = profile.model_copy(update={"meet_at": "studio"})
     # S21: the same code-side grouping a Reader reply gets ("X ½ kg" + "X 1 kg" -> one item with two sizes)
     return profile.model_copy(update={"phone": "", "whatsapp": "", "upi_id": "", "upi_display_name": "",
                                       "theme": theme, "accent": accent,
-                                      "products": mark_custom(name, group_sizes(profile.products))})
+                                      "products": mark_custom(name, group_sizes(products))})
 
 
 @cache
@@ -97,10 +108,22 @@ def demo_shop(name: str) -> Profile:
     return demo_profile(name).model_copy(update={"motif": motif, "art": art, "instagram": "", "testimonials": []})
 
 
+def demo_videos(name: str) -> list[dict]:
+    return [{"title": t, "provider": "demo", "url": f"/demo/{name}/video", "embed": ""} for t in DEMO_VIDEOS.get(name, [])]
+
+
 def page(name: str, which: str = "home", **kw) -> HTMLResponse:
     photos, credits = demo_photos(name)
-    html = render_site(demo_shop(name), page=which, demo=True, base=f"/demo/{name}", photos=photos, credits=credits, **kw)
+    html = render_site(demo_shop(name), page=which, demo=True, base=f"/demo/{name}", photos=photos, credits=credits,
+                       video_cards_override=demo_videos(name), **kw)
     return HTMLResponse(html, headers=HEADERS)
+
+
+@router.get("/demo")
+@router.get("/demos")
+def demo_gallery() -> RedirectResponse:
+    """S24: every "See demo shops" link: the app's gallery of all demo shops (a page of the app, /#/demos)."""
+    return RedirectResponse("/#/demos", status_code=302)
 
 
 @router.get("/demo/{name}", response_class=HTMLResponse)
@@ -133,6 +156,14 @@ def demo_whatsapp(name: str) -> HTMLResponse:
     return page(name, "whatsapp")
 
 
+@router.get("/demo/{name}/video", response_class=HTMLResponse)
+def demo_video(name: str) -> HTMLResponse:
+    """S24: a demo's video card lands here: on a real shop, her own YouTube video plays on the page."""
+    if not DEMO_VIDEOS.get(name):
+        raise HTTPException(status_code=404)
+    return page(name, "video")
+
+
 @router.post("/demo/{name}/order", response_class=HTMLResponse)
 async def demo_order(name: str, request: Request) -> HTMLResponse:
     """Nothing is stored, emailed or counted. A valid form shows "This is a demo"; an invalid one
@@ -157,6 +188,7 @@ async def demo_order(name: str, request: Request) -> HTMLResponse:
     except OrderInvalid as e:
         photos, credits = demo_photos(name)
         return HTMLResponse(render_site(profile, form_error=str(e), form_values=form, demo=True, base=f"/demo/{name}",
-                                        photos=photos, credits=credits), status_code=422, headers=HEADERS)
+                                        photos=photos, credits=credits, video_cards_override=demo_videos(name)),
+                            status_code=422, headers=HEADERS)
     data.pop("ref_photo", None)
     return page(name, "thanks", order={**data, "ref": ""})

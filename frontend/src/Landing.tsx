@@ -73,24 +73,38 @@ const PIECES = [
   ["Monitoring", "Quiet checks every 15 minutes after launch"],
 ];
 
+/** S24: who it's for, by what their customers do (the page each one gets is different: order, book, join a class).
+ * Each id is a link target of the Product menu (ProductMenu.tsx); each demo link opens one of the demo shops. */
 const WHO: { id: string; title: string; text: string; demos: [string, string][] }[] = [
   {
     id: "who-food",
-    title: "Home food",
-    text: "Cakes, tiffin, pickles and snacks, made in your kitchen and ordered ahead.",
-    demos: [["/demo/meera", "a home baker"], ["/demo/sunita", "a tiffin service"]],
+    title: "Home food & bakes",
+    text: "Cakes, tiffin, pickles and snacks, made in your kitchen. Customers add to a basket and order ahead.",
+    demos: [["/demo/meera", "a home baker"], ["/demo/sunita", "a tiffin service"], ["/demo/sugarcrumb", "a cake studio"]],
   },
   {
     id: "who-handmade",
-    title: "Handmade goods",
-    text: "Candles, crafts, jewellery and gift hampers, made in small batches.",
-    demos: [],
+    title: "Handmade goods & gifts",
+    text: "Candles, pottery, jewellery, plants and hampers, with pickup, local delivery or shipping across India.",
+    demos: [["/demo/ember", "a candle maker"], ["/demo/mitti", "a potter"], ["/demo/giftgarden", "a hamper shop"]],
   },
   {
     id: "who-custom",
-    title: "Custom work",
-    text: "Tailoring, embroidery and art commissions, made to each customer's order.",
-    demos: [["/demo/imran", "a tailor"]],
+    title: "Tailors & boutiques",
+    text: "Stitching, alterations and made-to-measure work. Customers request a booking with a day, a time and a design photo.",
+    demos: [["/demo/zari", "a boutique"], ["/demo/imran", "a tailor"]],
+  },
+  {
+    id: "who-classes",
+    title: "Classes & studios",
+    text: "Yoga, dance, art or music classes. Customers pick a course or pass, choose a batch, and watch your videos first.",
+    demos: [["/demo/prana", "a yoga studio"]],
+  },
+  {
+    id: "who-any",
+    title: "Any other small business",
+    text: "Describe it in your own words: we work out what your customers need to do on your page, and build that.",
+    demos: [["/demo/chapter", "a second-hand bookshop"], ["/demo/greencorner", "a plant nursery"]],
   },
 ];
 
@@ -285,8 +299,8 @@ export default function Landing() {
                 <a className="btn btn-primary" href="#/new">
                   Start
                 </a>
-                <a className="dotlink" href="/demo/meera">
-                  See a demo shop
+                <a className="dotlink" href="#/demos">
+                  See the demo shops
                 </a>
               </div>
               <p className="small">
@@ -430,10 +444,10 @@ export default function Landing() {
         <div className="wrap closing-grid">
           <Reveal>
             <p className="eyebrow">Who it's for</p>
-            <h2 id="who-title">Home-based, made-to-order sellers.</h2>
+            <h2 id="who-title">Home businesses, studios and small shops.</h2>
             <p className="tagline">
-              You take orders on Instagram and WhatsApp, and you'd like a proper shop page customers can order from,
-              without learning how websites work.
+              You take orders and bookings on Instagram and WhatsApp, and you'd like a proper page customers can order,
+              book or join a class from, without learning how websites work.
             </p>
             <ul className="who-groups">
               {WHO.map((g) => (
@@ -458,8 +472,8 @@ export default function Landing() {
               <a className="btn btn-primary" href="#/new">
                 Try it yourself
               </a>
-              <a className="btn btn-ghost" href="/demo/meera">
-                See a demo shop
+              <a className="btn btn-ghost" href="#/demos">
+                See all demo shops
               </a>
             </div>
 

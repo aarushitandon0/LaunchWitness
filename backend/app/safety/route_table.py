@@ -34,7 +34,10 @@ ROUTES: dict[tuple[str, str], str] = {
     # --- demo shops (S10.5): sample profiles, no database row, the form places no order ---
     ("GET", "/shop-assets/fonts/{file}"): PUBLIC,  # S14: the shop themes' self-hosted woff2 files (on every host)
     ("GET", "/photos/{file}"): PUBLIC,  # S12: on a shop host only its own photos; on the app host by random name
+    ("GET", "/demo"): PUBLIC,  # S24: redirect to the demo gallery page (/#/demos)
+    ("GET", "/demos"): PUBLIC,  # S24: the same
     ("GET", "/demo/{name}"): PUBLIC,
+    ("GET", "/demo/{name}/video"): PUBLIC,  # S24: a demo's video card: plain "this is a demo" page
     ("GET", "/demo/{name}/privacy"): PUBLIC,
     ("GET", "/demo/{name}/whatsapp"): PUBLIC,  # S22: plain "this is a demo" page; no number, no WhatsApp
     ("GET", "/demo/{name}/photos/{file}"): PUBLIC,  # S23: the demo shops' openly licensed sample photos (fixed names)

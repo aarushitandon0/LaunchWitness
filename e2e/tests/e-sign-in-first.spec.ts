@@ -42,7 +42,11 @@ test("Start asks to sign in, then returns to Describe", async ({ page }) => {
 
 test("the demo shop works logged out and places no order", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "See a demo shop" }).first().click();
+  // S24: every "see the demos" link opens the gallery of all demo shops; each card opens one
+  await page.getByRole("link", { name: "See the demo shops" }).first().click();
+  await expect(page).toHaveURL(/#\/demos$/);
+  await expect(page.getByRole("heading", { name: "See what LaunchWitness makes" })).toBeVisible();
+  await page.getByRole("link", { name: /Meera's Eggless Bakes/ }).click();
   await expect(page).toHaveURL(/\/demo\/meera$/);
   await expect(page.getByText("Demo shop: orders here are not real")).toBeVisible();
   await page.getByRole("button", { name: "Add" }).first().click();

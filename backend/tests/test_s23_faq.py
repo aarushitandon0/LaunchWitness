@@ -26,15 +26,17 @@ def section(html: str, sid: str) -> str:
 
 
 def test_shipping_answer_follows_how_she_sells():
-    assert faq.shipping(shop()) == ""  # she hasn't said how she sells: no question
-    pick = faq.shipping(shop(selling_mode="pickup"))
-    assert pick == "Orders are picked up in Baner, Pune. We don't deliver or ship."
-    local = faq.shipping(shop(selling_mode="local", delivery_areas="Baner, Aundh"))
-    assert local.startswith("We deliver in Baner and Aundh only.") and "other cities or countries" in local
-    no_areas = faq.shipping(shop(selling_mode="local"))  # her locality alone is not a delivery limit: no "only"
-    assert no_areas.startswith("We deliver locally, from Baner, Pune.") and " only" not in no_areas
-    india = faq.shipping(shop(selling_mode="pickup_india", dispatch_days=2))
-    assert india.startswith("We ship anywhere in India, sent within 2 days.") and "pick up" in india
+    """S24: the question fits the answer ("Where do you deliver?"), never "Do you ship to my country?" + "no"."""
+    assert faq.shipping(shop()) == ("", "")  # she hasn't said how she sells: no question
+    assert faq.shipping(shop(selling_mode="pickup")) == (
+        "Do you deliver?", "No. Orders are picked up in Baner, Pune; the exact address is shared on WhatsApp once your "
+        "order is confirmed.")
+    q, local = faq.shipping(shop(selling_mode="local", delivery_areas="Baner, Aundh"))
+    assert q == "Where do you deliver?" and local.startswith("In Baner and Aundh only.") and "other cities" in local
+    q, no_areas = faq.shipping(shop(selling_mode="local"))  # her locality alone is not a delivery limit: no "only"
+    assert no_areas.startswith("Locally, around Baner, Pune.") and " only" not in no_areas
+    q, india = faq.shipping(shop(selling_mode="pickup_india", dispatch_days=2))
+    assert q == "Where do you ship?" and india.startswith("Anywhere in India, sent within 2 days.") and "pick up" in india
     assert "abroad" not in india and "worldwide" not in india  # never a promise she didn't make
 
 
@@ -93,7 +95,7 @@ def test_hostile_text_in_her_words_is_escaped_in_the_answers():
 def test_demos_ask_only_what_their_data_answers():
     chapter = render_site(demo.demo_shop("chapter"), demo=True, base="/demo/chapter")
     qs = section(chapter, "faq")
-    assert "Do you ship to my country?" in qs and "We deliver in" in qs
+    assert "Where do you deliver?" in qs and "Do you ship to my country?" not in qs
     assert "We also put together shelves of books for cafés and offices." in qs  # her (sample) words, quoted
     meera = section(render_site(demo.demo_shop("meera"), demo=True, base="/demo/meera"), "faq")
     assert "restaurants" not in meera  # nothing in her words about it: not asked

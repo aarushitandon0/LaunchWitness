@@ -3,6 +3,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { api } from "./api";
 import { EASE, useCalm } from "./motion";
 import Describe from "./Describe";
+import DemoGallery from "./DemoGallery";
 import Landing from "./Landing";
 import Review from "./Review";
 import { LaunchChoice, PlanView } from "./Launch";
@@ -35,6 +36,7 @@ type Route =
   | { page: "got-it" }
   | { page: "privacy" }
   | { page: "terms" }
+  | { page: "demos" }
   | { page: "notfound" }
   | { page: "review"; businessId: number }
   | { page: "describe"; businessId: number }
@@ -47,7 +49,7 @@ type Route =
  * #/ (landing; #check, #contact etc. are in-page anchors) · #/new (describe) · #/try (describe, no account) ·
  * #/signin[?next=] · #/signin/confirm?token= · #/shops · #/account · #/account/delete?token= · #/admin ·
  * #/b/<id> (review) · #/b/<id>/describe (read her words again) · #/b/<id>/launch (name) · #/b/<id>/plan/<pid> (approve + launch) · #/b/<id>/report ·
- * #/b/<id>/orders · #/got-it?token= · #/privacy · #/terms. Anything else under #/ is "Page not found". */
+ * #/b/<id>/orders · #/got-it?token= · #/privacy · #/terms · #/demos (S24: every demo shop). Anything else under #/ is "Page not found". */
 export function parseRoute(hash: string): Route {
   if (!hash.startsWith("#/")) return { page: "home" }; // "", "#", or an in-page anchor of the landing page
   const path = hash.slice(1).split("?")[0].replace(/\/+$/, "") || "/";
@@ -64,6 +66,7 @@ export function parseRoute(hash: string): Route {
     "/got-it": "got-it",
     "/privacy": "privacy",
     "/terms": "terms",
+    "/demos": "demos",
   };
   if (path in fixed) return { page: fixed[path] } as Route;
   let m = path.match(/^\/b\/(\d+)\/plan\/(\d+)$/);
@@ -105,6 +108,7 @@ const TITLES: Partial<Record<Route["page"], string>> = {
   orders: "Orders",
   privacy: "Privacy",
   terms: "Terms",
+  demos: "Demo shops",
   notfound: "Page not found",
 };
 
@@ -157,7 +161,9 @@ function NavLinks({ page }: { page: Route["page"] }) {
         Home
       </a>
       <ProductMenu />
-      <a href="/demo/meera">See a demo shop</a>
+      <a href="#/demos" {...current(page === "demos")}>
+        Demo shops
+      </a>
       {me?.guest && (
         <a href="#/shops" {...current(SHOP_PAGES.includes(page))}>
           My practice shops
@@ -308,6 +314,7 @@ export default function App() {
                     {route.page === "got-it" && <GotItPage />}
                     {route.page === "privacy" && <PrivacyPage />}
                     {route.page === "terms" && <TermsPage />}
+                    {route.page === "demos" && <DemoGallery />}
                     {route.page === "notfound" && <NotFoundPage />}
                   </motion.div>
                 </AnimatePresence>
