@@ -131,7 +131,8 @@ export default function Describe({
   const [seen, setSeen] = useState<Set<PartKey>>(() => new Set(["idea"]));
   const [description, setDescription] = useState("");
   const [offers, setOffers] = useState<Offer[]>([]);
-  const [timings, setTimings] = useState("");
+  const [timings, setTimings] = useState(""); // class times (batches), asked only when she runs classes
+  const [sellTimes, setSellTimes] = useState(""); // when she sells, asked only when customers buy things
   const [mode, setMode] = useState<"rows" | "paste">("rows");
   const [rows, setRows] = useState<Row[]>(() => [emptyRow(), emptyRow()]);
   const [priceList, setPriceList] = useState("");
@@ -169,6 +170,7 @@ export default function Describe({
         else if (words.trim()) setMode("paste");
         setOffers(offersOf(b));
         setTimings((b.profile.batches ?? []).join("\n"));
+        setSellTimes(b.profile.hours ?? "");
         setVideos(
           (b.profile.videos ?? [])
             .map((v) => (v.provider === "youtube" ? `https://youtu.be/${v.vid}` : `https://www.instagram.com/${v.vid}/`))
@@ -278,7 +280,12 @@ export default function Describe({
     setError(null);
     try {
       const photo = mode === "paste" ? menuPhoto : null;
-      const extra = { offers, timings, videos };
+      const extra = {
+        offers,
+        timings: offers.includes("classes") ? timings : "",
+        sellTimes: offers.includes("items") ? sellTimes : "",
+        videos,
+      };
       const b = again
         ? await api.reread(businessId, description, list, photo, extra)
         : await api.create(description, list, photo, extra);
@@ -444,28 +451,35 @@ export default function Describe({
                   ))}
                 </div>
               </fieldset>
-              {(offers.includes("classes") || offers.includes("services")) && (
+              {/* only the question that fits what she ticked: class times for classes, selling days and times for
+                  things; a service needs nothing more here (customers ask for a day and time, she confirms) */}
+              {offers.includes("classes") && (
                 <label className="field">
                   <span>
-                    {offers.includes("classes") ? "Your class times (batches)" : "When can people book?"}{" "}
-                    <span className="muted">(optional)</span>
+                    Your class or course times <span className="muted">(optional)</span>
                   </span>
                   <textarea
                     rows={3}
                     value={timings}
                     onChange={(e) => setTimings(e.target.value)}
-                    placeholder={
-                      offers.includes("classes")
-                        ? "Mon-Sat 6:30am\nMon-Sat 6:30pm\nTue & Thu 7am (beginners)"
-                        : "Mon-Sat, 11am to 7pm"
-                    }
+                    placeholder={"Mon-Sat 6:30am\nMon-Sat 6:30pm\nTue & Thu 7am (beginners)"}
                     maxLength={600}
                   />
-                  <small>
-                    {offers.includes("classes")
-                      ? "One batch per line. Customers pick one when they join."
-                      : "Customers pick a day and a time that suits them; you confirm on WhatsApp."}
-                  </small>
+                  <small>One batch per line. Customers pick one when they join.</small>
+                </label>
+              )}
+              {offers.includes("items") && (
+                <label className="field">
+                  <span>
+                    When do you sell? Days and times <span className="muted">(optional)</span>
+                  </span>
+                  <input
+                    value={sellTimes}
+                    onChange={(e) => setSellTimes(e.target.value)}
+                    placeholder="e.g. Mon-Sat, 10am to 8pm. Closed on Tuesdays."
+                    maxLength={200}
+                  />
+                  <small>Shown on your page as your opening hours. You can change it later.</small>
                 </label>
               )}
             </>
@@ -646,10 +660,16 @@ export default function Describe({
                   <dt>Customers will</dt>
                   <dd>{offers.map((o) => OFFER_LABELS[o]).join(", ") || "-"}</dd>
                 </div>
-                {timings.trim() && (
+                {offers.includes("classes") && timings.trim() && (
                   <div>
-                    <dt>{offers.includes("classes") ? "Batches" : "Times"}</dt>
+                    <dt>Class times</dt>
                     <dd>{timings.trim().split("\n").filter(Boolean).join("; ")}</dd>
+                  </div>
+                )}
+                {offers.includes("items") && sellTimes.trim() && (
+                  <div>
+                    <dt>When you sell</dt>
+                    <dd>{sellTimes.trim()}</dd>
                   </div>
                 )}
                 <div>

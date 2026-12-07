@@ -243,10 +243,11 @@ export type ShopReportRow = {
 };
 
 /** S24: Describe's step answers, sent with her words (the server checks every one). */
-export type DescribeExtra = { offers?: Offer[]; timings?: string; videos?: string };
+export type DescribeExtra = { offers?: Offer[]; timings?: string; sellTimes?: string; videos?: string };
 function setExtra(form: FormData, extra: DescribeExtra) {
   if (extra.offers?.length) form.set("offers", extra.offers.join(","));
   if (extra.timings?.trim()) form.set("timings", extra.timings.trim());
+  if (extra.sellTimes?.trim()) form.set("sell_times", extra.sellTimes.trim());
   if (extra.videos?.trim()) form.set("videos", extra.videos.trim());
 }
 

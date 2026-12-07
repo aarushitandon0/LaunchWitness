@@ -35,6 +35,10 @@ Instagram reels/posts only, at most 6, anything else is refused with a plain mes
 raw URL. S24 CSS/JS are sent only on pages that need them (page budget 85 KB holds for all looks). Dropdowns across the
 app now share the text-box style (they were unstyled). The Describe "Next" / "Make my website" buttons have separate
 keys (React reused the element, so the click that opened the last part also sent the form).
+Part 2 of Describe (owner's request, after review): only the three choices at first, then only the question that fits:
+class or course times for "Join my classes" (they become the batches), "When do you sell? Days and times" for "Buy
+things" (sent to the Reader with her words as `sell_times`, and used as the shop's hours when the reading has none),
+nothing more for "Book my time or a service".
 
 **Session 23 (Dec 6, Opus, cloud): shop looks redone with real photos, five new looks, eleven demo shops.** Every demo
 shop now opens on real, openly licensed photos (Wikimedia Commons: CC0, CC BY, CC BY-SA, public domain only; 123 photos,

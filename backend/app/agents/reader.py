@@ -693,12 +693,14 @@ OFFER_WORDS = {"items": "buy things the owner makes or sells", "services": "book
 
 
 def build_user_content(description: str, price_list: str, image: tuple[bytes, str] | None,
-                       offers: list[str] | None = None, timings: str = "") -> str | list[dict]:
+                       offers: list[str] | None = None, timings: str = "", sell_times: str = "") -> str | list[dict]:
     text = f"About the business:\n{description.strip() or '(not given)'}\n\nPrice list:\n{price_list.strip() or '(see photo)'}"
     if offers:  # S24: the owner's own answer to "What will customers do on your page?" (facts, like the rest of the input)
         text += "\n\nOn the page, customers will: " + "; ".join(OFFER_WORDS[o] for o in offers if o in OFFER_WORDS) + "."
     if timings.strip():
         text += f"\n\nClass or booking times (the owner's words):\n{timings.strip()}"
+    if sell_times.strip():
+        text += f"\n\nWhen she sells, days and times (the owner's words):\n{sell_times.strip()}"
     if image is None:
         return text
     data, media_type = image
@@ -721,6 +723,7 @@ def read_business(
     fixture: str | None = None,
     offers: list[str] | None = None,
     timings: str = "",
+    sell_times: str = "",
 ) -> Profile:
     """offers / timings (S24): the owner's answers on Describe's steps ("What will customers do on your page?" and the
     class or booking times). Passed to Claude as part of her input; code then holds the reply to them (settle_offers)."""
@@ -729,7 +732,7 @@ def read_business(
     if not (description.strip() or price_list.strip() or image):
         raise ReaderError("Please tell us a little about your business first.")
     offers = clean_offers(offers or [])
-    content = build_user_content(description, price_list, image, offers, timings)
+    content = build_user_content(description, price_list, image, offers, timings, sell_times)
     fixture = fixture or fixture_for(description)
     last_error = ""
     cut_off = 0
@@ -738,7 +741,7 @@ def read_business(
             data = claude.ask_json(fixture=fixture, tier="strong", system=SYSTEM, user=content, schema=PROFILE_SCHEMA)
             if isinstance(data, dict) and data.get("whatsapp") and indian_mobile(str(data["whatsapp"])) is None:
                 data["whatsapp"] = ""  # not a usable Indian mobile: the owner adds it on the Review form
-            return settle_offers(choose_theme(tidy_profile(Profile.model_validate(data))), offers, timings)
+            return settle_offers(choose_theme(tidy_profile(Profile.model_validate(data))), offers, timings, sell_times)
         except ClaudeCutOff as e:  # S21B: an unfinished reply is never tidied, saved or shown
             cut_off += 1
             last_error = str(e)
@@ -756,10 +759,10 @@ LONG_MENU = ("Your menu is long, please check the items. We couldn't read all of
              "try again with fewer items (you can add the rest on the next page).")
 
 
-def settle_offers(p: Profile, offers: list[str], timings: str = "") -> Profile:
+def settle_offers(p: Profile, offers: list[str], timings: str = "", sell_times: str = "") -> Profile:
     """S24: each item's `sold_as` held to the owner's own answer (offering.settle); her class times become the batches
     when the reply has none (plain code: a fixture-mode reading gets them too); a shop with services or classes and no
-    place given meets at her place."""
+    place given meets at her place. Her selling days and times become the shop's hours when the reply has none."""
     from app.sites import offering
 
     p = p.model_copy(update={"products": offering.settle(p.products, offers)})
@@ -769,6 +772,8 @@ def settle_offers(p: Profile, offers: list[str], timings: str = "") -> Profile:
         p.batches = []
     if offering.has_bookings(p.products) and not p.meet_at:
         p.meet_at = "studio"
+    if not p.hours.strip() and sell_times.strip():
+        p.hours = " ".join(sell_times.split())[:200]
     return p
 
 

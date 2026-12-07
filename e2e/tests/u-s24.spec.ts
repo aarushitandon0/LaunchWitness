@@ -92,7 +92,22 @@ test("Describe is five short parts and asks what customers do, not a business ty
   await page.getByLabel("About your business").fill("Morning and evening yoga classes in my studio in Indiranagar. Monthly passes.");
   await shot(page, "describe-1-idea");
   await page.getByRole("button", { name: /^Next: What customers do/ }).click();
+  // only the three choices first; then only the question that fits each one
+  const classTimes = page.getByLabel(/Your class or course times/);
+  const sellTimes = page.getByLabel(/When do you sell\?/);
+  await expect(classTimes).toHaveCount(0);
+  await expect(sellTimes).toHaveCount(0);
+  await page.getByLabel("Book my time or a service").check();
+  await expect(classTimes).toHaveCount(0); // a service needs nothing more
+  await expect(sellTimes).toHaveCount(0);
+  await page.getByLabel("Book my time or a service").uncheck();
+  await page.getByLabel("Buy things I make or sell").check();
+  await expect(sellTimes).toBeVisible();
+  await page.getByLabel("Buy things I make or sell").uncheck();
+  await expect(sellTimes).toHaveCount(0);
   await page.getByLabel("Join my classes or courses").check();
+  await expect(classTimes).toBeVisible();
+  await classTimes.fill("Mon-Sat 6:30am\nMon-Sat 6:30pm");
   await expect(page.getByRole("combobox", { name: /business type/i })).toHaveCount(0);
   await shot(page, "describe-2-offer");
   await page.getByRole("button", { name: /^Next: What you offer/ }).click();
@@ -105,6 +120,7 @@ test("Describe is five short parts and asks what customers do, not a business ty
   await expect(page.getByRole("button", { name: "Make my website" })).toBeVisible();
   await page.waitForTimeout(500);
   await expect(page).toHaveURL(/#\/try$/); // the click that opens the last part must not also send the form
+  await expect(page.locator(".describe-summary")).toContainText("Mon-Sat 6:30am; Mon-Sat 6:30pm");
   await shot(page, "describe-5-check");
 });
 

@@ -343,7 +343,7 @@ def check_describe_limits(session: Session, settings: Settings, actor, visitor: 
 
 async def read_words(session: Session, claude: Claude, actor, description: str, price_list: str,
                      photo: UploadFile | None, offers: str = "", timings: str = "",
-                     videos: str = "") -> tuple[Profile, tuple[bytes, str] | None]:
+                     videos: str = "", sell_times: str = "") -> tuple[Profile, tuple[bytes, str] | None]:
     """The Reader on her words (and menu photo). Plain errors. S24: shops that take bookings or run classes are built
     too (the old "appointments" refusal is gone); her answers on Describe's steps go with her words, and her video links
     (owner-only, never shown to Claude) are checked here and added to the profile."""
@@ -354,7 +354,7 @@ async def read_words(session: Session, claude: Claude, actor, description: str, 
         image = (data, (photo.content_type or "").lower())
     try:
         profile = read_business(claude, description=description, price_list=price_list, image=image,
-                                offers=clean_offers(offers), timings=timings)
+                                offers=clean_offers(offers), timings=timings, sell_times=sell_times)
     except ReaderError as e:
         audit.record(session, actor="reader", action="read_business", result="failed", detail=str(e)[:300],
                      user_id=actor.user_id)
@@ -414,6 +414,7 @@ async def reread_business(
     offers: Annotated[str, Form(max_length=100)] = "",
     timings: Annotated[str, Form(max_length=600)] = "",
     videos: Annotated[str, Form(max_length=2000)] = "",
+    sell_times: Annotated[str, Form(max_length=200)] = "",
 ) -> dict:
     """S17: back to Describe. Read her (changed) words again for THIS shop: same address, no second shop. Only before
     launch (after it, details change on Review). Same daily limit as describing a shop."""
@@ -423,7 +424,7 @@ async def reread_business(
         raise HTTPException(status_code=409, detail="Your shop is already launched, so it can't be read again from "
                             "scratch. Change its details on the Review page instead.")
     check_describe_limits(session, settings, actor, visitor_id(request))
-    new, image = await read_words(session, claude, actor, description, price_list, photo, offers, timings, videos)
+    new, image = await read_words(session, claude, actor, description, price_list, photo, offers, timings, videos, sell_times)
     old = Profile.model_validate_json(b.profile_json)
     picked = session.exec(select(AuditEvent.id).where(AuditEvent.business_id == b.id,
                                                       AuditEvent.action == "theme_changed")).first() is not None
@@ -461,6 +462,7 @@ async def create_business(
     offers: Annotated[str, Form(max_length=100)] = "",
     timings: Annotated[str, Form(max_length=600)] = "",
     videos: Annotated[str, Form(max_length=2000)] = "",
+    sell_times: Annotated[str, Form(max_length=200)] = "",
 ) -> dict:
     visitor = visitor_id(request)
     admin, user = actor.is_admin, actor.user
@@ -468,7 +470,7 @@ async def create_business(
         raise HTTPException(status_code=409, detail=f"You already have {settings.max_shops_per_user} shops, which is "
                             "the most one account can have. Delete one you don't need to make another.")
     check_describe_limits(session, settings, actor, visitor)
-    profile, image = await read_words(session, claude, actor, description, price_list, photo, offers, timings, videos)
+    profile, image = await read_words(session, claude, actor, description, price_list, photo, offers, timings, videos, sell_times)
 
     # Every shop starts as practice. It becomes real only through an approved user's real launch.
     guest_raw, guest_hash = None, ""

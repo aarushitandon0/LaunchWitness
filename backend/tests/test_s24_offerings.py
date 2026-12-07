@@ -12,7 +12,7 @@ import pytest
 from sqlmodel import Session, select
 
 from app.agents.policy import shop_text
-from app.agents.reader import Product, Profile, settle_offers
+from app.agents.reader import Product, Profile, build_user_content, settle_offers
 from app.models import Order
 from app.sites import demo, faq, offering, orders
 from app.sites.render import render_site
@@ -71,6 +71,15 @@ def test_class_times_become_batches_and_bookings_meet_at_her_place():
     assert p.products[0].sold_as == "class" and p.batches == ["Mon 6am", "Wed 6am", "Sat 9am"] and p.meet_at == "studio"
     shop = settle_offers(Profile(name="x", products=[Product(name="Cake", price_inr=1)], batches=["Mon"]), ["items"], "")
     assert shop.batches == [] and shop.meet_at == ""  # no classes: no batches, nowhere to meet
+
+
+def test_her_selling_times_go_to_claude_and_fill_empty_hours_only():
+    text = build_user_content("Cakes in Baner", "Cake - 500", None, ["items"], "", "Mon-Sat, 10am to 8pm")
+    assert "When she sells, days and times (the owner's words):\nMon-Sat, 10am to 8pm" in text
+    assert "When she sells" not in build_user_content("Cakes", "Cake - 500", None, ["items"])
+    cake = [Product(name="Cake", price_inr=1)]
+    assert settle_offers(Profile(name="x", products=cake), ["items"], "", " Mon-Sat,\n 10am-8pm ").hours == "Mon-Sat, 10am-8pm"
+    assert settle_offers(Profile(name="x", products=cake, hours="Daily 9-5"), ["items"], "", "Mon").hours == "Daily 9-5"
 
 
 # ---------- the page fits the shop ----------
@@ -202,6 +211,15 @@ def test_describe_sends_offers_timings_and_videos(client, claude):
     prof = r.json()["profile"]
     assert prof["videos"] == [{"title": "", "provider": "youtube", "vid": "dQw4w9WgXcQ"}]  # once, as provider + id
     assert {p["sold_as"] for p in prof["products"]} <= {"class", ""}
+
+
+def test_describe_takes_selling_times_and_refuses_a_long_one(client):
+    ok = client.post("/api/businesses", data={"description": "Cakes in Baner", "price_list": "Cake - 500",
+                                              "offers": "items", "sell_times": "Mon-Sat, 10am to 8pm"})
+    assert ok.status_code == 201, ok.text
+    assert ok.json()["profile"]["hours"]  # the saved reading's hours, or hers when it had none
+    long = client.post("/api/businesses", data={"description": "Cakes", "price_list": "Cake - 500", "sell_times": "x" * 201})
+    assert long.status_code == 422
 
 
 def test_a_bad_video_link_is_refused_before_claude_is_asked(client, claude):
