@@ -108,14 +108,36 @@ export async function statusOf(page: Page, url: string): Promise<number> {
   return status;
 }
 
+/** S24: press Next until Describe's last part ("Check & make"). */
+export async function toLastPart(page: Page) {
+  for (let i = 0; i < 5; i++) {
+    const next = page.getByRole("button", { name: /^Next: / });
+    if (!(await next.isVisible())) return;
+    await next.click();
+  }
+}
+
+/** S24: go to one of Describe's parts from the row at the top (once it has been reached). */
+export async function toPart(page: Page, title: string) {
+  for (let i = 0; i < 5; i++) {
+    if (await page.locator(".part-h", { hasText: title }).isVisible()) return;
+    await page.getByRole("button", { name: /^Next: / }).click();
+  }
+}
+
 /** Describe the business on the real page; returns the new shop id. Signed in: #/new. Guest: #/try (no account). */
 export async function describe(page: Page, opts: { guest?: boolean; here?: boolean } = {}): Promise<number> {
   if (!opts.here) await page.goto(opts.guest ? "/#/try" : "/#/new");
   await expect(page.getByRole("heading", { name: "Describe your business" })).toBeVisible();
+  // S24: Describe is five short parts: her words, what customers do, what she offers, photos & videos, check & make
   await page.getByLabel("About your business").fill(SELLER.description);
+  await page.getByRole("button", { name: /^Next: What customers do/ }).click();
+  await page.getByLabel("Buy things I make or sell").check();
+  await page.getByRole("button", { name: /^Next: What you offer/ }).click();
   // S17: items are rows with photos by default; the whole pasted list is one click away (m-s17 covers the rows)
   await page.getByRole("button", { name: "Paste a whole list instead" }).click();
   await page.getByLabel("Price list", { exact: true }).fill(SELLER.price_list);
+  await toLastPart(page);
   await page.getByRole("button", { name: "Make my website" }).click();
   await page.waitForURL(/#\/b\/\d+$/);
   return Number(page.url().match(/#\/b\/(\d+)/)![1]);

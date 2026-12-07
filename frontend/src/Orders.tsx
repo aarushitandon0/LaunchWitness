@@ -37,6 +37,18 @@ const EMAIL_WORDS: Record<string, string> = {
   pending: "not recorded",
 };
 
+/** S24: how an order is handed over, in her words ("visit" = she goes to the customer's home). */
+const WHERE_LABEL: Record<Exclude<Order["fulfilment"], "">, string> = {
+  pickup: "Pickup",
+  delivery: "Delivery",
+  visit: "Home visit",
+};
+
+/** S24: a booking request (a service booked or a class joined) rather than things to hand over. */
+function isBooking(o: Order) {
+  return o.items.some((it) => it.sold_as);
+}
+
 export function OrdersPage({ businessId }: { businessId: number }) {
   const [biz, setBiz] = useState<Business | null>(null);
   const [orders, setOrders] = useState<Order[] | null>(null);
@@ -126,10 +138,10 @@ export function OrdersPage({ businessId }: { businessId: number }) {
             </ul>
             {o.fulfilment && (
               <div className="order-where">
-                <strong>{o.fulfilment === "pickup" ? "Pickup" : "Delivery"}</strong>
-                {o.wanted_date && <> · wanted by {o.wanted_date}</>}
+                <strong>{WHERE_LABEL[o.fulfilment]}</strong>
+                {o.wanted_date && <> · {o.fulfilment === "visit" ? "preferred date" : "wanted by"} {o.wanted_date}</>}
                 {o.time_slot && <> · {o.time_slot}</>}
-                {o.fulfilment === "delivery" && (
+                {(o.fulfilment === "delivery" || o.fulfilment === "visit") && (
                   <address style={{ fontStyle: "normal", whiteSpace: "pre-line" }}>
                     {o.delivery_address}
                     {"\n"}PIN {o.delivery_pin}
@@ -137,7 +149,14 @@ export function OrdersPage({ businessId }: { businessId: number }) {
                 )}
               </div>
             )}
-            {!o.fulfilment && o.wanted_date && <p className="order-where">Wanted by {o.wanted_date}</p>}
+            {!o.fulfilment && isBooking(o) && (
+              <p className="order-where">
+                <strong>Booking request</strong>
+                {o.wanted_date && <> · preferred date {o.wanted_date}</>}
+                {o.time_slot && <> · {o.time_slot}</>}
+              </p>
+            )}
+            {!o.fulfilment && !isBooking(o) && o.wanted_date && <p className="order-where">Wanted by {o.wanted_date}</p>}
             {o.has_ref_photo && (
               <div className="order-photo" data-testid="ref-photo">
                 <strong>Reference photo</strong>

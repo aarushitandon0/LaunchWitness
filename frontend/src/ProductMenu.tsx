@@ -14,16 +14,18 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
   {
     title: "Who it's for",
     links: [
-      ["Home food", "#who-food"],
-      ["Handmade goods", "#who-handmade"],
-      ["Custom work", "#who-custom"],
+      ["Home food & bakes", "#who-food"],
+      ["Handmade goods & gifts", "#who-handmade"],
+      ["Tailors & boutiques", "#who-custom"],
+      ["Classes & studios", "#who-classes"],
+      ["Any small business", "#who-any"],
     ],
   },
   {
     title: "Free tools",
     links: [
       ["Check any address", "#check"],
-      ["See a demo shop", "/demo/meera"],
+      ["Demo shops", "#/demos"],
     ],
   },
   {
@@ -32,6 +34,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ["How the proof works", "#proof"],
       ["Security & privacy", "#security"],
       ["Build log", "/build"],
+      ["Contact us", "#contact"],
     ],
   },
 ];

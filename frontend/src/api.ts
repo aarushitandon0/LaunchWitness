@@ -18,6 +18,7 @@ export type Product = {
   notice_days?: number;
   sold_out?: boolean; // "Sold out today": hers alone
   custom?: boolean; // S22: "Takes custom requests" (photo cake, tailoring...): note + one reference photo on the order form
+  sold_as?: "" | "service" | "class"; // S24: "" bought, "service" booked, "class" joined (Reader suggests; she can change it)
 };
 
 export type Profile = {
@@ -69,6 +70,10 @@ export type Profile = {
   days_off: number[]; // Monday = 0
   time_slots: string[];
   max_orders_per_day: number;
+  // S24: classes and bookings
+  batches?: string[]; // class times a customer picks from
+  meet_at?: "" | "studio" | "visit" | "online" | "studio_online";
+  videos?: { title: string; provider?: "youtube" | "instagram"; vid?: string; url?: string }[]; // owner only
 };
 
 export type ThemeAccent = { key: string; label: string; color: string; ink: string; tint: string };
@@ -237,7 +242,18 @@ export type ShopReportRow = {
   created_at: string | null;
 };
 
-export type Sample = { id: string; owner_name: string; city: string; description: string; price_list: string };
+/** S24: Describe's step answers, sent with her words (the server checks every one). */
+export type DescribeExtra = { offers?: Offer[]; timings?: string; videos?: string };
+function setExtra(form: FormData, extra: DescribeExtra) {
+  if (extra.offers?.length) form.set("offers", extra.offers.join(","));
+  if (extra.timings?.trim()) form.set("timings", extra.timings.trim());
+  if (extra.videos?.trim()) form.set("videos", extra.videos.trim());
+}
+
+export type Sample = { id: string; owner_name: string; city: string; description: string; price_list: string; offers?: Offer[] };
+
+/** S24: what customers do on her page (Describe, second step). */
+export type Offer = "items" | "services" | "classes";
 
 export type OrderStatus = "new" | "confirmed" | "paid" | "done" | "cancelled";
 
@@ -250,13 +266,13 @@ export type Order = {
   tel_url: string | null;
   customer_name: string;
   customer_phone: string;
-  items: { name: string; qty: number; price_inr: number; option_label?: string; choice?: string; custom_note?: string }[]; // S21: size / pick; S22: what she asked for
+  items: { name: string; qty: number; price_inr: number; sold_as?: "" | "service" | "class"; option_label?: string; choice?: string; custom_note?: string }[]; // S21: size / pick; S22: what she asked for
   total_inr: number;
   note: string;
   email_status: string;
   created_at: string;
   // S15: shown to the owner only
-  fulfilment: "" | "pickup" | "delivery";
+  fulfilment: "" | "pickup" | "delivery" | "visit"; // S24: "visit" = she goes to the customer
   delivery_address: string;
   delivery_pin: string;
   wanted_date: string;
@@ -583,21 +599,23 @@ export const api = {
     request<GoLive>(`/api/businesses/${id}/confirm`, json({ what, ...extra })),
   setOrderStatus: (id: number, orderId: number, status: OrderStatus) =>
     request<Order>(`/api/businesses/${id}/orders/${orderId}/status`, json({ status })),
-  create: async (description: string, priceList: string, photo: File | null) => {
+  create: async (description: string, priceList: string, photo: File | null, extra: DescribeExtra = {}) => {
     const form = new FormData();
     form.set("description", description);
     form.set("price_list", priceList);
     if (photo) form.set("photo", photo);
+    setExtra(form, extra);
     const b = await request<Business>("/api/businesses", { method: "POST", body: form });
     if (b.csrf) await session.me(true); // a new guest workspace began: pick up its token
     return b;
   },
   /** S17: read her (changed) words again for this shop, before launch. Same shape as create. */
-  reread: (id: number, description: string, priceList: string, photo: File | null) => {
+  reread: (id: number, description: string, priceList: string, photo: File | null, extra: DescribeExtra = {}) => {
     const form = new FormData();
     form.set("description", description);
     form.set("price_list", priceList);
     if (photo) form.set("photo", photo);
+    setExtra(form, extra);
     return request<Business>(`/api/businesses/${id}/reread`, { method: "POST", body: form });
   },
   remove: (id: number) => request<{ ok: boolean }>(`/api/businesses/${id}`, { method: "DELETE" }),

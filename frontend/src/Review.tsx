@@ -10,7 +10,7 @@ import { GoLiveCard } from "./GoLive";
 import { ThemePicker } from "./ThemePicker";
 
 type TextKey = {
-  [K in keyof Profile]: Profile[K] extends string
+  [K in keyof Profile]-?: Profile[K] extends string
     ? K extends
         | "kind"
         | "not_supported_reason"
@@ -25,6 +25,7 @@ type TextKey = {
         | "shipping_note"
         | "back_on"
         | "allergens"
+        | "meet_at"
       ? never
       : K
     : never;
@@ -110,6 +111,7 @@ export default function Review({ id }: { id: number }) {
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [dirty, setDirty] = useState(false);
   const [slotsText, setSlotsText] = useState<string | null>(null);
+  const [batchesText, setBatchesText] = useState<string | null>(null);
   const [note] = useState(() => takeNote(id));
   const ph = usePhotos(id);
 
@@ -146,6 +148,7 @@ export default function Review({ id }: { id: number }) {
         ...profile,
         products: profile.products.filter((p) => p.name.trim()),
         testimonials: profile.testimonials.filter((t) => t.name.trim() && t.text.trim()),
+        videos: (profile.videos ?? []).filter((v) => v.vid || v.url?.trim()), // S24: an empty row is dropped
       };
       const b = await api.save(id, cleaned, subdomain);
       setBiz(b);
@@ -552,6 +555,87 @@ export default function Review({ id }: { id: number }) {
         )}
       </section>
 
+      <h2>Classes, bookings & videos</h2>
+      <p className="muted">
+        Each item below says what customers do with it: buy it, book it or join it. Your page's words, buttons and order
+        form follow from that.
+      </p>
+      <section className="card">
+        {profile.products.some((p) => p.sold_as) && (
+          <label className="field">
+            <span>Where do bookings and classes happen?</span>
+            <select value={profile.meet_at || "studio"} onChange={(e) => update({ meet_at: e.target.value as Profile["meet_at"] })}>
+              <option value="studio">At my place (shop, studio or home)</option>
+              <option value="visit">I go to the customer</option>
+              <option value="online">Online</option>
+              <option value="studio_online">At my place or online</option>
+            </select>
+            <small>
+              Only your area is shown. You share the exact address (or the joining link) on WhatsApp once you confirm.
+              {profile.meet_at === "visit" && " Customers add their address; if you list delivery areas above, only those are accepted."}
+            </small>
+          </label>
+        )}
+        {profile.products.some((p) => p.sold_as === "class") && (
+          <label className="field">
+            <span>Batches (class times)</span>
+            <textarea
+              rows={3}
+              value={batchesText ?? (profile.batches ?? []).join("\n")}
+              onChange={(e) => setBatchesText(e.target.value)}
+              onBlur={() => {
+                if (batchesText !== null)
+                  update({ batches: batchesText.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 8) });
+                setBatchesText(null);
+              }}
+              placeholder={"Mon-Sat 6:30am\nTue & Thu 7pm (beginners)"}
+            />
+            <small>One per line, up to 8. A customer joining a class picks one.</small>
+          </label>
+        )}
+        <fieldset className="field">
+          <legend>Video links (optional)</legend>
+          <small>YouTube or Instagram links, up to 6. Nothing loads from YouTube until a visitor presses play.</small>
+          {(profile.videos ?? []).map((v, j) => (
+            <div className="sell-row" key={j}>
+              <label className="field grow">
+                <span>Title</span>
+                <input
+                  aria-label={`Video ${j + 1} title`}
+                  value={v.title}
+                  maxLength={80}
+                  placeholder="e.g. Morning flow, 20 minutes"
+                  onChange={(e) => update({ videos: (profile.videos ?? []).map((x, k) => (k === j ? { ...x, title: e.target.value } : x)) })}
+                />
+              </label>
+              <label className="field grow">
+                <span>Link</span>
+                <input
+                  aria-label={`Video ${j + 1} link`}
+                  value={v.url ?? (v.provider === "youtube" ? `https://youtu.be/${v.vid}` : v.vid ? `https://www.instagram.com/${v.vid}/` : "")}
+                  placeholder="https://youtu.be/…"
+                  onChange={(e) =>
+                    update({ videos: (profile.videos ?? []).map((x, k) => (k === j ? { title: x.title, url: e.target.value } : x)) })
+                  }
+                />
+              </label>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => update({ videos: (profile.videos ?? []).filter((_, k) => k !== j) })}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+          {(profile.videos ?? []).length < 6 && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ videos: [...(profile.videos ?? []), { title: "", url: "" }] })}>
+              + Add a video
+            </button>
+          )}
+        </fieldset>
+      </section>
+
       <h2>Menu and prices</h2>
       <p className="muted">Items with the same group are shown together on your site.</p>
       <section className="card products">
@@ -580,6 +664,18 @@ export default function Review({ id }: { id: number }) {
                 />
               </label>
             )}
+            <label className="field">
+              <span>Customers</span>
+              <select
+                aria-label={`Item ${i + 1}: what customers do`}
+                value={p.sold_as ?? ""}
+                onChange={(e) => updateProduct(i, { sold_as: e.target.value as Product["sold_as"] })}
+              >
+                <option value="">Buy it (add to order)</option>
+                <option value="service">Book it (a service or appointment)</option>
+                <option value="class">Join it (a class, course or pass)</option>
+              </select>
+            </label>
             <label className="field">
               <span>Group</span>
               <input list="lw-groups" value={p.category} onChange={(e) => updateProduct(i, { category: e.target.value })} />
