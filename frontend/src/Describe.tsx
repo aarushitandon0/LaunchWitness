@@ -80,18 +80,18 @@ const OFFERS: { key: Offer; title: string; text: string }[] = [
 const OFFER_LABELS: Record<Offer, string> = { items: "buy things", services: "book a service", classes: "join classes" };
 
 /** What step 3 calls her list, and the example in its first row, from what she chose in step 2. */
-function listWords(offers: Offer[]): { legend: string; hint: string; first: string; paste: string; more: string } {
+function listWords(offers: Offer[]): { legend: string; hint: string; first: string; paste: string; more: string; name: string; sheet: string } {
   if (offers.length === 1 && offers[0] === "services")
     return { legend: "Your services and prices", hint: "One line per service: its name and price (a “from” price is fine).",
-      first: "Blouse stitching", paste: "Blouse stitching - from ₹650\nAlterations - from ₹150", more: "+ Add another service" };
+      first: "Blouse stitching", paste: "Blouse stitching - from ₹650\nAlterations - from ₹150", more: "+ Add another service", name: "Service name", sheet: "price list" };
   if (offers.length === 1 && offers[0] === "classes")
     return { legend: "Your classes, courses and passes", hint: "One line each: its name and price. Add what it includes in the name if you like.",
-      first: "Drop-in class", paste: "Drop-in class - ₹450\n10-class pack - ₹3800\nBeginners' 4-week course - ₹2800", more: "+ Add another class" };
+      first: "Drop-in class", paste: "Drop-in class - ₹450\n10-class pack - ₹3800\nBeginners' 4-week course - ₹2800", more: "+ Add another class", name: "Class, course or pass", sheet: "price list" };
   if (offers.length > 1)
     return { legend: "Everything you offer", hint: "Classes, services and things you sell: one line each, with the price. We sort them out.",
-      first: "Item, service or class", paste: "Drop-in class - ₹450\nYoga mat - ₹1200", more: "+ Add another line" };
+      first: "Item, service or class", paste: "Drop-in class - ₹450\nYoga mat - ₹1200", more: "+ Add another line", name: "Name", sheet: "price list" };
   return { legend: "What you sell", hint: "One line per item: its name (with the size, if it has one), the price, and a photo if you have one.",
-    first: "Chocolate truffle cake 1/2 kg", paste: "Chocolate cake 1/2 kg - ₹650\nCupcakes box of 6 - ₹420", more: "+ Add another item" };
+    first: "Chocolate truffle cake 1/2 kg", paste: "Chocolate cake 1/2 kg - ₹650\nCupcakes box of 6 - ₹420", more: "+ Add another item", name: "Item name", sheet: "menu" };
 }
 
 /** A rough check before anything is sent (the server checks every link again). */
@@ -358,6 +358,11 @@ export default function Describe({
           keep it and launch for real.
         </p>
       )}
+      <p className="tagline">
+        Tell us in your own words what you sell, where, and when you're open.
+        Then add each thing you sell with its price and a photo. We'll turn it
+        into your website — you can check and change everything next.
+      </p>
 
       {(!again || (biz && !launched)) && (
         <form className="card describe-steps" onSubmit={submit} noValidate>
@@ -479,7 +484,7 @@ export default function Describe({
                           aria-label={`Item ${i + 1} name`}
                           value={r.name}
                           onChange={(e) => update(r.key, { name: e.target.value })}
-                          placeholder={i === 0 ? words.first : "Name"}
+                          placeholder={i === 0 ? words.first : words.name}
                           maxLength={120}
                         />
                         <input
@@ -557,7 +562,7 @@ export default function Describe({
                   />
                 </label>
                 <label className="field">
-                  <span>Or a photo of your printed or handwritten price list (optional)</span>
+                  <span>Or a photo of your printed or handwritten {words.sheet} (optional)</span>
                   <input type="file" accept={ACCEPT} onChange={(e) => setMenuPhoto(e.target.files?.[0] ?? null)} />
                 </label>
                 <p className="small muted">
@@ -571,7 +576,7 @@ export default function Describe({
                       setMode("rows");
                     }}
                   >
-                    Add them one by one, with photos
+                    Add items one by one, with photos
                   </button>
                 </p>
               </>
