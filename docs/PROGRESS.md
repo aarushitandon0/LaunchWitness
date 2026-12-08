@@ -26,6 +26,13 @@ Decisions (S25 fix, mine): grid tracks' minimum widths now count toward the scre
 minmax(300px, ...) pairs); accent backgrounds behind slots stay refused (the AA proof only covers bg, paper, soft), the
 prompt says where to put a coloured band instead.
 
+S25 live fixtures (Dec 9, branch `s25-live-fixtures`): the three run-2 replies pass `--recheck` and are now the
+fixtures (`designer_site_{meera_cakes,tailor,tiffin_service}`, real Claude designs). Five S25 tests pinned details of
+the hand-written ones (`_note`, the Cormorant heading, three different menus, class names); they now read the fixture
+(two of the three live designs chose the price list, so "really different" checks layouts and heading fonts, and at
+least two menus). e2e `w-s25` green on the real designs at 390/1440; whole e2e suite green with the flag on (dev server: 67 passed, 1 skipped = the Docker-only Mailpit sign-in flow); `docs/screenshots/s25/` regenerated from them.
+Flag still off.
+
 S25 second fix (Dec 9, after live run 2: `cursor`, `max-width: 1200px`, `width: 12px`): the checker reports EVERY
 problem (HTML, selector, property, value, palette, fonts, menu) and the capture tool prints them one per line; the
 allowlist covers ordinary layout and typography CSS, bounded by what each selector styles; the prompt's rules are

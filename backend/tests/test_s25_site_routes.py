@@ -1,13 +1,14 @@
 """S25: the "Design a whole new page for me" routes: make, preview, use, one press back; the flag; storage."""
 
 import json
+from pathlib import Path
 
 import pytest
 from sqlmodel import Session, select
 
 from app.agents.reader import Profile
 from app.models import AuditEvent, Business
-from app.sites import site_check
+from app.sites import design_spec, site_check
 from tests.test_m2_site import create, save
 from tests.test_s25_site_render import on  # noqa: F401 - SITE_DESIGNER_ENABLED for the page renderer
 
@@ -37,7 +38,9 @@ def test_a_new_page_is_saved_as_her_card_not_applied_and_previewed_first(enabled
     biz = create(client)
     out = make(client, biz["id"])
     assert out["ok"] and out["left"] == 2
-    assert out["site"]["heading_font"] == "Cormorant Garamond" and out["site"]["menu"] == "Cards with photos"
+    saved = json.loads((Path(__file__).parent / "fixtures/claude/designer_site_meera_cakes.json").read_text())
+    heading = saved["fonts"]["heading"]
+    assert out["site"]["heading_font"] == design_spec.FONTS[heading]["label"] and out["site"]["menu"]
     assert "html_layout" not in json.dumps(out)  # her card shows plain labels, never the markup
     got = client.get(f"/api/businesses/{biz['id']}").json()
     assert got["profile"]["site_design"] == {} and got["theme"]["site_on"] is False and got["theme"]["site"]
@@ -46,7 +49,7 @@ def test_a_new_page_is_saved_as_her_card_not_applied_and_previewed_first(enabled
     assert '<form class="lw-site"' in look and "Preview: only you can see this page" in look
     with Session(engine) as s:
         (row,) = s.exec(select(AuditEvent).where(AuditEvent.action == "design_site_made")).all()
-        assert row.result == "ok" and "cormorant" in row.detail
+        assert row.result == "ok" and heading in row.detail
 
 
 def test_using_it_then_one_press_back_to_a_template_or_the_colours_design(enabled, client, engine):

@@ -107,9 +107,10 @@ def test_recheck_prints_every_problem_one_per_line(cap, capsys):
 def test_replies_like_the_second_live_run_pass_now(cap, capsys):
     """Run 2 was refused for `cursor`, `max-width: 1200px` and a 12px-wide decoration: all ordinary and safe."""
     for seller, extra in (("meera_cakes", "\n.btn { cursor: pointer; }"),
-                          ("tailor", "\n.d-masthead { max-width: 1200px; margin: 0 auto; }"),
-                          ("tiffin_service", "\n.d-s1 { width: 12px; height: 12px; }")):
+                          ("tailor", "\n.d-lw-wide { max-width: 1200px; margin: 0 auto; }"),
+                          ("tiffin_service", "\n.d-lw-dot { width: 12px; height: 12px; }")):
         data = good(seller)
+        data["html_layout"] = ('<div class="d-lw-wide">' + data["html_layout"] + '</div><span class="d-lw-dot"></span>')
         data["css"] += extra
         saved_reply(cap, f"designer_site_{seller}", data)
     assert cap.main(["--recheck", "designer_site:meera_cakes", "designer_site:tailor",
