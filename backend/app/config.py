@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     user_describes_per_day: int = 5  # each "describe" is one Claude call: this is the per-user daily Claude cap
     custom_designs_per_day: int = 3  # S23b: "Designed for you by Claude" versions per shop per day
     designer_daily_usd: float = 0.10  # S23b: Claude spend cap for custom designs per UTC day (all shops together)
+    # S25: "Design a whole new page for me" (app/agents/design_site.py): off = the app is exactly as before S25
+    site_designer_enabled: bool = False
+    site_designs_per_day: int = 3  # versions per shop per UTC day (every press counts, failed ones too)
+    designer_site_daily_usd: float = 1.00  # its own Claude cap per UTC day (all shops), under claude_daily_spend_cap_usd
+    claude_site_max_tokens: int = 3000  # the strong model's reply: a layout + CSS
     design_suggestions_per_day: int = 10  # S23: "Design my shop" presses per shop per day (each is one cheap Claude call)
     # Every live shop needs its own HTTPS certificate, and the certificate authority allows about
     # 50 new ones a week per domain. This cap (and admin approval) keeps us under it.

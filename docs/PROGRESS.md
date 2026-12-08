@@ -4,6 +4,18 @@ Claude Code reads this at the start of every session and updates it at the end. 
 
 ## Current milestone
 
+**Session 25 (Dec 8-10, Opus, cloud, branch `s25`, not merged, not deployed): "Design a whole new page for me".**
+Plan and rules: `docs/S25.md` (owner-approved, with all five defaults). Behind `SITE_DESIGNER_ENABLED` (default false).
+
+Decisions (S25, owner): **scope change**: Claude (the strong model, `CLAUDE_MODEL_STRONG`, `max_tokens` 3000, own cap
+`DESIGNER_SITE_DAILY_USD=1.00` under `CLAUDE_DAILY_SPEND_CAP_USD`) may generate a shop page's layout and styling as an
+option next to the template. It only places code-rendered slots in allowlisted HTML and writes allowlisted CSS; it never
+writes the order form, basket, pay/WhatsApp/Call links, the lw-shop marker, Report/Privacy links, prices or her words.
+The JSON also carries `palette` (checked by `design_spec.check_palette`) and `menu` (one of our menu markups); every
+slot is required exactly once (empty slots render empty); no browser on the server (visibility is guaranteed by the CSS
+rules and proven by Playwright on fixtures); no retry (one press = one call); fixtures hand-written, captured live on
+the laptop. Hard stop: Dec 10, 6 pm IST; anything unfinished stays off and isn't deployed.
+
 **Session 23b (Dec 8, Opus, cloud, branch `s23`, not merged): the daily mystery shopper.** Once a day, for every live
 shop that isn't a guest shop, code reads the shop page like a first-time customer (menu, shown prices, the prices the
 basket adds up, sizes, form fields, date rules, pickup/delivery, PINs, phone and WhatsApp) and compares it with what she
