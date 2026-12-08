@@ -1,19 +1,18 @@
 {
-  "_note": "S25: hand-written placeholder for the whole-page designer (capture live on the laptop: capture_live_fixtures.py designer_site:tiffin_service).",
-  "html_layout": "<section class=\"d-board\"><div class=\"d-board-text\"><lw-slot name=\"hero-text\"></lw-slot></div><div class=\"d-board-side\"><lw-slot name=\"photos\"></lw-slot></div></section>\n<div class=\"d-stripes\"><span class=\"d-s1\"></span><span class=\"d-s2\"></span><span class=\"d-s3\"></span></div>\n<lw-slot name=\"how\"></lw-slot>\n<div class=\"d-kitchen\"><lw-slot name=\"menu\"></lw-slot><lw-slot name=\"order\"></lw-slot></div>\n<div class=\"d-band\"><lw-slot name=\"info\"></lw-slot></div>\n<div class=\"d-pair\"><lw-slot name=\"about\"></lw-slot><lw-slot name=\"faq\"></lw-slot></div>\n<lw-slot name=\"reviews\"></lw-slot><lw-slot name=\"videos\"></lw-slot>\n<lw-slot name=\"contact\"></lw-slot>",
-  "css": ".d-board { display: grid; gap: 16px; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 8px 18px 20px; margin-top: 16px; }\n.d-board h1 { font-family: var(--display); font-size: clamp(2.2rem, 8vw, 4rem); }\n.d-board .badges li { border-radius: 8px; }\n.d-stripes { display: grid; gap: 6px; margin: 18px 0 0; }\n.d-s1, .d-s2, .d-s3 { display: block; aspect-ratio: 60 / 1; border-radius: 999px; }\n.d-s1 { background: var(--accent); }\n.d-s2 { background: var(--art-a); width: 70%; }\n.d-s3 { background: var(--art-b); width: 40%; }\n.d-kitchen { display: grid; gap: 24px; }\n.section-h { font-family: var(--display); font-size: clamp(1.8rem, 5vw, 2.6rem); color: var(--ink); }\n.item { border-bottom: 2px dotted var(--line2); }\n.cat-h { background: var(--soft); color: var(--ink); border-radius: 8px; padding: 6px 12px; }\n.panel { border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 0 var(--accent); }\n.btn { border-radius: 10px; font-weight: 700; }\n.d-band { background: var(--soft); border-radius: 18px; padding: 4px 16px 20px; margin-top: 32px; }\n.tile { border: 2px solid var(--line2); border-radius: 12px; background: var(--paper); }\n.d-pair { display: grid; gap: 16px; }\n@media (min-width: 900px) {\n  .d-board { grid-template-columns: 1.3fr 0.7fr; align-items: center; padding: 24px 40px 32px; gap: 40px; }\n  .d-kitchen { grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: start; }\n  .d-pair { grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }\n}",
+  "html_layout": "<div class=\"d-page\"><div class=\"d-band\"></div><section class=\"d-hero\"><div class=\"d-hero-copy\"><lw-slot name=\"hero-text\"></lw-slot></div><div class=\"d-hero-pic\"><lw-slot name=\"photos\"></lw-slot></div></section><hr class=\"d-rule\"><section class=\"d-order\"><div class=\"d-menu\"><lw-slot name=\"menu\"></lw-slot></div><div class=\"d-basket\"><lw-slot name=\"order\"></lw-slot></div></section><div class=\"d-dots\"><span class=\"d-dot\"></span><span class=\"d-dot\"></span><span class=\"d-dot\"></span></div><section class=\"d-pair\"><div class=\"d-pair-a\"><lw-slot name=\"about\"></lw-slot></div><div class=\"d-pair-b\"><lw-slot name=\"info\"></lw-slot></div></section><section class=\"d-narrow\"><lw-slot name=\"how\"></lw-slot></section><section class=\"d-narrow\"><lw-slot name=\"reviews\"></lw-slot><lw-slot name=\"videos\"></lw-slot></section><section class=\"d-narrow\"><lw-slot name=\"faq\"></lw-slot></section><div class=\"d-band d-band-low\"></div><section class=\"d-narrow d-end\"><lw-slot name=\"contact\"></lw-slot></section></div>",
+  "css": ".d-page{display:flex;flex-direction:column;gap:clamp(20px,4vw,40px);padding-bottom:48px}.d-band{background:linear-gradient(to right, var(--accent), var(--art-a), var(--art-b));padding:6px 0}.d-band-low{background:linear-gradient(to right, var(--art-b), var(--art-a), var(--accent));padding:4px 0}.d-hero{display:grid;grid-template-columns:1fr;gap:24px;padding:20px 5% 0}.d-hero-copy{display:flex;flex-direction:column;justify-content:center}.d-hero-pic{display:block}.d-rule{border-top:2px dashed var(--line2);margin:0 5%}.d-order{display:grid;grid-template-columns:1fr;gap:24px;padding:0 5%}.d-menu{display:block}.d-basket{display:block}.d-dots{display:flex;justify-content:center;gap:14px;padding:4px 0}.d-dot{display:inline-block;width:12px;aspect-ratio:1;background:var(--accent);border-radius:50%}.d-dot:nth-child(2){background:var(--art-a)}.d-dot:nth-child(3){background:var(--art-b)}.d-pair{display:grid;grid-template-columns:1fr;gap:24px;padding:0 5%}.d-pair-a{display:block;border-left:4px solid var(--accent);padding-left:16px}.d-pair-b{display:block}.d-narrow{display:block;max-width:760px;width:100%;margin:0 auto;padding:0 5%}.d-end{text-align:center}.slot-hero-text h1{font-family:var(--display);line-height:1.1;text-wrap:balance}.slot-about p{font-size:1.1rem;line-height:1.7}.slot-contact .cta{justify-content:center}@media (min-width: 700px){.d-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.d-order{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}.d-pair{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px}}@media (min-width: 1100px){.d-page{gap:56px}.d-hero{padding-top:40px}.d-order{gap:48px}}",
   "palette": {
-    "background": "#fffaf0",
-    "surface": "#ffffff",
-    "text": "#2b2116",
-    "muted": "#6a5a44",
-    "accent": "#b04a10",
+    "background": "#fff8ec",
+    "surface": "#fffdf7",
+    "text": "#3a2a1c",
+    "muted": "#7a6552",
+    "accent": "#c2561f",
     "accent_text": "#ffffff"
   },
   "fonts": {
-    "heading": "bricolage",
-    "body": "manrope"
+    "heading": "young_serif",
+    "body": "figtree"
   },
-  "menu": "list",
-  "reason": "A bold kitchen menu board in turmeric and chilli tones, so office lunches and daily tiffins read at a glance."
+  "menu": "pricelist",
+  "reason": "A warm turmeric-and-clay look with a dotted, thali-like rhythm and a simple price list, just like a trusted home kitchen your students and office folks can order from quickly."
 }
