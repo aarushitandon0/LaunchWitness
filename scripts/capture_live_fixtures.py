@@ -5,6 +5,8 @@ Targets:
   namer:<seller_id>    uses that seller's saved reader fixture as the profile
   designer:<seller_id> S23 "Design my shop": the same, cheap model (meera_cakes, tailor, tiffin_service have placeholders)
   designer_custom:<seller_id>  S23b "Designed for you by Claude": a checked design spec, cheap model (placeholders for the three)
+  designer_site:<seller_id>  S25 "Design a whole new page for me": a checked page design, STRONG model (CLAUDE_MODEL_STRONG),
+                       max_tokens CLAUDE_SITE_MAX_TOKENS (3000), worst case about $0.04 (placeholders for the three)
   mystery:<seller_id>  S23b mystery shopper: the seller's page rendered from reader_<seller_id>, cheap model
   doctor:<check>       a realistic failure of that launch check (doctor:all = every check)
 
@@ -130,6 +132,20 @@ def request_for(target: str) -> tuple[str, dict, callable]:
         def check(data):
             design_spec.check(data)  # Refused (a ValueError) = not saved
         return f"designer_custom_{arg}", kw, check
+    if agent == "designer_site":
+        from app.agents import design_site
+        from app.sites import site_check, site_design
+
+        profile = reader.Profile.model_validate_json((FIXTURE_DIR / f"reader_{arg}.json").read_text(encoding="utf-8"))
+        kw = dict(tier="strong", system=design_site.SYSTEM, user=design_site.user_message(profile, 0, 0),
+                  schema=site_design.SCHEMA, max_tokens=get_settings().claude_site_max_tokens)
+
+        def check(data):
+            design = site_design.check({k: v for k, v in data.items() if k != "_note"})  # Refused = not saved
+            found = site_check.check(profile, design)  # needs SITE_DESIGNER_ENABLED=true in the environment
+            if found:
+                raise ValueError("page checks: " + "; ".join(found))
+        return f"designer_site_{arg}", kw, check
     if agent == "mystery":
         from app.sites import fulfilment
         from app.sites.render import render_site
