@@ -238,3 +238,25 @@ incident or send an email.** Claude's findings are always "confusing". Nothing i
 | Guest, paused, not-live shops; `MYSTERY_SHOPPER_ENABLED=false`; under 100 s left in the budget | skipped (audited) | `test_guest_paused_and_unlaunched_shops_are_skipped`, `test_switched_off_and_out_of_time` |
 | Staged fault `price_mismatch` (practice shops only) | the basket price of the first item is ₹50 more than the menu for one visit; a normal check run leaves it armed | `test_staged_price_mismatch_blocks_orders_and_emails_once`, `test_staged_fault_is_practice_only` |
 | "Run mystery shopper now" | team only (`POST /api/admin/businesses/{id}/mystery`), its own check run, audited | `test_run_now_is_team_only` |
+
+## 7. "Designed for you by Claude" (S23b): what code checks before a custom design is shown or drawn
+
+Claude returns a design spec (strict JSON), never HTML or CSS (`app/agents/design_custom.py`). Code checks every value
+(`app/sites/design_spec.py`) when it arrives, when it is stored on the profile, and every time the page is drawn. The page gets
+it only as CSS custom properties and fixed class names; the menu layout, her words, the order form and the basket are the same
+markup as before.
+
+| What arrives | What code does | Test (`test_s23b_design.py::`) |
+|---|---|---|
+| A colour that isn't `#rrggbb` (`red`, `#12`, `url(...)`, `#fff;}body{`) | the whole spec is refused (`#abc` is read as `#aabbcc`) | `test_a_colour_must_be_a_hex_colour`, `test_short_hex_and_capitals_are_accepted_as_the_same_colour` |
+| A pair the page uses below WCAG AA 4.5:1 (text / muted / accent on background and surface; button text on the accent) | the colour's lightness is nudged (same hue) until it passes; if it can't, refused | `test_a_hard_to_read_colour_is_nudged_until_it_passes`, `test_any_palette_is_either_refused_or_passes_everywhere` (400 random palettes, derived tints too) |
+| A light background with a dark surface (or the reverse); a template's own colours | refused | `test_light_background_with_a_dark_surface_is_refused`, `test_a_templates_own_colours_are_refused` |
+| A font, hero, card style, radius, spacing, drawing or arrangement not on its list; a headline-only font (no ₹) as body font | refused | `test_every_key_must_be_on_its_list`, `test_headline_only_fonts_never_set_prices_or_body_text` |
+| Headlines with links, numbers, claims or words she never used; a reason with a link | dropped / replaced by a plain sentence | `test_headlines_and_reason_are_held_to_her_words` |
+| Prompt injection in her own words | fenced as `<her_words>` data (angle brackets removed) | `test_prompt_fences_her_words_as_data_and_asks_for_no_markup` |
+| A refused spec twice, bad JSON twice, no saved reply, Claude resting, over `DESIGNER_DAILY_USD` | "We couldn't make a design just for you this time, so we suggested one of our standard designs instead." + the rule-based standard design; nothing saved; audited `design_custom_made` fallback | `test_hostile_reply_is_refused_and_a_standard_design_is_used`, `test_daily_cost_cap_stops_the_call_before_it_is_made`, `test_claude_resting_never_serves_a_saved_sample_reply`, `test_a_failed_version_says_so_plainly_and_saves_nothing` |
+| A stored spec that no longer passes (edited database, older rules) | never shown, never drawn, can't be applied | `test_a_stored_spec_is_checked_again_on_load`, `test_a_stored_card_that_no_longer_passes_is_never_shown` |
+| The Review form sends a `custom_design` | ignored: only the design routes set it | `test_the_review_form_can_neither_set_nor_drop_it` |
+| More than 3 versions a day for one shop (`CUSTOM_DESIGNS_PER_DAY`) | 429 with plain words | `test_three_versions_a_day` |
+| The mystery shopper on any custom page (every hero x three sellers) | no false alarm | `test_the_mystery_shopper_reads_every_custom_page_without_false_alarms` |
+

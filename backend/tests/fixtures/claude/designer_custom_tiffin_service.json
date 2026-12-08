@@ -1,0 +1,26 @@
+{
+  "_note": "S23b: hand-written placeholder in the shape of a custom design reply; replace with a live capture (capture_live_fixtures.py designer_custom:tiffin_service).",
+  "_placeholder": true,
+  "palette": {
+    "background": "#fff8e8",
+    "surface": "#ffffff",
+    "text": "#2f2a1f",
+    "muted": "#6f6650",
+    "accent": "#2f7d4f",
+    "accent_text": "#ffffff"
+  },
+  "heading_font": "young_serif",
+  "body_font": "dm_sans",
+  "hero": "statement",
+  "cards": "tinted",
+  "radius": "medium",
+  "spacing": "compact",
+  "order": "questions_first",
+  "motif": "leaves",
+  "art": "scatter",
+  "headlines": [
+    "Fresh home-style veg tiffin for students and office-goers",
+    "Home-style thali, less oil and less spice"
+  ],
+  "reason": "Turmeric cream and leaf green feel like a home kitchen, and the questions come first because tiffin buyers ask a lot."
+}

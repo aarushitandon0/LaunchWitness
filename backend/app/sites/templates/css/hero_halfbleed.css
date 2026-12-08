@@ -1,0 +1,13 @@
+  /* S23b custom: big words on one side, one tall photo running to the page edge on the other. */
+  .hero-halfbleed { display: grid; gap: 24px; padding: 26px 0 18px; }
+  .hero-halfbleed h1 { font-size: clamp(44px, 10vw, 92px); line-height: .98; }
+  .hero-halfbleed .hero-art > :nth-child(n+2) { display: none; }
+  .hero-halfbleed .art-panel, .hero-halfbleed .photo-panel { aspect-ratio: 4 / 3; border-radius: var(--radius); }
+  @media (min-width: 900px) {
+    /* the hero itself spans the window (50% here is half the page column); the words keep the column's left edge */
+    .hero-halfbleed { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: 48px; padding: 0;
+      margin: 0 calc(50% - 50vw); }
+    .hero-halfbleed .hero-text { align-self: center; padding: 64px 0 64px max(32px, calc((100vw - 1160px) / 2 + 32px)); }
+    .hero-halfbleed .art-panel, .hero-halfbleed .photo-panel { height: 100%; min-height: 520px; aspect-ratio: auto;
+      border-radius: var(--radius) 0 0 var(--radius); }
+  }

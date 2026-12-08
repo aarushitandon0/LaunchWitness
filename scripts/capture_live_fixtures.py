@@ -4,6 +4,7 @@ Targets:
   reader:<seller_id>   sample sellers (tests/fixtures/sellers) and hard cases (tests/fixtures/sellers_hard)
   namer:<seller_id>    uses that seller's saved reader fixture as the profile
   designer:<seller_id> S23 "Design my shop": the same, cheap model (meera_cakes, tailor, tiffin_service have placeholders)
+  designer_custom:<seller_id>  S23b "Designed for you by Claude": a checked design spec, cheap model (placeholders for the three)
   mystery:<seller_id>  S23b mystery shopper: the seller's page rendered from reader_<seller_id>, cheap model
   doctor:<check>       a realistic failure of that launch check (doctor:all = every check)
 
@@ -118,6 +119,17 @@ def request_for(target: str) -> tuple[str, dict, callable]:
             if out["theme"] != data.get("theme") or not out["headlines"]:
                 raise ValueError("reply off the lists or no headline in her own words")
         return f"designer_{arg}", kw, check
+    if agent == "designer_custom":
+        from app.agents import design_custom
+        from app.sites import design_spec
+
+        profile = reader.Profile.model_validate_json((FIXTURE_DIR / f"reader_{arg}.json").read_text(encoding="utf-8"))
+        kw = dict(tier="cheap", system=design_custom.SYSTEM, user=design_custom.user_message(profile, 0, 0),
+                  schema=design_spec.SCHEMA, max_tokens=design_custom.MAX_TOKENS)
+
+        def check(data):
+            design_spec.check(data)  # Refused (a ValueError) = not saved
+        return f"designer_custom_{arg}", kw, check
     if agent == "mystery":
         from app.sites import fulfilment
         from app.sites.render import render_site

@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     signin_links_per_ip_per_hour: int = 10
     max_shops_per_user: int = 3
     user_describes_per_day: int = 5  # each "describe" is one Claude call: this is the per-user daily Claude cap
+    custom_designs_per_day: int = 3  # S23b: "Designed for you by Claude" versions per shop per day
+    designer_daily_usd: float = 0.10  # S23b: Claude spend cap for custom designs per UTC day (all shops together)
     design_suggestions_per_day: int = 10  # S23: "Design my shop" presses per shop per day (each is one cheap Claude call)
     # Every live shop needs its own HTTPS certificate, and the certificate authority allows about
     # 50 new ones a week per domain. This cap (and admin approval) keeps us under it.

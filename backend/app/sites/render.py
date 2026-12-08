@@ -12,7 +12,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from app.agents.reader import Product, Profile
-from app.sites import faq, motifs, offering, themes
+from app.sites import design_spec, faq, motifs, offering, themes
 from app.sites import fulfilment as ful
 from app.sites import items as sell
 from app.sites.items import line_label
@@ -261,7 +261,7 @@ def delivery_refusal(profile: Profile) -> str:
 
 
 # S23: how many of the shop's own photos each hero layout shows (the rest go to the strip under it)
-HERO_PHOTOS = {"centered": 3, "collage": 3, "split": 2, "arch": 2}
+HERO_PHOTOS = {"centered": 3, "collage": 3, "split": 2, "arch": 2, **design_spec.HERO_PHOTOS}
 
 
 def render_site(profile: Profile, *, page: str = "home", order: dict | None = None, form_error: str = "",
@@ -274,6 +274,11 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
     `base` (e.g. /demo/meera), labelled as a demo; its form places no order."""
     theme, accent = themes.resolve(profile)
     motif, art_variant = motifs.signature(theme.key, profile.name, profile.motif, profile.art)
+    custom = design_spec.keys_only(profile.custom_design)  # S23b: "Designed for you by Claude" (checked again here)
+    if custom:
+        theme, accent = design_spec.theme_for(theme, custom)
+        motif = profile.motif if profile.motif in motifs.LABELS else custom["motif"]
+        art_variant = motifs.clean_arrangement(profile.art) or custom["art"]
     cats = group_products(profile.products)
     sc = profile.section_copy
     tagline = profile.tagline.strip()
@@ -298,6 +303,8 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
     return _env.get_template("seller.html").render(
         theme=theme,
         accent=accent,
+        custom=custom,  # S23b: body classes + css/custom.css; the look's own touches (theme_<key>.css) are skipped
+        board_items=[x for x in profile.products if not x.sold_out][:5] if theme.hero == "menufirst" else [],
         css=themes.css_for(theme, accent),
         motif=motif,
         art_variant=art_variant,

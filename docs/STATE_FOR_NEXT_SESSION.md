@@ -1,6 +1,29 @@
-# State for the next session (written 2026-12-08, S23b checkpoint after feature 1)
+# State for the next session (written 2026-12-08, S23b features 1 and 2)
 
-## Session 23b (Opus, 2026-12-08, cloud): the daily mystery shopper (branch `s23`, NOT merged, NOT deployed)
+## Session 23b part 2: "Designed for you by Claude" (branch `s23`, NOT merged, NOT deployed)
+
+- Verified first: "Design my shop" (pick a template for me) works end to end on a real live shop: apply -> saved ->
+  preview -> live page at once, and survives a held edit being published or discarded and a later "Save changes"
+  (`test_s23b_design.py` part 1). No bug found; it stays as the template path.
+- Code map: `app/sites/design_spec.py` (FONTS whitelist with the rupee flag, HEROES, CARDS, RADII, SPACING, SCHEMA,
+  `check_palette` = hex + AA nudge/refuse, `check` = whole spec, `keys_only` = re-check stored, `tokens_for` = every
+  colour role derived by code, `theme_for` = base look + custom values, `labels`). `app/agents/design_custom.py` (prompt,
+  `make` = one cheap call with its own cap `DESIGNER_DAILY_USD` + one retry, `fallback`, `saved_card`). Profile field
+  `custom_design` (owner-only, checked keys only, the Reader never sets it); Business column `custom_design_json` (the
+  saved card). Routes `POST|PUT /api/businesses/{id}/design/custom`, preview `?look=custom`. Picking a template (theme
+  or standard design) switches it off; the page-order buttons send `keep_custom`. Render: `render_site` swaps in the
+  custom theme, skips `theme_<key>.css`, adds `css/custom.css` + body classes `custom cards-* space-*`; new heroes
+  `hero_halfbleed|statement|menufirst|gallery.css` (menufirst lists her first 5 items with the menu's price macro).
+  Frontend `CustomDesign.tsx` (card, mini preview, Preview it / Use this design / Another version), wired in
+  `ThemePicker.tsx`.
+- Env (optional, defaults): `CUSTOM_DESIGNS_PER_DAY=3`, `DESIGNER_DAILY_USD=0.10`. New column is added on start.
+- Fixtures: `designer_custom_meera_cakes|tailor|tiffin_service` are hand-written placeholders (capture live on the
+  laptop: `capture_live_fixtures.py designer_custom:<seller>`, `--dry-run` first); `designer_custom_injection` is a test
+  fixture. A real shop in fixture mode gets the "standard design" answer.
+- Tests `tests/test_s23b_design.py` (83); e2e `e2e/tests/v-s23b.spec.ts` (390 + 1440, no console errors, no sideways
+  scroll); screenshots `docs/screenshots/s23b/`. Matrix: `docs/CHECKS_MATRIX.md` section 7.
+
+## Session 23b (Opus, 2026-12-08, cloud): the daily mystery shopper (branch `s23`, deployed by the owner from `s23`)
 
 Plan: `docs/S23.md` (features 1 and 2 approved; 3 weekly summary and 4 customer reports only if the owner asks).
 **Checkpoint:** feature 1 is committed on `s23` so the owner can deploy it before the Dec 11 finale; feature 2 (custom

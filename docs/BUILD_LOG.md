@@ -517,3 +517,18 @@ One entry per Claude Code session, newest last. This is what judges read to unde
   feature 2 only after the checkpoint; weekly summary and customer reports postponed.
 - Result: see PROGRESS.md (S23b).
 - Next: deploy feature 1 on the VPS (owner), then feature 2 (Claude's own design).
+
+### Session 23b part 2 — 2026-12-08 — "Designed for you by Claude" (Opus, cloud)
+- Goal: let Claude design a shop's own look without ever writing HTML or CSS, safely enough for the finale.
+- Asked Claude to: verify "Design my shop" end to end and fix bugs; add a custom design spec path (palette, fonts from
+  the self-hosted list, new heroes, cards, radius, spacing, order, drawings, headlines, reason) validated by code, drawn
+  through CSS variables only, previewed before applying, 3 versions a day, own cost cap, plain fallback wording.
+- Claude built: `sites/design_spec.py` (checks + AA nudge), `agents/design_custom.py`, two routes + preview, the profile
+  field and card column, four hero layouts + `custom.css`, the Review card (`CustomDesign.tsx`), 4 fixtures + a capture
+  target, 83 tests, one e2e flow, screenshots `docs/screenshots/s23b/`, CHECKS_MATRIX section 7.
+- Found while checking: the split-image hero ran 286 px past a 1440 px window (its edge trick measured its own column);
+  the hero now spans the window from the page column. The page-order buttons would have switched a custom design off:
+  they now keep it.
+- Result: see PROGRESS.md (S23b part 2).
+- Next: owner reviews and deploys `s23`; live capture of the placeholder fixtures on the laptop.
+

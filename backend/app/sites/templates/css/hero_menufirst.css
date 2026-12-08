@@ -1,0 +1,12 @@
+  /* S23b custom: the headline next to a board listing her first few items and prices (the full menu stays below). */
+  .hero-menufirst { display: grid; gap: 24px; padding: 30px 0 18px; }
+  @media (min-width: 900px) { .hero-menufirst { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 52px; padding: 60px 0 32px; } }
+  .hero-menufirst .hero-art { display: grid; gap: 14px; }
+  .hero-menufirst .photo-panel { aspect-ratio: 16 / 9; border-radius: var(--radius); }
+  .hero-board { background: var(--paper); color: var(--ink); border: 1.5px solid var(--line2); border-radius: var(--radius); padding: 22px 22px 18px; }
+  .hero-board .board-h { margin: 0 0 10px; font-family: var(--display); font-size: 26px; line-height: 1.1; }
+  .hero-board ul { list-style: none; margin: 0; padding: 0; }
+  .hero-board li { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .hero-board li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .hero-board li b { white-space: nowrap; font-family: var(--sans); }
+  .hero-board a { display: inline-block; margin-top: 12px; color: var(--accent); font-weight: 700; }

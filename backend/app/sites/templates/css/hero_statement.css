@@ -1,0 +1,11 @@
+  /* S23b custom: one large centred statement, a short strip of art or photo under it. */
+  .hero-statement { text-align: center; padding: 48px 0 12px; }
+  .hero-statement .hero-text { max-width: 900px; margin: 0 auto; }
+  .hero-statement h1 { font-size: clamp(46px, 12vw, 116px); line-height: .95; letter-spacing: -.035em; }
+  .hero-statement .lede, .hero-statement .meta, .hero-statement .badges, .hero-statement .cta { margin-left: auto; margin-right: auto; justify-content: center; }
+  .hero-statement .lede { max-width: 30em; }
+  .hero-statement .hero-art { margin-top: 36px; }
+  .hero-statement .hero-art > :nth-child(n+2) { display: none; }
+  .hero-statement .art-panel, .hero-statement .photo-panel { aspect-ratio: 16 / 6; border-radius: var(--radius); }
+  .hero-statement .art-panel .mono { display: none; }
+  @media (max-width: 600px) { .hero-statement .art-panel, .hero-statement .photo-panel { aspect-ratio: 16 / 9; } }

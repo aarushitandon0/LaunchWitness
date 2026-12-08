@@ -13,7 +13,23 @@ closed day, too soon, outside her area: refused, nothing saved, no limits touche
 `MYSTERY_SHOPPER_DAILY_USD`) adds first-time-customer remarks, cleaned and capped at "confusing". Only code-confirmed
 problems block orders, open an incident with exact steps and send ONE email per problem. Report: "Mystery shopper" card;
 team button "Run mystery shopper now"; staged fault "Basket price differs from menu" (practice only). Plan for the rest:
-`docs/S23.md` (feature 2, Claude's own design, next).
+`docs/S23.md`.
+
+**S23b part 2: "Designed for you by Claude".** On Review, "Design it for me" asks Claude (cheap model, own daily cap
+`DESIGNER_DAILY_USD`, 3 versions per shop per day) for a design spec: six colours, a heading and a body font from our
+self-hosted list, one of six tops of page (four new: split image, centred statement, menu board, photo gallery), card
+style, corners, spacing, page order, drawings, headline ideas in her words, one reason. Code checks every value (hex,
+WCAG AA with a lightness nudge, every key on its list, fonts without ₹ only for headings) and draws it through CSS
+variables only; menu layout, words, order form and basket are unchanged. The card shows only a checked design; she
+previews it, uses it, or picks any template to switch back (the card stays). When nothing usable comes back she is told
+plainly that a standard design was suggested instead. The existing "Design my shop" flow was verified end to end first.
+
+Decisions (S23b part 2, mine): the spec's words (headlines, reason) never reach the page by themselves: headlines go
+into her own form like the S23 ones; the custom design lives on the profile as checked keys only (`custom_design`) and
+the card on the shop (`custom_design_json`), so a held edit, publish or discard keep it; the base look keeps its menu
+layout, sections and drawings set; the page-order buttons keep a custom design on, everything else in the picker
+switches it off; card styles touch only card menus (cards, tiles) and the order panel; dark custom palettes get dark
+form fields.
 
 Decisions (S23b): the owner chose: only code findings may block / alert; one test email per shop per day (the mystery
 shopper re-opens the daily test order by its form token; within the 450/day send budget); should-be-refused orders are

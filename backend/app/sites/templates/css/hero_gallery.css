@@ -1,0 +1,8 @@
+  /* S23b custom: three photos (or drawn panels) in a row first, the words under them. */
+  .hero-gallery { display: flex; flex-direction: column-reverse; gap: 28px; padding: 22px 0 14px; }
+  .hero-gallery .hero-art { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; }
+  .hero-gallery .art-panel, .hero-gallery .photo-panel { aspect-ratio: 3 / 4; border-radius: var(--radius-sm); }
+  .hero-gallery .hero-art > :first-child { aspect-ratio: auto; }
+  .hero-gallery .art-panel .mono { width: 40%; font-size: clamp(16px, 4vw, 36px); }
+  .hero-gallery .hero-text { max-width: 860px; }
+  @media (min-width: 720px) { .hero-gallery .hero-art { gap: 16px; } }
