@@ -14,7 +14,8 @@
   or standard design) switches it off; the page-order buttons send `keep_custom`. Render: `render_site` swaps in the
   custom theme, skips `theme_<key>.css`, adds `css/custom.css` + body classes `custom cards-* space-*`; new heroes
   `hero_halfbleed|statement|menufirst|gallery.css` (menufirst lists her first 5 items with the menu's price macro).
-  Frontend `CustomDesign.tsx` (card, mini preview, Preview it / Use this design / Another version), wired in
+  Frontend `CustomDesign.tsx` (ONE "Let Claude design it" box: "Design it for me" = custom, "Pick one of our looks" =
+  the S23 suggestion; card, mini preview, Preview it / Use this design / Another version), wired in
   `ThemePicker.tsx`.
 - Env (optional, defaults): `CUSTOM_DESIGNS_PER_DAY=3`, `DESIGNER_DAILY_USD=0.10`. New column is added on start.
 - Fixtures: `designer_custom_meera_cakes|tailor|tiffin_service` are hand-written placeholders (capture live on the

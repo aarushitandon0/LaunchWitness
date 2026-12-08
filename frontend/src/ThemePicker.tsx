@@ -174,18 +174,30 @@ export function ThemePicker({
         {current.chosen ? "" : " (not saved yet)"}. Pick another and your shop changes at once. Your prices, photos and
         order form stay exactly the same.
       </p>
-      <div className="design-help">
-        <div>
-          <strong>Let Claude design it</strong>
-          <p className="muted small">
-            Claude looks at what you sell and suggests a look, colours, drawings, the order of your page and headline
-            ideas in your own words. Nothing changes until you say so.
-          </p>
-        </div>
-        <button type="button" className="btn btn-accent" onClick={askDesign} disabled={designing || busy}>
-          {designing ? "Designing…" : design ? "Try another idea" : "Design my shop"}
-        </button>
-      </div>
+      <CustomDesignCard
+        biz={biz}
+        busy={busy}
+        setBusy={setBusy}
+        onSaved={(b, done) => {
+          onSaved(b);
+          setNote(done);
+          loadPreview();
+        }}
+        onHeadline={
+          onHeadline &&
+          ((h) => {
+            onHeadline(h);
+            setNote("Headline added to “Big headline” below. Press “Save changes” to keep it.");
+          })
+        }
+        onPreview={(l) => loadPreview(l)}
+        onStandard={(d) => setDesign(d)}
+        other={
+          <button type="button" className="btn btn-line" onClick={askDesign} disabled={designing || busy}>
+            {designing ? "Choosing…" : design ? "Pick another of our looks" : "Pick one of our looks"}
+          </button>
+        }
+      />
       {design && (
         <div className="design-card" role="region" aria-label="Suggested design">
           {design.reason && <p className="design-why">{design.reason}</p>}
@@ -244,25 +256,6 @@ export function ThemePicker({
           )}
         </div>
       )}
-      <CustomDesignCard
-        biz={biz}
-        busy={busy}
-        setBusy={setBusy}
-        onSaved={(b, done) => {
-          onSaved(b);
-          setNote(done);
-          loadPreview();
-        }}
-        onHeadline={
-          onHeadline &&
-          ((h) => {
-            onHeadline(h);
-            setNote("Headline added to “Big headline” below. Press “Save changes” to keep it.");
-          })
-        }
-        onPreview={(l) => loadPreview(l)}
-        onStandard={(d) => setDesign(d)}
-      />
       {note && (
         <p className="ok small" role="status">
           {note}

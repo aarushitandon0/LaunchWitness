@@ -828,6 +828,8 @@ fieldset.field > legend { font-weight: 600; padding: 0; margin-bottom: 0.35rem; 
 .design-card { margin: 0 0 14px; padding: 16px 18px; border-radius: 14px; border: 2px solid var(--ink, #222); background: #fff; }
 /* S23b: "Designed for you by Claude" */
 .custom-help > p, .custom-help > .custom-card { flex: 1 1 100%; }
+.design-help > .design-buttons { flex: 0 1 auto; display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 600px) { .design-help > .design-buttons { flex: 1 1 100%; } }
 .custom-card { margin: 4px 0 0; }
 .custom-card.on { border-color: #15803d; }
 .custom-mini { display: grid; gap: 6px; padding: 14px 16px; margin-bottom: 12px; border: 1px solid rgba(0, 0, 0, .12); max-width: 360px; }

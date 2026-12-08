@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { api, ApiError, Business, CustomDesign, DesignSuggestion } from "./api";
 
 /** S23b: a small picture of a checked custom design: its six colours, drawn with the shop's own name. */
@@ -34,6 +34,7 @@ export function CustomDesignCard({
   onHeadline,
   onPreview,
   onStandard,
+  other,
 }: {
   biz: Business;
   busy: boolean;
@@ -42,6 +43,7 @@ export function CustomDesignCard({
   onHeadline?: (h: string) => void;
   onPreview: (look: "" | "custom") => void;
   onStandard: (d: DesignSuggestion) => void;
+  other: ReactNode; // the second way: Claude picks one of our looks (ThemePicker's "Design my shop" suggestion)
 }) {
   const saved = biz.theme.custom ?? null;
   const on = !!biz.theme.custom_on;
@@ -91,15 +93,19 @@ export function CustomDesignCard({
   return (
     <div className="design-help custom-help">
       <div>
-        <strong>Designed for you by Claude</strong>
+        <strong>Let Claude design it</strong>
         <p className="muted small">
-          Claude picks your own colours, fonts and the top of your page. We check every colour is easy to read. Your
-          words, menu, order form and basket stay exactly the same.
+          Claude can make a design just for your shop (your own colours, fonts and top of the page; we check every colour
+          is easy to read), or pick the best of our looks below. Your words, menu, order form and basket stay the same,
+          and nothing changes until you say so.
         </p>
       </div>
-      <button type="button" className="btn btn-accent" onClick={make} disabled={making || busy || left === 0}>
-        {making ? "Designing…" : card ? "Another version" : "Design it for me"}
-      </button>
+      <div className="design-buttons">
+        <button type="button" className="btn btn-accent" onClick={make} disabled={making || busy || left === 0}>
+          {making ? "Designing…" : card ? "Another version" : "Design it for me"}
+        </button>
+        {other}
+      </div>
       {left !== null && (
         <p className="muted small" role="status">
           {left === 0 ? "That's all the versions for today. Try again tomorrow." : `${left} more version${left === 1 ? "" : "s"} today.`}
