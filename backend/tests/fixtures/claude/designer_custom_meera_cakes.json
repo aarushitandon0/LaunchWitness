@@ -1,0 +1,27 @@
+{
+  "_note": "S23b: hand-written placeholder in the shape of a custom design reply; replace with a live capture (capture_live_fixtures.py designer_custom:meera_cakes).",
+  "_placeholder": true,
+  "palette": {
+    "background": "#fbf3ee",
+    "surface": "#ffffff",
+    "text": "#3a2420",
+    "muted": "#7d6259",
+    "accent": "#b4325a",
+    "accent_text": "#ffffff"
+  },
+  "heading_font": "bodoni",
+  "body_font": "figtree",
+  "hero": "halfbleed",
+  "cards": "outlined",
+  "radius": "large",
+  "spacing": "airy",
+  "order": "story_first",
+  "motif": "cherries",
+  "art": "corner",
+  "headlines": [
+    "Eggless cakes and cupcakes, baked to order in Baner",
+    "Red velvet, rasmalai and truffle cakes, all eggless",
+    "Best cakes in Pune"
+  ],
+  "reason": "Blush pink and a fine serif feel like a celebration cake box, with your eggless bakes in front."
+}

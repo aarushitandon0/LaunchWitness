@@ -40,10 +40,10 @@
 {% include "css/menu_" ~ theme.menu ~ ".css" %}
 {% include "css/items.css" %}
 {% if videos or mixed %}{% include "css/s24.css" %}{% endif %}
-{% include "css/theme_" ~ theme.key ~ ".css" ignore missing %}
+{% if custom %}{% include "css/custom.css" %}{% else %}{% include "css/theme_" ~ theme.key ~ ".css" ignore missing %}{% endif %}
 {% endfilter %}</style>
 </head>
-<body class="theme-{{ theme.key }}">
+<body class="theme-{{ theme.key }}{% if custom %} custom cards-{{ custom.cards }} space-{{ custom.spacing }}{% endif %}">
 <a class="skip" href="#{{ 'menu' if page == 'home' else 'main' }}">Skip to {{ 'the menu' if page == 'home' else 'the page' }}</a>
 {% if preview %}<div role="note" class="banner" style="background:#1f2937">Preview: only you can see this page. It isn't public.</div>{% endif %}
 {% if demo %}<div role="note" class="banner demo-banner" style="background:#7c2d12"><strong>Demo shop: orders here are not real.</strong> A sample made by LaunchWitness. <a href="/#/demos" style="color:#fff;text-decoration:underline">All demo shops</a> · <a href="/" style="color:#fff;text-decoration:underline">LaunchWitness</a></div>{% endif %}
@@ -222,8 +222,9 @@
     <div class="hero-art{% if hero_photos %} has-photo{% endif %} n{{ hero_photos | length }}">
       {#- S23: centered and collage always show three panels (drawn art where a photo is missing); split and arch add a
           second, smaller photo only when there is one. -#}
-      {%- set always = 3 if theme.hero in ("centered", "collage") else 1 -%}
+      {%- set always = 3 if theme.hero in ("centered", "collage", "gallery") else (0 if theme.hero == "menufirst" else 1) -%}
       {%- for n in range([always, hero_photos | length] | max) -%}{% if hero_photos | length > n %}{{ photo_panel(hero_photos[n], n == 0) }}{% else %}{{ art_panel(n == (1 if theme.hero == "centered" else 0)) }}{% endif %}{%- endfor -%}
+      {%- if board_items -%}<div class="hero-board"><p class="board-h">{{ menu_title }}</p><ul>{% for item in board_items %}<li><span>{{ item.name }}</span><b>{{ price(item) }}</b></li>{% endfor %}</ul><a href="#menu">{{ cta }}</a></div>{%- endif -%}
       {%- if theme.hero in ("ledger", "editorial") and min_price is not none -%}<div class="price-card"><small>Prices start at</small><b>{{ min_price | inr }}</b></div>{%- endif -%}
     </div>
   </section>

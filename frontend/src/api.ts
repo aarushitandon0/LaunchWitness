@@ -107,7 +107,37 @@ export type ThemeChoice = {
   arts: SignatureOption[];
   section_order: string; // S23: "" = the look's own order
   orders: { key: string; label: string }[];
+  custom?: CustomDesign | null; // S23b: her saved "Designed for you by Claude" card (checked by the server)
+  custom_on?: boolean; // S23b: the shop is drawn with it now
 };
+
+/** S23b: a design spec checked value by value by the server (colours pass AA; keys from fixed lists). */
+export type CustomSpec = {
+  palette: { background: string; surface: string; text: string; muted: string; accent: string; accent_text: string };
+  heading_font: string;
+  body_font: string;
+  hero: string;
+  cards: string;
+  radius: string;
+  spacing: string;
+  order: string;
+  motif: string;
+  art: string;
+};
+
+export type CustomDesign = {
+  ok: true;
+  spec: CustomSpec;
+  labels: Record<"heading_font" | "body_font" | "hero" | "cards" | "radius" | "spacing" | "order" | "motif" | "art", string>;
+  headlines: string[];
+  reason: string;
+  source: string;
+  made_at?: string;
+};
+
+export type CustomDesignResult =
+  | (CustomDesign & { left: number })
+  | { ok: false; why: string; message: string; standard: DesignSuggestion; left: number };
 
 /** S23: "Design my shop": keys from the fixed lists + headline ideas in her own words + one sentence why. Not saved. */
 export type DesignSuggestion = {
@@ -416,7 +446,16 @@ export type PhotoList = {
   matched?: string[]; // after an upload: the item(s) it went to
 };
 
-export type DemoFaultName = "" | "dmarc" | "mx" | "a_record" | "smtp_login" | "cert" | "marker";
+export type DemoFaultName = "" | "dmarc" | "mx" | "a_record" | "smtp_login" | "cert" | "marker" | "price_mismatch";
+
+// S23b: the daily mystery shopper's latest look (only CODE-confirmed findings can be "blocks_orders")
+export type MysteryFinding = {
+  severity: "blocks_orders" | "confusing";
+  what_customer_sees: string;
+  plain_fix_for_owner: string;
+  source: "code" | "claude";
+};
+export type Mystery = { at: string; passed: boolean; unfinished: boolean; plain: string; findings: MysteryFinding[]; next: string };
 
 export type Watch = { id: number; address: string; problems: string[]; results: AddressResult[]; last_checked_at: string | null };
 
@@ -466,6 +505,7 @@ export type Report = {
   confirmed_by_you: { what: "whatsapp" | "upi" | "got_it"; label: string; at: string | null }[];
   incidents: Incident[];
   symptoms_left: number;
+  mystery?: Mystery | null;
 };
 
 // ---- who is signed in. The cookies are HttpOnly; the CSRF token comes from /api/auth/me ----
@@ -638,16 +678,19 @@ export const api = {
     request<Business>(`/api/businesses/${id}/signature`, json({ motif, art }, "PUT")),
   // S23: Claude's design suggestion (nothing saved) and accepting one (keys only)
   suggestDesign: (id: number) => request<DesignSuggestion>(`/api/businesses/${id}/design`, { method: "POST" }),
-  applyDesign: (id: number, d: { theme: string; accent: string; motif: string; art: string; order: string }) =>
+  applyDesign: (id: number, d: { theme: string; accent: string; motif: string; art: string; order: string; keep_custom?: boolean }) =>
     request<Business>(`/api/businesses/${id}/design`, json(d, "PUT")),
+  // S23b: "Designed for you by Claude": make a version (3 a day), use the saved one
+  makeCustomDesign: (id: number) => request<CustomDesignResult>(`/api/businesses/${id}/design/custom`, { method: "POST" }),
+  applyCustomDesign: (id: number) => request<Business>(`/api/businesses/${id}/design/custom`, { method: "PUT" }),
   // S21: one item's "Sold out today" switch (named by place AND name; a changed menu answers 409)
   setSoldOut: (id: number, index: number, name: string, sold_out: boolean) =>
     request<Business>(`/api/businesses/${id}/sold-out`, json({ index, name, sold_out }, "PUT")),
   contact: (name: string, email: string, message: string, website: string) =>
     request<{ ok: boolean; message: string }>("/api/contact", json({ name, email, message, website })),
   // look: the picker's small inline preview; it doesn't count as "she looked at her preview" for the go-live list.
-  preview: async (id: number, page: "home" | "privacy" = "home", inline = false): Promise<string> => {
-    const r = await send(`/api/businesses/${id}/preview?page=${page}${inline ? "&inline=1" : ""}`).catch(() => null);
+  preview: async (id: number, page: "home" | "privacy" = "home", inline = false, look: "" | "custom" = ""): Promise<string> => {
+    const r = await send(`/api/businesses/${id}/preview?page=${page}${inline ? "&inline=1" : ""}${look ? `&look=${look}` : ""}`).catch(() => null);
     if (!r || !r.ok) throw new ApiError("We couldn't load the preview. Please try again.", r?.status ?? 0);
     return r.text();
   },
@@ -701,6 +744,7 @@ export const api = {
     zoneApprove: (id: number) => request<ZoneFinding>(`/api/admin/zone-findings/${id}/approve`, { method: "POST" }),
     zoneDismiss: (id: number) => request<ZoneFinding>(`/api/admin/zone-findings/${id}/dismiss`, { method: "POST" }),
   },
+  runMystery: (id: number) => request<{ ok: boolean }>(`/api/admin/businesses/${id}/mystery`, { method: "POST" }),
   setDemoFault: (id: number, fault: DemoFaultName) =>
     request<{ ok: boolean; demo_fault: string }>(`/api/admin/businesses/${id}/demo-fault`, json({ fault }, "PUT")),
 };

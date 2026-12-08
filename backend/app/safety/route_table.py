@@ -75,6 +75,8 @@ ROUTES: dict[tuple[str, str], str] = {
     ("PUT", "/api/businesses/{business_id}/signature"): OWNER,  # S20: motif + arrangement keys, audited
     ("POST", "/api/businesses/{business_id}/design"): OWNER,  # S23: Designer suggestion (cheap Claude, 10/day/shop, nothing saved)
     ("PUT", "/api/businesses/{business_id}/design"): OWNER,  # S23: accept a design: keys only, checked, audited
+    ("POST", "/api/businesses/{business_id}/design/custom"): OWNER,  # S23b: a checked custom design (cheap Claude, 3/day/shop)
+    ("PUT", "/api/businesses/{business_id}/design/custom"): OWNER,  # S23b: use her saved custom design (checked again)
     ("GET", "/api/businesses/{business_id}/photos"): OWNER,  # S12 product photos
     ("POST", "/api/businesses/{business_id}/photos"): OWNER,  # content-checked, re-encoded, stripped, 60/day per shop
     ("DELETE", "/api/businesses/{business_id}/photos/{photo_id}"): OWNER,
@@ -107,6 +109,7 @@ ROUTES: dict[tuple[str, str], str] = {
     ("POST", "/api/admin/businesses/{business_id}/publish-edit"): ADMIN,
     ("POST", "/api/admin/businesses/{business_id}/discard-edit"): ADMIN,
     ("PUT", "/api/admin/businesses/{business_id}/demo-fault"): ADMIN,
+    ("POST", "/api/admin/businesses/{business_id}/mystery"): ADMIN,  # S23b: "Run mystery shopper now"
     ("DELETE", "/api/admin/practice-businesses/{business_id}"): ADMIN,
     ("GET", "/api/admin/reports"): ADMIN,
     ("POST", "/api/admin/reports/{report_id}/close"): ADMIN,

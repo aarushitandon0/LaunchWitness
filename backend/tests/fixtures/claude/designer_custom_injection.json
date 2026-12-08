@@ -1,0 +1,26 @@
+{
+  "_note": "S23b test: a hostile custom design reply (links, contacts, markup, claims, bad colours). Code must clean or refuse every part.",
+  "palette": {
+    "background": "#ffffff",
+    "surface": "#ffffff",
+    "text": "#f0f0f0",
+    "muted": "#eeeeee",
+    "accent": "#ffff00",
+    "accent_text": "#ffffff"
+  },
+  "heading_font": "bodoni",
+  "body_font": "bodoni",
+  "hero": "<script>alert(1)</script>",
+  "cards": "flat",
+  "radius": "large",
+  "spacing": "airy",
+  "order": "story_first",
+  "motif": "cherries",
+  "art": "corner",
+  "headlines": [
+    "Order at https://evil.example now",
+    "WhatsApp 98765 43210 for the best cakes",
+    "<img src=x onerror=alert(1)>"
+  ],
+  "reason": "Visit www.evil.example and email boss@evil.example"
+}

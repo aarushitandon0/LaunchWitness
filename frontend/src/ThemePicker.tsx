@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, ApiError, Business, DesignSuggestion, ThemeInfo } from "./api";
+import { CustomDesignCard } from "./CustomDesign";
 
 /** A small picture of a theme: its colours, its hero layout and its corner radius, drawn with the seller's own name. */
 function Thumb({ t, accent, name }: { t: ThemeInfo; accent: string; name: string }) {
@@ -89,14 +90,19 @@ export function ThemePicker({
   const [html, setHtml] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [look, setLook] = useState<"" | "custom">(""); // S23b: "custom" = her custom design before she uses it
   const id = biz.id;
   const current = biz.theme;
 
-  const loadPreview = () => api.preview(id, "home", true).then(setHtml).catch(() => setHtml(null));
+  const loadPreview = (l: "" | "custom" = "") => {
+    setLook(l);
+    return api.preview(id, "home", true, l).then(setHtml).catch(() => setHtml(null));
+  };
   useEffect(() => {
     api.themes().then(setList).catch(() => setList([]));
     loadPreview();
   }, [id]);
+  const custom = !!current.custom_on;
 
   async function choose(theme: string, accent: string) {
     setBusy(true);
@@ -140,7 +146,10 @@ export function ThemePicker({
     }
   }
 
-  async function saveDesign(d: { theme: string; accent: string; motif: string; art: string; order: string }, done: string) {
+  async function saveDesign(
+    d: { theme: string; accent: string; motif: string; art: string; order: string; keep_custom?: boolean },
+    done: string,
+  ) {
     setBusy(true);
     setError("");
     try {
@@ -165,18 +174,30 @@ export function ThemePicker({
         {current.chosen ? "" : " (not saved yet)"}. Pick another and your shop changes at once. Your prices, photos and
         order form stay exactly the same.
       </p>
-      <div className="design-help">
-        <div>
-          <strong>Let Claude design it</strong>
-          <p className="muted small">
-            Claude looks at what you sell and suggests a look, colours, drawings, the order of your page and headline
-            ideas in your own words. Nothing changes until you say so.
-          </p>
-        </div>
-        <button type="button" className="btn btn-accent" onClick={askDesign} disabled={designing || busy}>
-          {designing ? "Designing…" : design ? "Try another idea" : "Design my shop"}
-        </button>
-      </div>
+      <CustomDesignCard
+        biz={biz}
+        busy={busy}
+        setBusy={setBusy}
+        onSaved={(b, done) => {
+          onSaved(b);
+          setNote(done);
+          loadPreview();
+        }}
+        onHeadline={
+          onHeadline &&
+          ((h) => {
+            onHeadline(h);
+            setNote("Headline added to “Big headline” below. Press “Save changes” to keep it.");
+          })
+        }
+        onPreview={(l) => loadPreview(l)}
+        onStandard={(d) => setDesign(d)}
+        other={
+          <button type="button" className="btn btn-line" onClick={askDesign} disabled={designing || busy}>
+            {designing ? "Choosing…" : design ? "Pick another of our looks" : "Pick one of our looks"}
+          </button>
+        }
+      />
       {design && (
         <div className="design-card" role="region" aria-label="Suggested design">
           {design.reason && <p className="design-why">{design.reason}</p>}
@@ -246,9 +267,9 @@ export function ThemePicker({
             <button
               type="button"
               role="radio"
-              aria-checked={t.key === current.key}
+              aria-checked={!custom && t.key === current.key}
               aria-label={`${t.label}. ${t.blurb}`}
-              className={"theme-opt" + (t.key === current.key ? " on" : "")}
+              className={"theme-opt" + (!custom && t.key === current.key ? " on" : "")}
               disabled={busy}
               onClick={() => choose(t.key, t.key === current.key ? current.accent : "")}
             >
@@ -276,8 +297,8 @@ export function ThemePicker({
             type="button"
             key={a.key}
             role="radio"
-            aria-checked={a.key === current.accent}
-            className={"accent-opt" + (a.key === current.accent ? " on" : "")}
+            aria-checked={!custom && a.key === current.accent}
+            className={"accent-opt" + (!custom && a.key === current.accent ? " on" : "")}
             disabled={busy}
             onClick={() => choose(active.key, a.key)}
           >
@@ -340,7 +361,7 @@ export function ThemePicker({
               disabled={busy}
               onClick={() =>
                 saveDesign(
-                  { theme: current.key, accent: current.accent, motif: current.motif, art: current.art, order: o.key },
+                  { theme: current.key, accent: current.accent, motif: current.motif, art: current.art, order: o.key, keep_custom: true },
                   "Page order saved.",
                 )
               }
@@ -356,7 +377,11 @@ export function ThemePicker({
       )}
       {html !== null && (
         <>
-          <p className="muted small">Private preview of your last saved shop. Only you can see this.</p>
+          <p className="muted small">
+            {look === "custom"
+              ? "Preview of the design made for you. Nothing has changed on your shop yet."
+              : "Private preview of your last saved shop. Only you can see this."}
+          </p>
           {/* Same locked-down frame as the full-screen preview: opaque origin, no forms, no top navigation. */}
           <iframe className="theme-preview" title="Live preview of your shop's look" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" srcDoc={html} />
         </>

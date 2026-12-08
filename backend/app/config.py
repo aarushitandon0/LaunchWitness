@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     signin_links_per_ip_per_hour: int = 10
     max_shops_per_user: int = 3
     user_describes_per_day: int = 5  # each "describe" is one Claude call: this is the per-user daily Claude cap
+    custom_designs_per_day: int = 3  # S23b: "Designed for you by Claude" versions per shop per day
+    designer_daily_usd: float = 0.10  # S23b: Claude spend cap for custom designs per UTC day (all shops together)
     design_suggestions_per_day: int = 10  # S23: "Design my shop" presses per shop per day (each is one cheap Claude call)
     # Every live shop needs its own HTTPS certificate, and the certificate authority allows about
     # 50 new ones a week per domain. This cap (and admin approval) keeps us under it.
@@ -105,6 +107,9 @@ class Settings(BaseSettings):
     # (e.g. `mailpit` in deploy/docker-compose.local.yml). Refused for any real host name.
     smtp_security: Literal["ssl", "starttls", "plain"] = "ssl"
     smtp_user: str = "hello@example.com"
+    # S23b: the daily mystery shopper (app/agents/mystery.py): on/off, and its own Claude cap per UTC day (USD)
+    mystery_shopper_enabled: bool = True
+    mystery_shopper_daily_usd: float = 0.10
     monitor_workers: int = 4  # S13 B: shops checked at the same time by one process (each in its own thread)
     smtp_daily_limit: int = 450  # S13b: GoDaddy Professional Email allows 500/day per mailbox over SMTP; 50 kept for hand-sent mail
     smtp_password: SecretStr = SecretStr("")

@@ -1,0 +1,26 @@
+{
+  "_note": "S23b: hand-written placeholder in the shape of a custom design reply; replace with a live capture (capture_live_fixtures.py designer_custom:tailor).",
+  "_placeholder": true,
+  "palette": {
+    "background": "#f3f1ec",
+    "surface": "#fbfaf7",
+    "text": "#1d2330",
+    "muted": "#5b6270",
+    "accent": "#1f4e79",
+    "accent_text": "#ffffff"
+  },
+  "heading_font": "playfair",
+  "body_font": "source_serif",
+  "hero": "menufirst",
+  "cards": "flat",
+  "radius": "small",
+  "spacing": "regular",
+  "order": "",
+  "motif": "buttons",
+  "art": "band",
+  "headlines": [
+    "Blouse, suit and sherwani stitching in Aminabad",
+    "Ladies and gents tailoring for every occasion"
+  ],
+  "reason": "Ink blue and a classic serif feel like a trusted tailor's shop, with your stitching prices up front."
+}

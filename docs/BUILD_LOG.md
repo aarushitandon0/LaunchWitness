@@ -502,3 +502,33 @@ One entry per Claude Code session, newest last. This is what judges read to unde
 - I changed / rejected: chose owner-pasted video links, booking requests (no calendar), a new gallery page, PR without merge.
 - Result: see PROGRESS.md (S24).
 - Next: owner reviews the screenshots and the PR, then merges; re-capture the Reader fixtures live for the new keys.
+
+### Session 23b — 2026-12-08 — Mystery shopper (Opus, cloud) — checkpoint after feature 1
+- Goal: before the Dec 11 finale, a daily "first-time customer" visit to every live shop that finds what would stop or
+  confuse a customer, with code-confirmed facts first and Claude only as a cheap, capped second opinion.
+- Asked Claude to: read the codebase, write a plan (`docs/S23.md`), wait for OK; then build the mystery shopper and
+  stop at a checkpoint with the full suite green and exact VPS deploy steps.
+- Claude built: `app/agents/mystery.py` (page reader, code comparison, order journey reusing the daily test order,
+  should-be-refused test orders, one cleaned Claude call with its own daily cap, one email per blocking problem), the
+  daily hook in `monitor/scheduler.py`, the team's "Run mystery shopper now", the staged `price_mismatch` fault, the
+  report card, 4 fixtures + a capture target, 50 tests, CHECKS_MATRIX section 6.
+- I changed / rejected: Claude-only findings may never block or email; the mystery shopper must re-use the daily test
+  order (one test email a day); should-be-refused orders must not touch customer limits and are audited as tests;
+  feature 2 only after the checkpoint; weekly summary and customer reports postponed.
+- Result: see PROGRESS.md (S23b).
+- Next: deploy feature 1 on the VPS (owner), then feature 2 (Claude's own design).
+
+### Session 23b part 2 — 2026-12-08 — "Designed for you by Claude" (Opus, cloud)
+- Goal: let Claude design a shop's own look without ever writing HTML or CSS, safely enough for the finale.
+- Asked Claude to: verify "Design my shop" end to end and fix bugs; add a custom design spec path (palette, fonts from
+  the self-hosted list, new heroes, cards, radius, spacing, order, drawings, headlines, reason) validated by code, drawn
+  through CSS variables only, previewed before applying, 3 versions a day, own cost cap, plain fallback wording.
+- Claude built: `sites/design_spec.py` (checks + AA nudge), `agents/design_custom.py`, two routes + preview, the profile
+  field and card column, four hero layouts + `custom.css`, the Review card (`CustomDesign.tsx`), 4 fixtures + a capture
+  target, 83 tests, one e2e flow, screenshots `docs/screenshots/s23b/`, CHECKS_MATRIX section 7.
+- Found while checking: the split-image hero ran 286 px past a 1440 px window (its edge trick measured its own column);
+  the hero now spans the window from the page column. The page-order buttons would have switched a custom design off:
+  they now keep it.
+- Result: see PROGRESS.md (S23b part 2).
+- Next: owner reviews and deploys `s23`; live capture of the placeholder fixtures on the laptop.
+

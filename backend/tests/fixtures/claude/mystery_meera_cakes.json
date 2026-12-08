@@ -1,0 +1,11 @@
+{
+  "_note": "S23b: hand-written placeholder in the shape of a mystery-shopper reply; replace with a live capture (capture_live_fixtures.py mystery:meera_cakes).",
+  "_placeholder": true,
+  "findings": [
+    {
+      "severity": "confusing",
+      "what_customer_sees": "I can't tell how many people the half kilo cake serves.",
+      "plain_fix_for_owner": "Add a few words to each cake size saying roughly how many people it serves."
+    }
+  ]
+}

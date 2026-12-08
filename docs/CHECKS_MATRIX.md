@@ -204,3 +204,59 @@ steps written by code (stored on the check's row, so the report shows it).
 
 Whole-system invariants 9 (at most one "keeps breaking" email per check per day) and 10 (an unfinished check, and its run, are never
 "passed") were added to `test_s11_invariants.py`.
+
+## 6. Mystery shopper (S23b, daily, live non-guest shops)
+
+Once a day, inside the shop's daily run and time budget (it needs `MYSTERY_RESERVE` = 100 s left of the 300 s), code looks at the
+live page like a first-time customer on a phone (`app/agents/mystery.py`; plain HTTP + HTML, no browser) and compares what it reads
+with what she saved (`live_contact.public_profile`: what customers are meant to see). It is saved as a `mystery_shopper` row in that
+day's run (the report's "Mystery shopper" card, the incident timeline). **Only a finding confirmed by CODE can block orders, open an
+incident or send an email.** Claude's findings are always "confusing". Nothing is ever fixed automatically.
+
+| What code finds (key) | Severity | What the owner sees / does | Test (`test_s23b_mystery.py::`) |
+|---|---|---|---|
+| No order form (`no_order_form`) | blocks orders | "write to us" | `test_no_order_form_is_a_blocking_fact` |
+| An item missing from the menu, a size missing, the basket's price ≠ hers, the menu's price ≠ hers (`missing_item:` `sizes_differ:` `price_mismatch:` `price_shown:`) | blocks orders | Review → check the item → Save | `test_code_finds_a_wrong_number_a_wrong_price_and_a_missing_item` |
+| The WhatsApp / Call button opens another number (`whatsapp_differs`, `phone_differs`) | blocks orders | Review → check, confirm, Save | same |
+| The date picker allows a day sooner than her notice, its days off differ, the PINs it checks differ, it offers a pickup/delivery she doesn't (`date_rule_differs`, `days_off_differ`, `pins_differ`, `fulfilment_differs`) | blocks orders | Review → check → Save | rules in `compare()`; no false alarm on any look × item/service/class: `test_page_reader_finds_nothing_wrong_on_a_consistent_page` (33 cases) |
+| A realistic order (the earliest date she accepts, a place she serves) is refused by her own order rules (`valid_order_refused`) | blocks orders | the refusal's own words + "check dates, areas, item rules" | `parse_order_form` is run on it in `shop()` |
+| The test order doesn't reach the thank-you page (`order_refused`); the pay step is missing (`pay_step_missing`); "pay now" without a UPI ID (`pay_link_missing`) | blocks orders | exact steps | `test_thank_you_page_must_show_the_pay_step` |
+| The date picker starts later than her notice (`date_rule_later`); her hours aren't shown (`hours_missing`); an order that should be refused was accepted (`accepts:<rule>`) | confusing | report only | — |
+| Claude (first-time customer view), cleaned: no link, email, domain, phone number or @handle it wrote survives; capped at 5 | always confusing | report only, never an email | `test_claude_findings_are_cleaned_and_never_block` |
+
+| Situation | What happens | Test |
+|---|---|---|
+| The day's monitoring test order exists | re-opened with the same form token: the shop shows the same thank-you page, **no new order, no second email** | `test_daily_round_reuses_the_test_order_one_email_never_the_seller` |
+| No monitoring test order in the last 26 h (the team's button) | one test order through the ticket path: TEST banner, LaunchWitness's check mailbox, `is_test`, never the seller | `test_own_run_places_one_test_order_to_the_check_mailbox` |
+| Orders that must be refused (a closed day, sooner than her notice, a PIN outside her area) | posted as test orders (ticket): refused, nothing saved, nothing sent, no customer limit or abuse guard touched, audited `mystery_probe` "test: <rule>" | `test_orders_that_must_be_refused_create_nothing_and_count_against_no_limit` |
+| She is taking a break | the page is read, no orders are tried | `test_a_shop_on_a_break_gets_no_test_orders` |
+| The page doesn't open | "couldn't check" (unfinished): no incident, no email (the HTTPS check covers outages) | — |
+| A blocking finding | an incident with exact numbered steps (Doctor-style, `needs_you`) + ONE email per finding key until a later visit no longer finds it | `test_staged_price_mismatch_blocks_orders_and_emails_once` |
+| Prompt injection in her page text | page text is fenced as `<page_text>` data (angle brackets removed, so it can't close the fence); the reply is schema-bound, cleaned, capped | `test_page_text_is_fenced_data`, `test_claude_findings_are_cleaned_and_never_block` |
+| Over `MYSTERY_SHOPPER_DAILY_USD` (default $0.10/day, all shops), Claude down, bad JSON twice, no saved reply | code findings alone make the result; the blocked call is audited | `test_daily_cost_cap_blocks_the_call_code_findings_still_count`, `test_no_saved_reply_means_code_only` |
+| Live Claude over the global cap | the sample (fixture) fallback is never used for a real shop | `test_a_sample_fallback_reply_is_never_used` |
+| Guest, paused, not-live shops; `MYSTERY_SHOPPER_ENABLED=false`; under 100 s left in the budget | skipped (audited) | `test_guest_paused_and_unlaunched_shops_are_skipped`, `test_switched_off_and_out_of_time` |
+| Staged fault `price_mismatch` (practice shops only) | the basket price of the first item is ₹50 more than the menu for one visit; a normal check run leaves it armed | `test_staged_price_mismatch_blocks_orders_and_emails_once`, `test_staged_fault_is_practice_only` |
+| "Run mystery shopper now" | team only (`POST /api/admin/businesses/{id}/mystery`), its own check run, audited | `test_run_now_is_team_only` |
+
+## 7. "Designed for you by Claude" (S23b): what code checks before a custom design is shown or drawn
+
+Claude returns a design spec (strict JSON), never HTML or CSS (`app/agents/design_custom.py`). Code checks every value
+(`app/sites/design_spec.py`) when it arrives, when it is stored on the profile, and every time the page is drawn. The page gets
+it only as CSS custom properties and fixed class names; the menu layout, her words, the order form and the basket are the same
+markup as before.
+
+| What arrives | What code does | Test (`test_s23b_design.py::`) |
+|---|---|---|
+| A colour that isn't `#rrggbb` (`red`, `#12`, `url(...)`, `#fff;}body{`) | the whole spec is refused (`#abc` is read as `#aabbcc`) | `test_a_colour_must_be_a_hex_colour`, `test_short_hex_and_capitals_are_accepted_as_the_same_colour` |
+| A pair the page uses below WCAG AA 4.5:1 (text / muted / accent on background and surface; button text on the accent) | the colour's lightness is nudged (same hue) until it passes; if it can't, refused | `test_a_hard_to_read_colour_is_nudged_until_it_passes`, `test_any_palette_is_either_refused_or_passes_everywhere` (400 random palettes, derived tints too) |
+| A light background with a dark surface (or the reverse); a template's own colours | refused | `test_light_background_with_a_dark_surface_is_refused`, `test_a_templates_own_colours_are_refused` |
+| A font, hero, card style, radius, spacing, drawing or arrangement not on its list; a headline-only font (no ₹) as body font | refused | `test_every_key_must_be_on_its_list`, `test_headline_only_fonts_never_set_prices_or_body_text` |
+| Headlines with links, numbers, claims or words she never used; a reason with a link | dropped / replaced by a plain sentence | `test_headlines_and_reason_are_held_to_her_words` |
+| Prompt injection in her own words | fenced as `<her_words>` data (angle brackets removed) | `test_prompt_fences_her_words_as_data_and_asks_for_no_markup` |
+| A refused spec twice, bad JSON twice, no saved reply, Claude resting, over `DESIGNER_DAILY_USD` | "We couldn't make a design just for you this time, so we suggested one of our standard designs instead." + the rule-based standard design; nothing saved; audited `design_custom_made` fallback | `test_hostile_reply_is_refused_and_a_standard_design_is_used`, `test_daily_cost_cap_stops_the_call_before_it_is_made`, `test_claude_resting_never_serves_a_saved_sample_reply`, `test_a_failed_version_says_so_plainly_and_saves_nothing` |
+| A stored spec that no longer passes (edited database, older rules) | never shown, never drawn, can't be applied | `test_a_stored_spec_is_checked_again_on_load`, `test_a_stored_card_that_no_longer_passes_is_never_shown` |
+| The Review form sends a `custom_design` | ignored: only the design routes set it | `test_the_review_form_can_neither_set_nor_drop_it` |
+| More than 3 versions a day for one shop (`CUSTOM_DESIGNS_PER_DAY`) | 429 with plain words | `test_three_versions_a_day` |
+| The mystery shopper on any custom page (every hero x three sellers) | no false alarm | `test_the_mystery_shopper_reads_every_custom_page_without_false_alarms` |
+

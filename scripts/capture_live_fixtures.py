@@ -4,6 +4,8 @@ Targets:
   reader:<seller_id>   sample sellers (tests/fixtures/sellers) and hard cases (tests/fixtures/sellers_hard)
   namer:<seller_id>    uses that seller's saved reader fixture as the profile
   designer:<seller_id> S23 "Design my shop": the same, cheap model (meera_cakes, tailor, tiffin_service have placeholders)
+  designer_custom:<seller_id>  S23b "Designed for you by Claude": a checked design spec, cheap model (placeholders for the three)
+  mystery:<seller_id>  S23b mystery shopper: the seller's page rendered from reader_<seller_id>, cheap model
   doctor:<check>       a realistic failure of that launch check (doctor:all = every check)
 
 Money rules (session 6): one call per target, never a retry; the run STOPS at
@@ -42,7 +44,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from sqlmodel import Session, select  # noqa: E402
 
-from app.agents import designer, doctor, namer, reader  # noqa: E402
+from app.agents import designer, doctor, mystery, namer, reader  # noqa: E402
 from app.agents.checker import Outcome  # noqa: E402
 from app.agents.claude_client import (FIXTURE_DIR, LiveClaudeClient, call_cost_usd,  # noqa: E402
                                       estimate_input_tokens, spent_today_usd, today_utc)
@@ -117,6 +119,31 @@ def request_for(target: str) -> tuple[str, dict, callable]:
             if out["theme"] != data.get("theme") or not out["headlines"]:
                 raise ValueError("reply off the lists or no headline in her own words")
         return f"designer_{arg}", kw, check
+    if agent == "designer_custom":
+        from app.agents import design_custom
+        from app.sites import design_spec
+
+        profile = reader.Profile.model_validate_json((FIXTURE_DIR / f"reader_{arg}.json").read_text(encoding="utf-8"))
+        kw = dict(tier="cheap", system=design_custom.SYSTEM, user=design_custom.user_message(profile, 0, 0),
+                  schema=design_spec.SCHEMA, max_tokens=design_custom.MAX_TOKENS)
+
+        def check(data):
+            design_spec.check(data)  # Refused (a ValueError) = not saved
+        return f"designer_custom_{arg}", kw, check
+    if agent == "mystery":
+        from app.sites import fulfilment
+        from app.sites.render import render_site
+
+        profile = reader.Profile.model_validate_json((FIXTURE_DIR / f"reader_{arg}.json").read_text(encoding="utf-8"))
+        facts = mystery.read_page(render_site(profile, shop=arg))
+        code = mystery.compare(facts, profile, fulfilment.today_ist())
+        kw = dict(tier="cheap", system=mystery.SYSTEM, user=mystery.user_message(facts, code), schema=mystery.SCHEMA,
+                  max_tokens=mystery.MAX_TOKENS)
+
+        def check(data):
+            if not isinstance(data.get("findings"), list):
+                raise ValueError("no findings list")
+        return f"mystery_{arg}", kw, check
     if agent == "doctor":
         failed = DOCTOR_CASES[arg]
         kw = dict(tier="cheap", system=doctor.SYSTEM, user=doctor.doctor_user(failed), schema=doctor.DIAGNOSIS_SCHEMA,

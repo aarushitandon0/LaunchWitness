@@ -398,6 +398,7 @@ TITLES = {
     "email_dmarc": "Protection against fake emails in your name",
     "test_order": "A test order reached your inbox",
     "settings_match": "Your settings are unchanged since launch",
+    "mystery_shopper": "A first-time customer can order",  # S23b: the daily mystery shopper (app/agents/mystery.py)
 }
 
 

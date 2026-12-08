@@ -13,6 +13,7 @@ from app import audit, incidents, proof, renewals
 from app.agents.checker import TITLES
 from app.agents.claude_client import Claude
 from app.agents.launch_check import (
+    MYSTERY_FAULTS,
     STAGED_FAULTS,
     AlreadyChecking,
     fault_allowed,
@@ -187,7 +188,14 @@ def report(b: Annotated[Business, Depends(require_business_access)], actor: Acto
         "confirmed_by_you": confirmed_by_you(session, b),
         "incidents": incidents.timeline(session, b.id),
         "symptoms_left": max(0, SYMPTOMS_PER_DAY - symptoms_today(session, actor)),
+        "mystery": mystery_out(session, b),  # S23b: the daily mystery shopper's latest look
     }
+
+
+def mystery_out(session: Session, b: Business) -> dict | None:
+    from app.agents import mystery
+
+    return mystery.latest(session, b.id)
 
 
 def confirmed_by_you(session: Session, b: Business) -> list[dict]:
@@ -275,7 +283,7 @@ def describe_problem(body: Symptom, background: BackgroundTasks, actor: ActorDep
 
 
 class DemoFault(BaseModel):
-    fault: Literal["", "dmarc", "mx", "a_record", "smtp_login", "cert", "marker"]
+    fault: Literal["", "dmarc", "mx", "a_record", "smtp_login", "cert", "marker", "price_mismatch"]
 
 
 @router.put("/admin/businesses/{business_id}/demo-fault", dependencies=[Depends(require_admin)])
@@ -285,7 +293,7 @@ def set_demo_fault(business_id: int, body: DemoFault, session: Annotated[Session
     if b is None:
         raise HTTPException(status_code=404, detail="We couldn't find that business.")
     plan = latest_launched_plan(session, b.id)
-    if body.fault in STAGED_FAULTS:
+    if body.fault in STAGED_FAULTS or body.fault in MYSTERY_FAULTS:
         why = "This shop hasn't been launched yet." if plan is None else fault_allowed(session, settings, b, body.fault)
         if why:
             raise HTTPException(status_code=409, detail=why)
@@ -298,6 +306,27 @@ def set_demo_fault(business_id: int, body: DemoFault, session: Annotated[Session
     audit.record(session, actor="admin", action="demo_fault_switch", target=body.fault or "off", result="ok",
                  business_id=b.id, detail="armed: removed before the next check" if body.fault else "disarmed")
     return {"ok": True, "demo_fault": b.demo_fault}
+
+
+@router.post("/admin/businesses/{business_id}/mystery", status_code=202, dependencies=[Depends(require_admin)])
+def run_mystery_now(business_id: int, background: BackgroundTasks, session: Annotated[Session, Depends(get_session)],
+                    settings: Annotated[Settings, Depends(get_settings)], claude: Annotated[Claude, Depends(get_claude)],
+                    integ_for: Annotated[IntegFor, Depends(integrations_for)]) -> dict:
+    """S23b: the team's "Run mystery shopper now" (also on practice shops). Its own check run; audited."""
+    from app.agents import mystery
+
+    b = session.get(Business, business_id)
+    if b is None:
+        raise HTTPException(status_code=404, detail="We couldn't find that business.")
+    why = mystery.skip_reason(b)
+    if why or latest_launched_plan(session, b.id) is None:
+        raise HTTPException(status_code=409, detail=f"The mystery shopper can't visit this shop: {why or 'not launched'}.")
+    if not settings.mystery_shopper_enabled:
+        raise HTTPException(status_code=409, detail="The mystery shopper is switched off on this server.")
+    audit.record(session, actor="admin", action="mystery_run_now", target=f"business:{b.id}", result="ok",
+                 business_id=b.id, detail="requested")
+    background.add_task(mystery.run, session.get_bind(), settings, integ_for(b), claude, b.id)
+    return {"ok": True}
 
 
 @router.delete("/admin/practice-businesses/{business_id}", dependencies=[Depends(require_admin)])

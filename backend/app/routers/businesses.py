@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from sqlmodel import Session, func, select
 
 from app import accounts, audit, golive
+from app.agents import design_custom
 from app.agents.claude_client import FALLBACK_NOTE, Claude, ClaudeBudgetExceeded, make_claude_client
 from app.agents.reader import MAX_IMAGE_BYTES, Profile, ReaderError, Video, read_business
 from app.config import Settings, get_settings
@@ -124,7 +125,10 @@ def theme_out(b: Business) -> dict:
             "arts": motifs.arrangement_thumbnails(motif, profile.name),
             # S23: the order of the sections after the menu (keys + plain labels for the picker)
             "section_order": profile.section_order,
-            "orders": [{"key": k, "label": v} for k, v in faq.SECTION_ORDERS.items()]}
+            "orders": [{"key": k, "label": v} for k, v in faq.SECTION_ORDERS.items()],
+            # S23b: "Designed for you by Claude": the saved card (checked again; None = none or no longer valid)
+            "custom": design_custom.saved_card(b.custom_design_json),
+            "custom_on": bool(profile.custom_design)}
 
 
 @router.get("/themes")
@@ -224,11 +228,12 @@ def set_theme(body: ThemeChoice, actor: ActorDep, b: Annotated[Business, Depends
     profile = Profile.model_validate_json(b.profile_json)
     before = f"{themes.resolve(profile)[0].key}/{themes.resolve(profile)[1].key}"
     profile.theme, profile.accent = key, accent
+    profile.custom_design = {}  # S23b: picking a look switches the custom design off (the card stays to switch back)
     profile.motif = motifs.clean_motif(key, profile.motif)  # S20: a motif belongs to one theme
     b.profile_json = profile.model_dump_json()
     if b.pending_profile_json:  # S19D: a held edit keeps the look she just picked when the team publishes it
         pending = Profile.model_validate_json(b.pending_profile_json)
-        pending.theme, pending.accent = key, accent
+        pending.theme, pending.accent, pending.custom_design = key, accent, {}
         b.pending_profile_json = pending.model_dump_json()
     session.add(b)
     session.commit()
@@ -281,6 +286,7 @@ class DesignChoice(BaseModel):
     motif: str = ""
     art: str = ""
     order: str = ""
+    keep_custom: bool = False  # S23b: only the page order changed: her custom design (if on) stays on
 
 
 @router.put("/businesses/{business_id}/design")
@@ -298,11 +304,17 @@ def apply_design(body: DesignChoice, actor: ActorDep, b: Annotated[Business, Dep
         raise HTTPException(status_code=422, detail="Please pick one of the choices on the list.")
     profile = Profile.model_validate_json(b.profile_json)
     before = f"{themes.resolve(profile)[0].key}/{profile.motif or '-'}/{profile.art or '-'}/{profile.section_order or '-'}"
+    if body.keep_custom and profile.custom_design:  # S23b: only the page order changes; her custom design stays on
+        key, accent, motif, art = profile.theme, profile.accent, profile.motif, profile.art
     profile.theme, profile.accent, profile.motif, profile.art, profile.section_order = key, accent, motif, art, order
+    if not (body.keep_custom and profile.custom_design):
+        profile.custom_design = {}  # S23b: a standard design switches the custom one off (its card stays)
     b.profile_json = profile.model_dump_json()
     if b.pending_profile_json:  # S19D: a held edit keeps the design she just picked when the team publishes it
         pending = Profile.model_validate_json(b.pending_profile_json)
         pending.theme, pending.accent, pending.motif, pending.art, pending.section_order = key, accent, motif, art, order
+        if not profile.custom_design:
+            pending.custom_design = {}
         b.pending_profile_json = pending.model_dump_json()
     session.add(b)
     session.commit()
@@ -310,6 +322,72 @@ def apply_design(body: DesignChoice, actor: ActorDep, b: Annotated[Business, Dep
     audit.record(session, actor="owner", action="design_applied", target=f"business:{b.id}", result="ok",
                  business_id=b.id, user_id=actor.user_id,
                  detail=f"{before} -> {key}/{motif or '-'}/{art or '-'}/{order or '-'}")
+    return business_out(b, settings, session)
+
+
+# ---------- S23b: "Designed for you by Claude": a checked design spec, previewed, then applied by the owner ----------
+
+CUSTOM_LIMIT = "You've had {n} designs made just for you today. Please try again tomorrow, or pick a look below."
+
+
+@router.post("/businesses/{business_id}/design/custom")
+def make_custom_design(actor: ActorDep, b: Annotated[Business, Depends(require_business_access)],
+                       settings: Annotated[Settings, Depends(get_settings)],
+                       session: Annotated[Session, Depends(get_session)],
+                       claude: Annotated[Claude, Depends(get_claude)]) -> dict:
+    """A new custom design for this shop ("Another version"): at most CUSTOM_DESIGNS_PER_DAY per shop per day. A spec that
+    passes every check is saved as her card (not applied); otherwise she is told plainly a standard design was used."""
+    from app import photos
+
+    since = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    made = session.exec(select(func.count()).select_from(AuditEvent).where(
+        AuditEvent.action == "design_custom_made", AuditEvent.business_id == b.id, AuditEvent.created_at >= since)).one()
+    if made >= settings.custom_designs_per_day:
+        raise HTTPException(status_code=429, detail=CUSTOM_LIMIT.format(n=made))
+    profile = Profile.model_validate_json(b.profile_json)
+    out = design_custom.make(claude, session, settings, profile, fixture=design_custom.fixture_name(b.description),
+                             shop_photos=len(photos.shop_photos(session, b.id)),
+                             item_photos=len(photos.item_photos(session, b.id)))
+    if out["ok"]:
+        b.custom_design_json = json.dumps(out)
+        session.add(b)
+        session.commit()
+        session.refresh(b)
+    spec = out.get("spec") or {}
+    audit.record(session, actor="designer", action="design_custom_made", target=f"business:{b.id}",
+                 result="ok" if out["ok"] else "fallback", business_id=b.id, user_id=actor.user_id,
+                 detail=(f"{spec.get('hero')}/{spec.get('heading_font')}+{spec.get('body_font')}/{spec.get('cards')}"
+                         f" accent {spec.get('palette', {}).get('accent')}" if out["ok"] else f"standard design: {out['why']}"))
+    return {**out, "left": max(0, settings.custom_designs_per_day - made - 1)}
+
+
+@router.put("/businesses/{business_id}/design/custom")
+def apply_custom_design(actor: ActorDep, b: Annotated[Business, Depends(require_business_access)],
+                        settings: Annotated[Settings, Depends(get_settings)],
+                        session: Annotated[Session, Depends(get_session)]) -> dict:
+    """She uses her saved custom design (checked again here). Colours, fonts, top of page, shapes, spacing and the page
+    order change; her words, menu, order form and basket don't."""
+    saved = design_custom.saved_card(b.custom_design_json)
+    if saved is None:
+        raise HTTPException(status_code=409, detail="There is no design made for you yet. Press \"Design it for me\" first.")
+    spec = saved["spec"]
+
+    def put(p: Profile) -> Profile:
+        p.custom_design, p.section_order, p.motif, p.art = spec, spec["order"], "", ""
+        return Profile.model_validate(p.model_dump())
+
+    profile = put(Profile.model_validate_json(b.profile_json))
+    if not profile.custom_design:  # can't happen after saved_card, but never apply what doesn't load back
+        raise HTTPException(status_code=409, detail="That design can't be used. Please make another version.")
+    b.profile_json = profile.model_dump_json()
+    if b.pending_profile_json:  # S19D: a held edit keeps it when the team publishes
+        b.pending_profile_json = put(Profile.model_validate_json(b.pending_profile_json)).model_dump_json()
+    session.add(b)
+    session.commit()
+    session.refresh(b)
+    audit.record(session, actor="owner", action="design_custom_applied", target=f"business:{b.id}", result="ok",
+                 business_id=b.id, user_id=actor.user_id,
+                 detail=f"{spec['hero']}/{spec['heading_font']}+{spec['body_font']} accent {spec['palette']['accent']}")
     return business_out(b, settings, session)
 
 
@@ -578,6 +656,8 @@ def update_business(body: ProfileUpdate, actor: ActorDep, b: Annotated[Business,
     for item in body.profile.products:  # S19D: a real date, never more than NEW_BADGE_DAYS ahead
         item.new_until = newness.clean(item.new_until, day)
     b.subdomain = sub
+    # S23b: the custom design is set only by its own routes (the form may hold an older copy, or anything at all)
+    body.profile.custom_design = Profile.model_validate_json(b.profile_json).custom_design
     held = edit_hold(b, body.profile, settings, claude)
     if held is not None:  # S19D: the live shop keeps its approved version; this edit waits for the team
         b.pending_profile_json, b.pending_reason, b.pending_at = body.profile.model_dump_json(), held.reason, utcnow()
@@ -736,7 +816,7 @@ def confirm(body: Confirmation, actor: ActorDep, b: Annotated[Business, Depends(
 @router.get("/businesses/{business_id}/preview", response_class=HTMLResponse)
 def preview(b: Annotated[Business, Depends(require_business_access)], actor: ActorDep,
             session: Annotated[Session, Depends(get_session)], page: str = "home",
-            inline: bool = False) -> HTMLResponse:
+            inline: bool = False, look: str = "") -> HTMLResponse:
     """The owner's private look at their shop (drafts and practice shops are never public). The owner's first
     look is recorded for the go-live checklist (the team looking doesn't count)."""
     if b.previewed_at is None and not inline and is_own(session, actor, b):  # inline: the Review page's look picker
@@ -747,6 +827,11 @@ def preview(b: Annotated[Business, Depends(require_business_access)], actor: Act
         audit.record(session, actor=actor.label, action="preview_opened", target=f"business:{b.id}", result="ok",
                      business_id=b.id, user_id=actor.user_id, detail="first look (go-live checklist)")
     profile = Profile.model_validate_json(b.profile_json)
+    if look == "custom":  # S23b: her saved custom design before she applies it (nothing is saved here)
+        saved = design_custom.saved_card(b.custom_design_json)
+        if saved is None:
+            raise HTTPException(status_code=404, detail="There is no design made for you yet.")
+        profile.custom_design, profile.section_order, profile.motif, profile.art = saved["spec"], saved["spec"]["order"], "", ""
     from app import photos
     from app.sites.orders import full_days
 

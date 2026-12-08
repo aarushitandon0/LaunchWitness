@@ -2,7 +2,7 @@ import { StepHeader } from "./Steps";
 import { AnimatePresence, motion } from "framer-motion";
 import { ShopLink } from "./ShopLink";
 import { useEffect, useState } from "react";
-import { api, ApiError, CheckRow, Hop, Renewal, Report } from "./api";
+import { api, ApiError, CheckRow, Hop, Mystery, Renewal, Report } from "./api";
 import { Cross, Dot, EASE, Spinner, Tick, TypeIn, useCalm } from "./motion";
 import { ErrorBox } from "./Describe";
 import { DoctorTimeline, KIND_WORDS, KindTag, LOOKS, SureTag } from "./Findings";
@@ -447,6 +447,10 @@ export function ReportPage({ businessId }: { businessId: number }) {
 
       {!waiting && rep.incidents.length > 0 && <IncidentTimeline items={rep.incidents} />}
 
+      {launched && (rep.mystery || rep.admin) && (
+        <MysteryCard businessId={businessId} m={rep.mystery ?? null} admin={rep.admin} onStarted={load} />
+      )}
+
       {launched && (
         <>
           <h2>Keeping an eye on it</h2>
@@ -529,6 +533,7 @@ const STAGED: { fault: DemoFaultName; label: string; what: string; practiceOnly:
   { fault: "a_record", label: "Address leads nowhere", what: "the shop's address record is really removed (guarded write); the Doctor looks it up and re-points it", practiceOnly: false },
   { fault: "marker", label: "Parked page, not the shop", what: "the address opens a parked page without the shop marker (pretend); the Doctor opens it and re-points the address", practiceOnly: true },
   { fault: "cert", label: "Padlock not working", what: "the certificate fails until asked for again (pretend); the Doctor opens the page and asks for a new one", practiceOnly: true },
+  { fault: "price_mismatch", label: "Basket price differs from menu", what: "one item's order-summary price is ₹50 more than the menu (pretend); the mystery shopper finds it and tells the owner exactly what to check", practiceOnly: true },
   { fault: "smtp_login", label: "Mail sign-in refused", what: "our mail service refuses the sign-in for one run (pretend); the Doctor tries it and hands it to us with exact steps", practiceOnly: true },
 ];
 
@@ -550,7 +555,7 @@ function DemoSwitch({ businessId, rep, onChange }: { businessId: number; rep: Re
       <h2>Demo switch (team only)</h2>
       <p>
         {staged
-          ? `Armed: ${staged.label.toLowerCase()}: ${staged.what}. Press “Run checks now”. It is used up by that one run.`
+          ? `Armed: ${staged.label.toLowerCase()}: ${staged.what}. Press “${staged.fault === "price_mismatch" ? "Run mystery shopper now" : "Run checks now"}”. It is used up by that one run.`
           : armed
             ? `Armed: the ${armed === "dmarc" ? "fake-email protection (DMARC)" : "mail delivery setting (MX)"} will be removed before the next check. Press “Run checks now”.`
             : "Off. Stage one fault before the next check, so the Doctor's investigation shows in the demo."}
@@ -590,6 +595,81 @@ function DemoSwitch({ businessId, rep, onChange }: { businessId: number; rep: Re
       )}
       {error && <ErrorBox error={error} />}
     </section>
+  );
+}
+
+// ---------- S23b: the daily mystery shopper ----------
+
+function MysteryCard({ businessId, m, admin, onStarted }: { businessId: number; m: Mystery | null; admin: boolean; onStarted: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const run = () => {
+    setBusy(true);
+    api
+      .runMystery(businessId)
+      .then(() => {
+        setError(null);
+        window.setTimeout(onStarted, 2500);
+      })
+      .catch(setError)
+      .finally(() => setBusy(false));
+  };
+  const stuck = m?.findings.filter((f) => f.severity === "blocks_orders") ?? [];
+  const unclear = m?.findings.filter((f) => f.severity !== "blocks_orders") ?? [];
+  return (
+    <>
+      <h2>Mystery shopper</h2>
+      <section className="card mystery" aria-live="polite">
+        <p className="muted">
+          Once a day we visit your shop like a first-time customer on a phone: we read your menu and prices, try a test
+          order (it comes to us, never to you) and check the pay step. We never change your menu, prices or hours.
+        </p>
+        {!m && <p>No visit yet. The first one happens with tomorrow's daily check.</p>}
+        {m && (
+          <>
+            <p>
+              {m.unfinished ? "–" : m.passed ? "✓" : "✕"} {m.plain} <span className="muted">({ago(m.at)})</span>
+            </p>
+            {stuck.length > 0 && (
+              <>
+                <h3>Stops customers from ordering</h3>
+                <ul>
+                  {stuck.map((f, i) => (
+                    <li key={i}>
+                      <b>{f.what_customer_sees}</b>
+                      <br />
+                      What to do: {f.plain_fix_for_owner}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {unclear.length > 0 && (
+              <>
+                <h3>Could be clearer</h3>
+                <ul>
+                  {unclear.map((f, i) => (
+                    <li key={i}>
+                      {f.what_customer_sees}
+                      <br />
+                      <span className="muted">Idea: {f.plain_fix_for_owner}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        )}
+        {admin && (
+          <div className="actions">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={run} disabled={busy}>
+              {busy ? "Starting…" : "Run mystery shopper now"} <small className="muted">· team only</small>
+            </button>
+          </div>
+        )}
+        {error && <ErrorBox error={error} />}
+      </section>
+    </>
   );
 }
 

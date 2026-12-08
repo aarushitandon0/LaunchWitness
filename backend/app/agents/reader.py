@@ -303,6 +303,9 @@ class Profile(BaseModel):
     # S23: the order of the sections after the menu, a key from app/sites/faq.SECTION_ORDERS ("" = the look's own order).
     # Suggested by the Designer, accepted (or chosen) by the owner. Keys only.
     section_order: str = ""
+    # S23b: "Designed for you by Claude": the checked design keys she applied (app/sites/design_spec.py), {} = none.
+    # Colours, fonts, the top of the page, shapes and spacing only; checked again on load and every time it is drawn.
+    custom_design: dict = Field(default_factory=dict)
     section_copy: SectionCopy = Field(default_factory=SectionCopy)
     # S24: classes and bookings (app/sites/offering.py). batches: the class times a customer picks from ("Mon-Sat 6am");
     # the Reader copies them from her words. meet_at: where a service or class happens ("" = at her place).
@@ -360,6 +363,13 @@ class Profile(BaseModel):
         from app.sites.faq import clean_section_order
 
         return clean_section_order(v)
+
+    @field_validator("custom_design", mode="before")
+    @classmethod
+    def _custom_design(cls, v):
+        from app.sites import design_spec
+
+        return design_spec.keys_only(v) or {}  # S23b: checked keys only (no words); anything else = no custom design
 
     @model_validator(mode="after")
     def _motif_fits_theme(self):
@@ -547,7 +557,7 @@ class Profile(BaseModel):
 OWNER_ONLY = {"instagram", "delivery_areas", "niche", "testimonials", "selling_mode", "city", "free_delivery_above_inr",
               "shipping_fee_inr", "dispatch_days", "shipping_note", "payment_terms", "advance_percent", "accepts_cash",
               "cancellation_preset", "cancellation_text", "on_break", "back_on", "days_off", "time_slots",
-              "max_orders_per_day", "section_order", "videos"}  # S23: the page order is the owner's (the Designer only suggests it)
+              "max_orders_per_day", "section_order", "videos", "custom_design"}  # S23: the page order is the owner's (the Designer only suggests it)
 # Item fields only the owner sets (S19D): the New badge's date is hers alone, never the Reader's.
 PRODUCT_OWNER_ONLY = {"new_until", "sold_out"}  # S21: "Sold out today" is hers alone too
 

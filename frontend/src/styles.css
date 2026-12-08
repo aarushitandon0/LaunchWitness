@@ -826,6 +826,19 @@ fieldset.field > legend { font-weight: 600; padding: 0; margin-bottom: 0.35rem; 
 .design-help > div { flex: 1 1 280px; }
 .design-help p { margin: 4px 0 0; }
 .design-card { margin: 0 0 14px; padding: 16px 18px; border-radius: 14px; border: 2px solid var(--ink, #222); background: #fff; }
+/* S23b: "Designed for you by Claude" */
+.custom-help > p, .custom-help > .custom-card { flex: 1 1 100%; }
+.design-help > .design-buttons { flex: 0 1 auto; display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 600px) { .design-help > .design-buttons { flex: 1 1 100%; } }
+.custom-card { margin: 4px 0 0; }
+.custom-card.on { border-color: #15803d; }
+.custom-mini { display: grid; gap: 6px; padding: 14px 16px; margin-bottom: 12px; border: 1px solid rgba(0, 0, 0, .12); max-width: 360px; }
+.custom-mini b { font-size: 18px; }
+.custom-mini > span { font-size: 13px; }
+.custom-mini-card { display: flex; padding: 10px; }
+.custom-mini-card i { font-style: normal; font-weight: 700; font-size: 13px; padding: 6px 14px; }
+.custom-swatches { display: flex; gap: 4px; }
+.custom-swatches i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); }
 .design-why { margin: 0 0 10px; font-size: 1.05em; }
 .design-keys { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .design-keys li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: #f6f5f1; }
