@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from sqlmodel import Session, func, select
 
 from app import accounts, audit, golive
-from app.agents import design_custom
+from app.agents import design_custom, design_site
 from app.agents.claude_client import FALLBACK_NOTE, Claude, ClaudeBudgetExceeded, make_claude_client
 from app.agents.reader import MAX_IMAGE_BYTES, Profile, ReaderError, Video, read_business
 from app.config import Settings, get_settings
@@ -29,7 +29,7 @@ from app.safety.access import (
     user_describes_today,
     visitor_id,
 )
-from app.sites import faq, live_contact, motifs, offering, themes
+from app.sites import design_spec, faq, live_contact, motifs, offering, site_design, themes
 from app.sites.hosts import is_public, site_url, slug_problem
 from app.sites.offering import clean_offers
 from app.sites.orders import STATUS_LABELS, STATUS_STEPS, can_move, customer_whatsapp_link, tel_link
@@ -90,7 +90,7 @@ def business_out(b: Business, settings: Settings, session: Session | None = None
         "profile": json.loads(b.pending_profile_json or b.profile_json),
         "pending_edit": {"reason": b.pending_reason, "at": b.pending_at.replace(tzinfo=None).isoformat() + "Z"
                          if b.pending_at else None} if b.pending_profile_json else None,
-        "theme": theme_out(b),
+        "theme": theme_out(b, settings),
         "description": b.description,  # S17: her own words, so Describe can open with them again
         "price_list": b.price_list_text,
     }
@@ -111,7 +111,22 @@ def live_url(session: Session | None, settings: Settings, b: Business) -> str | 
     return site_url(b.subdomain, settings) if b.subdomain else None
 
 
-def theme_out(b: Business) -> dict:
+def site_card_out(card: dict | None) -> dict | None:
+    """S25: what her card shows of a saved page design: plain labels and the colours (never the markup)."""
+    if not card:
+        return None
+    d = card["design"]
+    return {"reason": card.get("reason", ""), "made_at": card.get("made_at", ""), "palette": d["palette"],
+            "heading_font": design_spec.FONTS[d["fonts"]["heading"]]["label"],
+            "body_font": design_spec.FONTS[d["fonts"]["body"]]["label"],
+            "menu": SITE_MENU_WORDS[d["menu"]]}
+
+
+SITE_MENU_WORDS = {"cards": "Cards with photos", "list": "A neat list", "tiles": "Photo tiles",
+                   "pricelist": "A price list"}
+
+
+def theme_out(b: Business, settings: Settings | None = None) -> dict:
     """The look this shop is drawn with (S14): the valid choice on the profile, else the rule-based one."""
     profile = Profile.model_validate_json(b.profile_json)
     theme, accent = themes.resolve(profile)
@@ -128,7 +143,12 @@ def theme_out(b: Business) -> dict:
             "orders": [{"key": k, "label": v} for k, v in faq.SECTION_ORDERS.items()],
             # S23b: "Designed for you by Claude": the saved card (checked again; None = none or no longer valid)
             "custom": design_custom.saved_card(b.custom_design_json),
-            "custom_on": bool(profile.custom_design)}
+            "custom_on": bool(profile.custom_design),
+            # S25: "Design a whole new page for me" (only offered with SITE_DESIGNER_ENABLED)
+            "site_designer": bool(settings and settings.site_designer_enabled),
+            "site": site_card_out(design_site.saved_card(b.site_design_json))
+            if settings and settings.site_designer_enabled else None,
+            "site_on": bool(profile.site_design) and bool(settings and settings.site_designer_enabled)}
 
 
 @router.get("/themes")
@@ -229,11 +249,12 @@ def set_theme(body: ThemeChoice, actor: ActorDep, b: Annotated[Business, Depends
     before = f"{themes.resolve(profile)[0].key}/{themes.resolve(profile)[1].key}"
     profile.theme, profile.accent = key, accent
     profile.custom_design = {}  # S23b: picking a look switches the custom design off (the card stays to switch back)
+    profile.site_design = {}  # S25: and a designed page too (its card stays)
     profile.motif = motifs.clean_motif(key, profile.motif)  # S20: a motif belongs to one theme
     b.profile_json = profile.model_dump_json()
     if b.pending_profile_json:  # S19D: a held edit keeps the look she just picked when the team publishes it
         pending = Profile.model_validate_json(b.pending_profile_json)
-        pending.theme, pending.accent, pending.custom_design = key, accent, {}
+        pending.theme, pending.accent, pending.custom_design, pending.site_design = key, accent, {}, {}
         b.pending_profile_json = pending.model_dump_json()
     session.add(b)
     session.commit()
@@ -304,17 +325,22 @@ def apply_design(body: DesignChoice, actor: ActorDep, b: Annotated[Business, Dep
         raise HTTPException(status_code=422, detail="Please pick one of the choices on the list.")
     profile = Profile.model_validate_json(b.profile_json)
     before = f"{themes.resolve(profile)[0].key}/{profile.motif or '-'}/{profile.art or '-'}/{profile.section_order or '-'}"
-    if body.keep_custom and profile.custom_design:  # S23b: only the page order changes; her custom design stays on
+    keep_site = body.keep_custom and bool(profile.site_design)  # S25: the page-order buttons keep a designed page on
+    if body.keep_custom and (profile.custom_design or keep_site):  # S23b: only the page order changes
         key, accent, motif, art = profile.theme, profile.accent, profile.motif, profile.art
     profile.theme, profile.accent, profile.motif, profile.art, profile.section_order = key, accent, motif, art, order
     if not (body.keep_custom and profile.custom_design):
         profile.custom_design = {}  # S23b: a standard design switches the custom one off (its card stays)
+    if not keep_site:
+        profile.site_design = {}  # S25: so does a designed page (its card stays)
     b.profile_json = profile.model_dump_json()
     if b.pending_profile_json:  # S19D: a held edit keeps the design she just picked when the team publishes it
         pending = Profile.model_validate_json(b.pending_profile_json)
         pending.theme, pending.accent, pending.motif, pending.art, pending.section_order = key, accent, motif, art, order
         if not profile.custom_design:
             pending.custom_design = {}
+        if not profile.site_design:
+            pending.site_design = {}
         b.pending_profile_json = pending.model_dump_json()
     session.add(b)
     session.commit()
@@ -374,6 +400,7 @@ def apply_custom_design(actor: ActorDep, b: Annotated[Business, Depends(require_
 
     def put(p: Profile) -> Profile:
         p.custom_design, p.section_order, p.motif, p.art = spec, spec["order"], "", ""
+        p.site_design = {}  # S25: the colours-and-fonts design replaces a designed page (its card stays)
         return Profile.model_validate(p.model_dump())
 
     profile = put(Profile.model_validate_json(b.profile_json))
@@ -390,6 +417,117 @@ def apply_custom_design(actor: ActorDep, b: Annotated[Business, Depends(require_
                  detail=f"{spec['hero']}/{spec['heading_font']}+{spec['body_font']} accent {spec['palette']['accent']}")
     return business_out(b, settings, session)
 
+
+
+# ---------- S25: "Design a whole new page for me": Claude places our slots, code checks the page, she decides ----------
+
+SITE_LIMIT = "You've had {n} new pages made today. Please try again tomorrow, or pick a look below."
+
+
+def _site_flag(settings: Settings) -> None:
+    if not settings.site_designer_enabled:
+        raise HTTPException(status_code=404, detail="Not found")
+
+
+@router.post("/businesses/{business_id}/design/site")
+def make_site_design(actor: ActorDep, b: Annotated[Business, Depends(require_business_access)],
+                     settings: Annotated[Settings, Depends(get_settings)],
+                     session: Annotated[Session, Depends(get_session)],
+                     claude: Annotated[Claude, Depends(get_claude)]) -> dict:
+    """A new page design for this shop: at most SITE_DESIGNS_PER_DAY presses per shop per day (failed ones count). A
+    design that passes the allowlists AND the checks on her page as drawn is saved as her card (not applied). Otherwise
+    she is told plainly, and gets the colours-and-fonts design instead (her saved one, or a new one)."""
+    _site_flag(settings)
+    from app import photos
+    from app.sites.orders import full_days
+
+    since = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    made = session.exec(select(func.count()).select_from(AuditEvent).where(
+        AuditEvent.action == "design_site_made", AuditEvent.business_id == b.id, AuditEvent.created_at >= since)).one()
+    if made >= settings.site_designs_per_day:
+        raise HTTPException(status_code=429, detail=SITE_LIMIT.format(n=made))
+    profile = Profile.model_validate_json(b.profile_json)
+    shop_photos, item_photos = photos.shop_photos(session, b.id), photos.item_photos(session, b.id)
+    render_kw = {"photos": photos.for_site(session, b.id), "full_dates": full_days(session, b, profile)}
+    out = design_site.make(claude, session, settings, profile, fixture=design_site.fixture_name(b.description),
+                           shop_photos=len(shop_photos), item_photos=len(item_photos), render_kw=render_kw)
+    left = max(0, settings.site_designs_per_day - made - 1)
+    audit.record(session, actor="designer", action="design_site_made", target=f"business:{b.id}",
+                 result="ok" if out["ok"] else "refused", business_id=b.id, user_id=actor.user_id,
+                 detail=(f"{out['design']['menu']} {out['design']['fonts']['heading']}+{out['design']['fonts']['body']}"
+                         f" accent {out['design']['palette']['accent']}" if out["ok"] else
+                         f"standard design: {out['why'].split(':')[0]}"))
+    if out["ok"]:
+        b.site_design_json = json.dumps(out)
+        session.add(b)
+        session.commit()
+        session.refresh(b)
+        return {"ok": True, "site": site_card_out(out), "left": left}
+    # Fail: the colours-and-fonts design (her saved one, else one cheap call with its own cap and rules)
+    custom = design_custom.saved_card(b.custom_design_json)
+    standard = None
+    if custom is None:
+        made_custom = design_custom.make(claude, session, settings, profile,
+                                         fixture=design_custom.fixture_name(b.description),
+                                         shop_photos=len(shop_photos), item_photos=len(item_photos))
+        if made_custom["ok"]:
+            b.custom_design_json = json.dumps(made_custom)
+            session.add(b)
+            session.commit()
+            session.refresh(b)
+            custom = design_custom.saved_card(b.custom_design_json)
+        else:
+            standard = made_custom["standard"]
+        spec = made_custom.get("spec") or {}
+        audit.record(session, actor="designer", action="design_custom_made", target=f"business:{b.id}",
+                     result="ok" if made_custom["ok"] else "fallback", business_id=b.id, user_id=actor.user_id,
+                     detail=(f"after a refused page design: {spec.get('hero')}/{spec.get('heading_font')}"
+                             if made_custom["ok"] else f"standard design: {made_custom['why']}"))
+    return {"ok": False, "message": out["message"], "custom": custom, "standard": standard, "left": left}
+
+
+@router.put("/businesses/{business_id}/design/site")
+def apply_site_design(actor: ActorDep, b: Annotated[Business, Depends(require_business_access)],
+                      settings: Annotated[Settings, Depends(get_settings)],
+                      session: Annotated[Session, Depends(get_session)]) -> dict:
+    """She uses her saved page design: checked again (allowlists + every check on her page as drawn now), then saved.
+    Her words, prices, order form, basket and links are code's, as on every page. One press on any look switches back."""
+    _site_flag(settings)
+    from app import photos
+    from app.sites import site_check
+    from app.sites.orders import full_days
+
+    card = design_site.saved_card(b.site_design_json)
+    if card is None:
+        raise HTTPException(status_code=409, detail="There is no page made for you yet. Press \"Design a whole new page for me\" first.")
+    design = card["design"]
+    profile = Profile.model_validate_json(b.profile_json)
+    found = site_check.check(profile, design, photos=photos.for_site(session, b.id),
+                             full_dates=full_days(session, b, profile))
+    if found:
+        audit.record(session, actor="owner", action="design_site_applied", target=f"business:{b.id}", result="refused",
+                     business_id=b.id, user_id=actor.user_id, detail="checks: " + "; ".join(found)[:200])
+        raise HTTPException(status_code=409, detail="This page no longer passes our checks (your shop changed since it "
+                                                    "was made). Please make another version, or pick a look below.")
+
+    def put(p: Profile) -> Profile:
+        p.site_design, p.custom_design = design, {}
+        return Profile.model_validate(p.model_dump())
+
+    profile = put(profile)
+    if not profile.site_design:  # never apply what doesn't load back
+        raise HTTPException(status_code=409, detail="That page can't be used. Please make another version.")
+    b.profile_json = profile.model_dump_json()
+    if b.pending_profile_json:  # S19D: a held edit keeps it when the team publishes
+        b.pending_profile_json = put(Profile.model_validate_json(b.pending_profile_json)).model_dump_json()
+    session.add(b)
+    session.commit()
+    session.refresh(b)
+    audit.record(session, actor="owner", action="design_site_applied", target=f"business:{b.id}", result="ok",
+                 business_id=b.id, user_id=actor.user_id,
+                 detail=f"{design['menu']} {design['fonts']['heading']}+{design['fonts']['body']} "
+                        f"accent {design['palette']['accent']} v{site_design.digest(design)}")
+    return business_out(b, settings, session)
 
 
 @router.get("/samples")
@@ -658,6 +796,7 @@ def update_business(body: ProfileUpdate, actor: ActorDep, b: Annotated[Business,
     b.subdomain = sub
     # S23b: the custom design is set only by its own routes (the form may hold an older copy, or anything at all)
     body.profile.custom_design = Profile.model_validate_json(b.profile_json).custom_design
+    body.profile.site_design = Profile.model_validate_json(b.profile_json).site_design  # S25: same for a designed page
     held = edit_hold(b, body.profile, settings, claude)
     if held is not None:  # S19D: the live shop keeps its approved version; this edit waits for the team
         b.pending_profile_json, b.pending_reason, b.pending_at = body.profile.model_dump_json(), held.reason, utcnow()
@@ -815,7 +954,8 @@ def confirm(body: Confirmation, actor: ActorDep, b: Annotated[Business, Depends(
 
 @router.get("/businesses/{business_id}/preview", response_class=HTMLResponse)
 def preview(b: Annotated[Business, Depends(require_business_access)], actor: ActorDep,
-            session: Annotated[Session, Depends(get_session)], page: str = "home",
+            session: Annotated[Session, Depends(get_session)],
+            settings: Annotated[Settings, Depends(get_settings)], page: str = "home",
             inline: bool = False, look: str = "") -> HTMLResponse:
     """The owner's private look at their shop (drafts and practice shops are never public). The owner's first
     look is recorded for the go-live checklist (the team looking doesn't count)."""
@@ -832,11 +972,18 @@ def preview(b: Annotated[Business, Depends(require_business_access)], actor: Act
         if saved is None:
             raise HTTPException(status_code=404, detail="There is no design made for you yet.")
         profile.custom_design, profile.section_order, profile.motif, profile.art = saved["spec"], saved["spec"]["order"], "", ""
+    site = None
+    if look == "site":  # S25: her saved page design before she uses it (nothing is saved here; checked when drawn)
+        card = design_site.saved_card(b.site_design_json) if settings.site_designer_enabled else None
+        if card is None:
+            raise HTTPException(status_code=404, detail="There is no page made for you yet.")
+        site = card["design"]
     from app import photos
     from app.sites.orders import full_days
 
     return HTMLResponse(render_site(profile, page="privacy" if page == "privacy" else "home", preview=True,
-                                    photos=photos.for_site(session, b.id), full_dates=full_days(session, b, profile)),
+                                    photos=photos.for_site(session, b.id), full_dates=full_days(session, b, profile),
+                                    site_override=site),
                         headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"})
 
 

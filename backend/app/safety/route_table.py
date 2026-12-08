@@ -77,6 +77,8 @@ ROUTES: dict[tuple[str, str], str] = {
     ("PUT", "/api/businesses/{business_id}/design"): OWNER,  # S23: accept a design: keys only, checked, audited
     ("POST", "/api/businesses/{business_id}/design/custom"): OWNER,  # S23b: a checked custom design (cheap Claude, 3/day/shop)
     ("PUT", "/api/businesses/{business_id}/design/custom"): OWNER,  # S23b: use her saved custom design (checked again)
+    ("POST", "/api/businesses/{business_id}/design/site"): OWNER,  # S25: a checked page design (strong Claude, 3/day/shop; 404 when off)
+    ("PUT", "/api/businesses/{business_id}/design/site"): OWNER,  # S25: use her saved page design (every check again; 404 when off)
     ("GET", "/api/businesses/{business_id}/photos"): OWNER,  # S12 product photos
     ("POST", "/api/businesses/{business_id}/photos"): OWNER,  # content-checked, re-encoded, stripped, 60/day per shop
     ("DELETE", "/api/businesses/{business_id}/photos/{photo_id}"): OWNER,

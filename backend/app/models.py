@@ -114,6 +114,9 @@ class Business(SQLModel, table=True):
     # S23b: the latest "Designed for you by Claude" card (checked spec + headline ideas + reason), JSON; "" = none yet.
     # Saved even when she keeps a standard look, so she can switch to it later. What is drawn is Profile.custom_design.
     custom_design_json: str = ""
+    # S25: the latest "Design a whole new page for me" card (checked page design + reason), JSON; "" = none yet. Kept when
+    # she switches back to a template. What is drawn is Profile.site_design (and only with SITE_DESIGNER_ENABLED).
+    site_design_json: str = ""
     own_goods_at: datetime | None = None  # "I make or sell these myself, and I'm allowed to sell them"
     terms_at: datetime | None = None  # "I accept the Terms"
     previewed_at: datetime | None = None  # first time the owner opened the private preview
