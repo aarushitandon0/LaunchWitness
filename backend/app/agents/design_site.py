@@ -51,6 +51,10 @@ SLOT_WORDS = {
 }
 
 
+def _vars(names) -> str:
+    return " | ".join(f"var(--{n})" for n in names)
+
+
 def _fonts(keys) -> str:
     return ", ".join(f"{k} ({design_spec.FONTS[k]['label']})" for k in keys)
 
@@ -71,30 +75,58 @@ html_layout: ONLY the tags div, section, span, hr and lw-slot. Attributes: only 
 no other tag (no a, img, form, input, button, script, style, svg, iframe, meta, link). A span holds only spans and never
 a slot. At most 80 elements, 8 levels deep. Empty divs/spans/hr may be decoration.
 
-css: plain CSS rules and "@media (min-width: Npx)" or "(max-width: Npx)" blocks (N 320..1600), nothing else.
-- Selectors: your d- classes, .slot-<name>, element names (h1 h2 h3 p ul li a b small img div section span hr details
-  summary) and these hooks inside slots: .{", .".join(sorted(site_design.HOOKS))}. Combinators: space, >, +, ~.
-  Pseudo-classes: :hover :first-child :last-child :nth-child(...). No ids, attributes, *, ::before/::after.
-- Colours ONLY as var(--token): color: var(--ink|--ink2|--muted|--accent). background(-color): var(--bg|--paper|--soft);
-  on a d- class whose element holds NO slot (pure decoration) also var(--accent|--accent-tint|--art-a|--art-b|--art-c|
-  --line|--line2) and linear-gradient(...) of those. Borders and shadows: var(--line|--line2|--ink|--ink2|--muted|
-  --accent|--soft|--paper|--bg). Never #hex, rgb(), named colours.
-- Fonts ONLY font-family: var(--display) (headings) or var(--sans) (text). font-size 0.8rem..4.5rem (or px 13..72,
-  or clamp(a, Nvw, b) within that). line-height 1..2.4. letter-spacing -0.03em..0.3em.
-- Allowed properties: color, background, background-color, border, border-top/bottom/left/right, border-color,
-  border-width, border-style, border-radius, box-shadow, padding*, margin* (never negative), gap, row-gap, column-gap,
-  font-family, font-size, font-weight, font-style, text-transform, text-align, text-wrap, text-decoration, line-height,
-  letter-spacing, max-width (>= 18rem or %), width (auto or 40%..100%), min-width: 0, object-fit, list-style: none.
-  Layout ONLY on d- classes and .slot-<name>: display (block|flex|grid|inline-block|inline-flex), flex-*, align-*,
-  justify-*, place-*, order, grid-column (span N | 1 / -1), grid-template-columns, aspect-ratio (decoration only).
-- grid-template-columns: one track anywhere (e.g. minmax(0, 1fr)) or repeat(auto-fit, minmax(<=20rem, 1fr));
-  several tracks (fr, auto, minmax(0, 1fr)) only inside @media (min-width >= 600px); fixed tracks 160-420px only
-  inside @media (min-width >= 860px). flex-wrap: nowrap only inside such a media block.
-- FORBIDDEN: position, z-index, transform, opacity, visibility, overflow, height, max-height, clip, clip-path, filter,
-  float, animation, transition, content, grid-row, grid-area, url(), @import, @font-face, !important, comments, quotes,
-  backslashes. Nothing may hide, cover or squash a slot.
-- Mobile first: the page must fit a 390px phone without sideways scrolling, and look good at 1440px.
-- At most 120 rules, 12000 characters.
+css: plain CSS rules and "@media (min-width: Npx)" or "@media (max-width: Npx)" blocks (N 320..1600, one level),
+nothing else.
+SELECTORS: your d- classes, .slot-<name>, element names (h1 h2 h3 p ul li a b small img div section span hr details
+  summary) and these hooks inside slots: .{", .".join(sorted(site_design.HOOKS))}.
+  Combinators: space, >, +, ~. Pseudo-classes: :hover :first-child :last-child :nth-child(...). No ids, no [attributes],
+  no *, no ::before/::after.
+"DECORATION" means a d- class used ONLY on elements that hold no slot at all (an empty div/span/hr). Everything that
+  holds a slot, and every .slot-<name> or hook selector, is NOT decoration.
+var(): ONLY var(--name) with no fallback, and ONLY the names listed for each property below. The page defines nothing
+  else (there is no --surface, --text, --primary, --gap...). Never define your own --custom properties.
+
+EXACT ALLOWED PROPERTIES AND VALUES (anything else is refused):
+  color: {_vars(site_design.TEXT_TOKENS)}
+  background / background-color: {_vars(site_design.BG_TOKENS)} | transparent | none
+    on DECORATION only, also: {_vars(site_design.DECOR_TOKENS)} | linear-gradient(<angle or "to right">, <those vars,
+    optional %>) - never an accent/art colour or gradient behind a slot (her words would be hard to read). To add a
+    coloured band near content, put an empty decoration element next to it.
+  border / border-top / -bottom / -left / -right: <0-6px> <solid|dashed|dotted|double> <{_vars(site_design.LINE_TOKENS)}> | none | 0
+  border-color: 1-4 of {_vars(site_design.LINE_TOKENS)}; border-width: 1-4 of 0-6px; border-style: solid|dashed|dotted|double|none
+  border-radius: 1-4 of 0-999px | 0-4rem | 0-50%, or {_vars(site_design.RADIUS_TOKENS)}
+  box-shadow: none | 1-2 of [inset] <2-4 lengths -40..60px> <a border var above>
+  padding, padding-top/-bottom/-left/-right/-inline/-block: 1-4 of 0-160px | 0-10rem | 0-12% | 0-8vw | clamp(lo, Nvw, hi)
+  margin (same sides): same as padding, plus auto. Never negative.
+  gap / row-gap / column-gap: 1-2 of 0-96px | 0-6rem | clamp(lo, Nvw, hi)
+  font-family: var(--display) (headings) | var(--sans) (text)
+  font-size: 0.8-4.5rem | 0.8-4.5em | 13-72px | clamp(<one of those>, <Nvw or rem>, <one of those>)
+  font-weight: normal | bold | 300..900; font-style: normal | italic
+  text-transform: none | uppercase | lowercase | capitalize; text-align: left | center | right | start | end
+  text-wrap: balance | pretty | wrap; text-decoration: none | underline
+  line-height: a plain number 1-2.4; letter-spacing: normal | -0.03em..0.3em
+  max-width: none | 288-1600px | 18-100rem | 30-120ch | 40-100%; width: auto | 40-100%; min-width: 0
+  object-fit: cover | contain; list-style: none
+  LAYOUT (only on d- classes and .slot-<name>):
+  display: block | flex | grid | inline-block | inline-flex (never none or contents)
+  flex-direction: row | column | row-reverse | column-reverse; flex-wrap: wrap (nowrap only inside @media min-width >= 600px)
+  flex: auto | none | <grow> [<shrink>] [<basis>]; flex-grow / flex-shrink: 0-10; flex-basis: auto | 0-320px | 0-20rem | 0-100%
+  align-items / align-content / align-self / justify-content / justify-items / justify-self / place-items /
+    place-content: 1-2 of start | end | center | stretch | baseline | space-between | space-around | space-evenly |
+    flex-start | flex-end | normal
+  order: -9..9; grid-column: span 1-6 | 1 / -1; aspect-ratio (decoration only): N | N / M
+  grid-template-columns: tracks of Nfr (decimals fine: 1.2fr), auto, a plain length (80-420px / 5-26rem), or
+    minmax(<0 | auto | 0-320px | 0-20rem>, <Nfr | auto | a plain length>); or repeat(auto-fit, minmax(<=20rem, 1fr));
+    or repeat(N, <one track>). Outside a min-width @media: ONE track only, at most 320px wide at its narrowest.
+    SEVERAL tracks only inside @media (min-width: 600px or more); there all tracks' narrowest widths together must
+    be at most 320px or (that min-width - 380px), whichever is larger; Nfr, auto and minmax(0, ...) count as 0.
+    E.g. at 900px "minmax(0, 1.4fr) 340px" is fine, "1fr 600px" is not; at 600px "minmax(0, 1.2fr) minmax(0, 1fr)".
+FORBIDDEN (refused): position, z-index, transform, opacity, visibility, overflow, height, min-height, max-height,
+  clip, clip-path, filter, float, animation, transition, content, grid-row, grid-area, grid-template-areas,
+  grid-template-rows, calc(), min(), max(), url(), @import, @font-face, !important, comments, quotes, backslashes,
+  #hex, rgb(), hsl(), named colours. Nothing may hide, cover or squash a slot.
+Mobile first: the page must fit a 390px phone without sideways scrolling, and look good at 1440px.
+At most 120 rules, 30 declarations per rule, 12000 characters.
 
 palette: six colours "#rrggbb": background, surface (cards, order box), text, muted (small text), accent (buttons,
 links), accent_text (text on an accent button). Text, muted and accent must read easily on background and surface;

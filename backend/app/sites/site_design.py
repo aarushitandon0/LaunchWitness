@@ -31,7 +31,7 @@ from markupsafe import Markup, escape
 from app.sites import design_spec, themes
 from app.sites.themes import Theme
 
-VERSION = 1  # bump when a rule changes: stored designs are checked again with the new rules
+VERSION = 2  # bump when a rule changes: stored designs are checked again with the new rules
 
 SLOTS = ("hero-text", "photos", "menu", "order", "info", "how", "about", "reviews", "videos", "faq", "contact")
 MENUS = ("cards", "list", "tiles", "pricelist")
@@ -231,10 +231,15 @@ HOOKS = {
 TYPES = {"div", "section", "span", "hr", "h1", "h2", "h3", "p", "ul", "li", "img", "a", "b", "small", "details", "summary"}
 PSEUDO = re.compile(r"^:(hover|first-child|last-child|nth-child\((odd|even|\d{1,2}|\d{0,2}n(\+\d{1,2})?)\))$")
 CSS_CHARS = re.compile(r"^[a-z0-9\-_.:(),%{};>+~/ \t\n\r@]*$")
+# Every custom property the shop page defines (themes.css_for). var() may only ever name one of these, and each property
+# below narrows it further. No fallback values (`var(--x, ...)`) and nothing else inside var().
+PAGE_TOKENS = ("bg", "paper", "ink", "ink2", "muted", "line", "line2", "soft", "radius", "radius-sm", "art-a", "art-b",
+               "art-c", "accent", "accent-ink", "accent-tint", "display", "sans")
 TEXT_TOKENS = ("ink", "ink2", "muted", "accent")
 BG_TOKENS = ("bg", "paper", "soft")
 DECOR_TOKENS = ("accent", "accent-tint", "art-a", "art-b", "art-c", "line", "line2", "soft", "bg", "paper", "ink")
 LINE_TOKENS = ("line", "line2", "ink", "ink2", "muted", "accent", "soft", "paper", "bg")
+RADIUS_TOKENS = ("radius", "radius-sm")
 KEYWORDS = {"start", "end", "center", "stretch", "baseline", "space-between", "space-around", "space-evenly",
             "flex-start", "flex-end", "normal"}
 LAYOUT = {"display", "flex-direction", "flex-wrap", "flex", "flex-grow", "flex-shrink", "flex-basis", "align-items",
@@ -305,12 +310,24 @@ def _commas(value: str) -> list[str]:
 
 def _var(v: str, allowed) -> bool:
     m = re.fullmatch(r"var\(--([a-z0-9-]+)\)", v)
-    return bool(m) and m.group(1) in allowed
+    return bool(m) and m.group(1) in allowed and m.group(1) in PAGE_TOKENS
 
 
 def _lengths(v: str, units, n: tuple[int, int], extra: tuple[str, ...] = ()) -> bool:
+    """1..n lengths within `units`; each may also be clamp(lo, mid, hi) with lo and hi in `units` (mid may use vw)."""
     parts = _split(v)
-    return n[0] <= len(parts) <= n[1] and all(p in extra or _num(p, units) is not None for p in parts)
+    return n[0] <= len(parts) <= n[1] and all(p in extra or _num(p, units) is not None or _clamp_in(p, units)
+                                              for p in parts)
+
+
+def _clamp_in(v: str, units) -> bool:
+    m = re.fullmatch(r"clamp\(([^,()]+),([^,()]+),([^,()]+)\)", v)
+    if not m:
+        return False
+    lo, mid, hi = (x.strip() for x in m.groups())
+    hi_vw = max((b for u, (_, b) in units.items() if u in ("px", "rem")), default=0) / 4  # a few vw at most
+    return (_num(lo, units) is not None and _num(hi, units) is not None
+            and (_num(mid, units) is not None or _num(mid, {"vw": (0, max(1, min(12, hi_vw)))}) is not None))
 
 
 def _gradient(v: str) -> bool:
@@ -333,44 +350,56 @@ def _gradient(v: str) -> bool:
     return True
 
 
-FIXED_TRACK = {"px": (160, 420), "rem": (10, 26)}
+FIXED_TRACK = {"px": (80, 420), "rem": (5, 26)}  # a plain length as a whole track
+MIN_TRACK = {"px": (0, 320), "rem": (0, 20), "em": (0, 20), "": (0, 0)}  # the smallest a minmax() track may get
+FR = r"\d{1,2}(?:\.\d{1,2})?fr"
 
 
-def _fixed(t: str) -> float:
-    """Width in px of a fixed track (0 for a flexible one)."""
-    m = re.fullmatch(r"(\d{2,3}(?:\.\d)?)(px|rem)", t)
-    return float(m.group(1)) * (16 if m.group(2) == "rem" else 1) if m else 0.0
+def _px(t: str) -> float:
+    m = re.fullmatch(r"(\d{1,3}(?:\.\d{1,3})?)(px|rem|em)", t)
+    return float(m.group(1)) * (1 if m.group(2) == "px" else 16) if m else 0.0
 
 
-def _track(t: str, fixed_ok: bool = False) -> bool:
-    if fixed_ok and _num(t, FIXED_TRACK) is not None:
-        return True
-    if re.fullmatch(r"\d{1,2}(\.\d{1,2})?fr|auto|min-content|max-content", t):
-        return t not in ("min-content", "max-content")
+def _track_min(t: str) -> float | None:
+    """The narrowest this track can get, in px (0 for fr/auto/minmax(0, ...)); None = not an allowed track. Allowed:
+    Nfr (decimals too), auto, a plain length (80-420px / 5-26rem), minmax(lo, hi) with lo 0..320px (or auto) and hi
+    Nfr, auto or a plain length."""
+    if re.fullmatch(FR, t) or t == "auto":
+        return 0.0
+    if _num(t, FIXED_TRACK) is not None:
+        return _px(t)
     m = re.fullmatch(r"minmax\(([^,()]+),([^,()]+)\)", t)
     if m:
         lo, hi = m.group(1).strip(), m.group(2).strip()
-        return (lo == "0" or _num(lo, {"px": (0, 320), "rem": (0, 20), "em": (0, 20)}) is not None) and \
-            bool(re.fullmatch(r"\d{1,2}fr|auto", hi))
-    return False
+        if not (lo == "auto" or _num(lo, MIN_TRACK) is not None):
+            return None
+        if not (re.fullmatch(FR, hi) or hi == "auto" or _num(hi, FIXED_TRACK) is not None):
+            return None
+        return 0.0 if lo == "auto" else _px(lo)
+    return None
 
 
 def _columns(v: str, min_w: int = 0) -> int | None:
     """grid-template-columns -> how many columns it asks for (0 = auto-fit, collapses by itself), None = refused.
-    Fixed tracks (160-420px) only inside @media (min-width >= 860px), all of them together at most min_w - 380px."""
-    fixed_ok = min_w >= 860
+    The tracks' minimum widths together must fit the narrowest screen the rule applies to: 320px outside a
+    min-width @media (one column there; see check_decl), else min_w - 380px (room for gaps and page padding)."""
     m = re.fullmatch(r"repeat\((auto-fit|auto-fill|\d),\s*(.+)\)", v)
     if m:
-        if not _track(m.group(2).strip()):
+        track = m.group(2).strip()
+        least = _track_min(track)
+        if least is None or least > 320:
             return None
         if m.group(1).startswith("auto"):
-            return 0 if m.group(2).strip().startswith("minmax") else None
+            return 0 if track.startswith("minmax") else None
         n = int(m.group(1))
-        return n if 1 <= n <= 6 else None
+        if not 1 <= n <= 6 or n * least > max(320, min_w - 380):
+            return None
+        return n
     parts = _split(v)
-    if not 1 <= len(parts) <= 6 or not all(_track(p, fixed_ok) for p in parts):
+    mins = [_track_min(p) for p in parts]
+    if not 1 <= len(parts) <= 6 or any(x is None for x in mins):
         return None
-    if sum(_fixed(p) for p in parts) > max(0, min_w - 380):
+    if sum(mins) > max(320, min_w - 380):
         return None
     return len(parts)
 
@@ -388,7 +417,10 @@ def check_decl(prop: str, value: str, *, layout_ok: bool, decor: bool, min_w: in
     if prop == "color":
         ok = _var(v, TEXT_TOKENS)
     elif prop in ("background", "background-color"):
-        ok = _var(v, BG_TOKENS) or (decor and (_var(v, DECOR_TOKENS) or _gradient(v)))
+        ok = v in ("none", "transparent") or _var(v, BG_TOKENS) or (decor and (_var(v, DECOR_TOKENS) or _gradient(v)))
+        if not ok and not decor and (_var(v, DECOR_TOKENS) or _gradient(v)):
+            raise Refused(f"{prop} {v[:30]} only on a d- element that holds no slot (decoration): words on it "
+                          "could be hard to read")
     elif prop == "border-color":
         ok = all(_var(x, LINE_TOKENS) for x in _split(v)) and 1 <= len(_split(v)) <= 4
     elif prop in ("border", "border-top", "border-bottom", "border-left", "border-right"):
@@ -400,7 +432,7 @@ def check_decl(prop: str, value: str, *, layout_ok: bool, decor: bool, min_w: in
     elif prop == "border-style":
         ok = all(x in ("solid", "dashed", "dotted", "double", "none") for x in _split(v)) and len(_split(v)) <= 4
     elif prop == "border-radius":
-        ok = _lengths(v, RADIUS, (1, 4))
+        ok = _var(v, RADIUS_TOKENS) or _lengths(v, RADIUS, (1, 4))
     elif prop == "box-shadow":
         ok = v == "none" or all(_shadow(s) for s in _commas(v)) and len(_commas(v)) <= 2
     elif prop in ("padding", "padding-top", "padding-bottom", "padding-left", "padding-right", "padding-inline",
@@ -469,7 +501,7 @@ def check_decl(prop: str, value: str, *, layout_ok: bool, decor: bool, min_w: in
     elif prop == "grid-column":
         ok = bool(re.fullmatch(r"span [1-6]|1 / -1", v))
     elif prop == "aspect-ratio":
-        ok = bool(re.fullmatch(r"\d{1,2} / \d{1,2}|\d{1,2}", v))
+        ok = bool(re.fullmatch(r"\d{1,2} ?/ ?\d{1,2}|\d{1,2}", v))
     else:
         raise Refused(f"property not allowed: {prop[:30]}")
     if not ok:

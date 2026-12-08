@@ -18,6 +18,14 @@ slot is required exactly once (empty slots render empty); no browser on the serv
 rules and proven by Playwright on fixtures); no retry (one press = one call); fixtures hand-written, captured live on
 the laptop. Hard stop: Dec 10, 6 pm IST; anything unfinished stays off and isn't deployed.
 
+S25 fix (Dec 9) after the first live captures failed (all three, nothing saved): see `docs/S25.md` "Amended Dec 9".
+Prompt lists every allowed property/value; `var()` only names the page's own tokens; grid tracks accept decimal fr,
+minmax() and plain lengths that fit; meera_cakes' "not drawn" was the capture tool checking with the flag off (fixed in
+the script). New `--recheck` re-checks replies already paid for, offline. Flag still off.
+Decisions (S25 fix, mine): grid tracks' minimum widths now count toward the screen budget (stricter than before for
+minmax(300px, ...) pairs); accent backgrounds behind slots stay refused (the AA proof only covers bg, paper, soft), the
+prompt says where to put a coloured band instead.
+
 Decisions (S25 steps 7-8, mine): with the flag on, the S23b button reads "Just change colours and fonts", so `v-s23b` accepts either name; `w-s25` skips when the app runs without the flag (it can sit in the normal suite); the e2e contrast check skips words over a picture or gradient (not measurable from computed styles) and fails if it measured fewer than 40 words, so it can never pass by skipping everything.
 
 **Session 23b (Dec 8, Opus, cloud, branch `s23`, not merged): the daily mystery shopper.** Once a day, for every live

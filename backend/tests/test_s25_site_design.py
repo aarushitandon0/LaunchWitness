@@ -140,7 +140,7 @@ def test_size_limits():
     (".d-x { color: #ff0000; }", "characters"),
     (".d-x { color: rgb(255, 0, 0); }", "value not allowed for color"),
     (".d-x { color: var(--bg); }", "value not allowed for color"),
-    (".d-x { background: var(--accent); }", "value not allowed for background"),
+    (".d-x { background: var(--accent); }", "only on a d- element that holds no slot"),
     (".slot-order { position: fixed; }", "property not allowed: position"),
     (".d-x { z-index: 9; }", "property not allowed"),
     (".slot-order { display: none; }", "value not allowed for display"),
@@ -181,8 +181,8 @@ def test_size_limits():
     (".item { display: grid; }", "only on d- or slot-"),
     (".panel { order: 1; }", "only on d- or slot-"),
     (".d-top { aspect-ratio: 1; }", "only on decorations"),
-    (".d-top { background: var(--accent); }", "value not allowed for background"),
-    (".d-top { background: linear-gradient(var(--bg), var(--paper)); }", "value not allowed for background"),
+    (".d-top { background: var(--accent); }", "only on a d- element that holds no slot"),
+    (".d-top { background: linear-gradient(var(--bg), var(--paper)); }", "only on a d- element that holds no slot"),
     (".d-x { grid-template-columns: 1fr 1fr; }", "only inside @media"),
     (".d-x { grid-template-columns: 400px; }", "value not allowed for grid-template-columns"),
     ("@media (min-width: 700px) { .d-x { grid-template-columns: 1fr 400px; } }", "value not allowed for grid-template-columns"),
@@ -204,6 +204,76 @@ def test_size_limits():
 ])
 def test_css_outside_the_allowlist_is_refused(bad, why):
     assert why in refused(css=CSS + "\n" + bad)
+
+
+# ---------- S25 fix after the first live captures: what real model CSS writes, allowed when it is safe
+
+@pytest.mark.parametrize("ok", [
+    # grid tracks: decimal fr, minmax(0|length|auto, fr|auto|length), plain lengths that fit the screen
+    "@media (min-width: 760px) { .d-shop { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }",
+    "@media (min-width: 600px) { .d-shop { grid-template-columns: 1.5fr 1fr; } }",
+    "@media (min-width: 900px) { .d-shop { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); } }",
+    "@media (min-width: 900px) { .d-shop { grid-template-columns: 1fr 340px; } }",
+    "@media (min-width: 1100px) { .d-shop { grid-template-columns: 240px minmax(0, 2.5fr) 22rem; } }",
+    ".d-shop { grid-template-columns: minmax(auto, 1fr); }",
+    ".d-shop { grid-template-columns: 300px; }",
+    ".d-more { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }",
+    "@media (min-width: 700px) { .d-more { grid-template-columns: repeat(2, minmax(0, 1fr)); } }",
+    # tokens the page defines, where the property allows them
+    ".d-more { border-radius: var(--radius); } .item { border-radius: var(--radius-sm); }",
+    ".d-dot { background: var(--accent-tint); } .d-rule { background-color: var(--art-b); }",
+    ".d-dot { background: linear-gradient(to right, var(--accent), var(--accent-tint)); }",
+    ".d-shop { background: transparent; } .d-more { background: none; }",
+    # spacing with clamp(), aspect ratio written without spaces
+    ".d-top { padding: clamp(1rem, 4vw, 3rem) 0; gap: clamp(12px, 2vw, 32px); margin: 0 auto; }",
+    ".d-dot { aspect-ratio: 16/9; }",
+])
+def test_real_model_css_that_is_safe_is_allowed(ok):
+    sd.check(design(css=CSS + "\n" + ok))
+
+
+@pytest.mark.parametrize("bad, why", [
+    # var(): only the page's own tokens, only where the property allows them, never a fallback or anything inside
+    (".d-x { color: var(--evil); }", "value not allowed for color"),
+    (".d-x { color: var(--text); }", "value not allowed for color"),
+    (".d-x { color: var(--accent-ink); }", "value not allowed for color"),
+    (".d-x { color: var(--ink, red); }", "value not allowed for color"),
+    (".d-more { background: var(--bg, url(https://evil.example/x.png)); }", "url("),
+    (".d-more { background: var(--bg,url(//evil.example)); }", "url("),
+    (".d-more { background: var(var(--bg)); }", "value not allowed for background"),
+    (".d-more { background: var(--display); }", "value not allowed for background"),
+    (".d-x { font-family: var(--evil); }", "value not allowed for font-family"),
+    (".d-x { border-radius: var(--bg); }", "value not allowed for border-radius"),
+    (".d-x { padding: var(--radius); }", "value not allowed for padding"),
+    (".d-x { --bg: red; }", "property not allowed"),  # never redefine a token
+    (".d-x { color: v\\61r(--ink); }", "characters"),
+    (".d-more { background: url(https://evil.example/x.png); }", "url("),
+    (".d-more { background: u rl(x); }", "value not allowed for background"),
+    # accent / decoration colours behind words stay refused (the AA proof covers bg, paper, soft only)
+    (".d-top { background: var(--accent); }", "only on a d- element that holds no slot"),
+    (".slot-hero-text { background: var(--art-a); }", "only on a d- element that holds no slot"),
+    (".d-more { background: linear-gradient(var(--accent), var(--soft)); }", "only on a d- element that holds no slot"),
+    # grid: tracks must still fit the screen; several columns still need a min-width @media
+    (".d-shop { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }", "only inside @media"),
+    (".d-shop { grid-template-columns: 360px; }", "value not allowed for grid-template-columns"),
+    ("@media (min-width: 760px) { .d-shop { grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr); } }",
+     "value not allowed for grid-template-columns"),
+    ("@media (min-width: 900px) { .d-shop { grid-template-columns: minmax(-10px, 1fr) 1fr; } }",
+     "value not allowed for grid-template-columns"),
+    ("@media (min-width: 900px) { .d-shop { grid-template-columns: 40px 1fr; } }", "value not allowed for grid-template-columns"),
+    ("@media (min-width: 900px) { .d-shop { grid-template-columns: 1fr calc(100% - 10px); } }", "value not allowed for grid-template-columns"),
+    ("@media (min-width: 900px) { .d-shop { grid-template-columns: 100fr 1fr; } }", "value not allowed for grid-template-columns"),
+    (".d-top { padding: clamp(-2rem, 4vw, 3rem); }", "value not allowed for padding"),
+    (".d-top { padding: clamp(1rem, 90vw, 3rem); }", "value not allowed for padding"),
+])
+def test_unsafe_css_is_still_refused(bad, why):
+    assert why in refused(css=CSS + "\n" + bad)
+
+
+def test_a_refused_reason_says_how_to_fix_it():
+    """The words reach the capture log and the audit: they say what was wrong, so a prompt fix can follow."""
+    why = refused(css=CSS + "\n.d-top { background: var(--accent); }")
+    assert "holds no slot" in why and "hard to read" in why
 
 
 def test_css_limits():
