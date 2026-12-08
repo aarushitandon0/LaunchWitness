@@ -149,7 +149,7 @@ def request_for(target: str) -> tuple[str, dict, callable]:
             with designer_on():  # draw the page in THIS script only; the app's own flag is untouched
                 found = site_check.check(profile, design)
             if found:
-                raise ValueError("page checks: " + "; ".join(found))
+                raise site_design.Refused("page checks: " + "; ".join(found), [f"page check: {x}" for x in found])
         return f"designer_site_{arg}", kw, check
     if agent == "mystery":
         from app.sites import fulfilment
@@ -194,6 +194,17 @@ def designer_on():
         get_settings.cache_clear()
 
 
+def explain(target: str, head: str, e: Exception) -> None:
+    """Print why a reply failed: EVERY problem the checker found, one per line (Refused.problems), else the error."""
+    found = getattr(e, "problems", None)
+    if found and len(found) > 1 or found and found[0] != str(e):
+        print(f"{target}: {head} ({type(e).__name__}: {len(found)} problem(s)):")
+        for x in found:
+            print(f"   - {x}")
+    else:
+        print(f"{target}: {head} ({type(e).__name__}: {str(e)[:300]})")
+
+
 def reply_json(text: str) -> dict:
     """The JSON in a saved raw reply, read the way LiveClaudeClient reads it."""
     text = text.strip()
@@ -217,7 +228,7 @@ def recheck(targets: list[str]) -> int:
             data = reply_json(json.loads(raw_path.read_text(encoding="utf-8"))["text"])
             validate(data)
         except Exception as e:  # noqa: BLE001 - any failure is reported and nothing is saved
-            print(f"{target}: still NOT passing ({type(e).__name__}: {str(e)[:300]})")
+            explain(target, "still NOT passing", e)
             status = 1
             continue
         path = FIXTURE_DIR / f"{fixture}.json"
@@ -291,7 +302,8 @@ def main(args: list[str]) -> int:
             data = client.ask_json(fixture=fixture, **kw)
             validate(data)
         except Exception as e:
-            print(f"{target}: NOT saved ({type(e).__name__}: {str(e)[:300]}). Stopping: no more calls this run.")
+            explain(target, "NOT saved", e)
+            print("   Stopping: no more calls this run.")
             if client.last_raw:
                 print(f"   the raw reply is in replay/raw/claude/{fixture}.json (git-ignored); after a fix, check it "
                       f"again for free: --recheck {target}")

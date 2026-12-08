@@ -4,9 +4,9 @@ Claude Code reads this at the start of every session and updates it at the end. 
 
 ## Current milestone
 
-**Session 25 (Dec 8-10, Opus, cloud): "Design a whole new page for me". Steps 1-8 done; steps 1-6 merged to `main` (PR 24), 7-8 on `claude/relaxed-cori-ixx6er`; not deployed, `SITE_DESIGNER_ENABLED` still false.**
-Status: ruff clean; backend suite 2345 passed, 2 skipped, 1 failed (`test_s13_scale.py::test_godaddy_calls_stay_under_the_rate_limit`, a timing test that passes alone; earlier sessions skipped that file); e2e `w-s25` green at 390/1440 for meera_cakes, tailor, tiffin_service (slots shown, one form, basket total, no sideways scroll, no console errors, computed contrast >= 4.5 on every visible word); whole e2e suite green with the flag on (66 + 1 skipped; `h-s12` "symptom box" flaked once late in the run and passes alone, flag on and off). Screenshots `docs/screenshots/s25/`. CHECKS_MATRIX section 8.
-**Next (owner):** capture the three `designer_site_*` fixtures live on the laptop (`capture_live_fixtures.py designer_site:<seller>`, ~3 strong calls), look at the screenshots, then decide whether to set `SITE_DESIGNER_ENABLED=true` on the VPS before the hard stop (Dec 10, 6 pm IST). Off = nothing changes.
+**Session 25 (Dec 8-10, Opus, cloud): "Design a whole new page for me". Steps 1-8 merged to `main` (PRs 24-26); second checker fix (Dec 9) on `claude/wizardly-wozniak-2gkml2` (PR to `main`); not deployed, `SITE_DESIGNER_ENABLED` still false.**
+Status (second fix): ruff clean; S25 + S23b 526 passed; full backend suite 2588 passed, 2 skipped, 19 deselected (slow/network markers), 0 failed (test_s13_scale passed in the run); e2e `w-s25` green against a dev server with the flag on (3 passed: 390/1440, slots, basket total, no sideways scroll, contrast, no console errors). A big realistic model-style page also passed a browser check at 390/1440 (no sideways scroll, every slot on screen and uncovered).
+**Next (owner, free first):** pull, then from `backend`: `..\.venv\Scripts\python ..\scripts\capture_live_fixtures.py --recheck designer_site:meera_cakes designer_site:tailor designer_site:tiffin_service` re-checks the run-2 replies already paid for and prints EVERY remaining problem, one per line; a reply that passes is saved as the fixture. Only if something still fails and is worth it: one more live capture (ask first; ~$0.05 each). Then decide on the flag before the hard stop (Dec 10, 12:00 IST for this work). Off = nothing changes.
 Plan and rules: `docs/S25.md` (owner-approved, with all five defaults). Behind `SITE_DESIGNER_ENABLED` (default false).
 
 Decisions (S25, owner): **scope change**: Claude (the strong model, `CLAUDE_MODEL_STRONG`, `max_tokens` 3000, own cap
@@ -25,6 +25,21 @@ the script). New `--recheck` re-checks replies already paid for, offline. Flag s
 Decisions (S25 fix, mine): grid tracks' minimum widths now count toward the screen budget (stricter than before for
 minmax(300px, ...) pairs); accent backgrounds behind slots stay refused (the AA proof only covers bg, paper, soft), the
 prompt says where to put a coloured band instead.
+
+S25 second fix (Dec 9, after live run 2: `cursor`, `max-width: 1200px`, `width: 12px`): the checker reports EVERY
+problem (HTML, selector, property, value, palette, fonts, menu) and the capture tool prints them one per line; the
+allowlist covers ordinary layout and typography CSS, bounded by what each selector styles; the prompt's rules are
+written from the checker's own table. `docs/S25.md` "Amended Dec 9 (second fix)". `site_design.VERSION` 3.
+Decisions (S25 second fix, mine): every slot wrapper now sits on its own layer (`position: relative; z-index: 6` in
+`hero_designed.css`) and a design can't make a box or slot a layer, so nothing a design adds can paint over a slot;
+the code-drawn colour pairs (order and WhatsApp buttons, New badge, play button, monogram, menu chips) are pinned with
+`!important` (closes a pre-existing gap where `.btn { color }` could beat `.btn-primary` on specificity); `opacity`
+below 1 on words only 0.9-1 inside `:hover`/`:focus` (a brief hover fade; the static page keeps the AA proof);
+`transform` stays refused (the prompt says to use colour/shadow hover states); `outline: none` and `white-space: nowrap`
+refused (keyboard focus; words pushed off a phone); `font-size` in em only 1-4.5 (em below 1 would compound when nested);
+decorations and photos never wider than the screen (a wide one would stretch its grid row and cut off the slot beside it);
+`aspect-ratio` allowed on boxes (their height still grows to fit), not on hooks with words; `.d-x { display: grid }` style
+layout now allowed on hooks too (it can't hide anything; `display: none` stays decoration-only).
 
 Decisions (S25 steps 7-8, mine): with the flag on, the S23b button reads "Just change colours and fonts", so `v-s23b` accepts either name; `w-s25` skips when the app runs without the flag (it can sit in the normal suite); the e2e contrast check skips words over a picture or gradient (not measurable from computed styles) and fails if it measured fewer than 40 words, so it can never pass by skipping everything.
 
