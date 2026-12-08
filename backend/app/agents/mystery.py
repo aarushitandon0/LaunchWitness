@@ -623,6 +623,9 @@ def journey(ctx: Ctx, web, url: str, facts: Facts, profile: Profile, base: dict[
                 out.append(Finding(f"accepts:{p.rule}", CONFUSING, f"The shop accepted {p.words}.",
                                    "Write to us from the contact form: your order rules aren't being applied."))
                 ticket = proof.new_ticket(s, b, ctx.run_id, "check")
+        if ticket.order_id is None:  # never used: close it now rather than leave it open for its lifetime
+            s.delete(ticket)
+            s.commit()
         notes.append(f"{len(tries)} order(s) that should be refused tried")
     return out
 

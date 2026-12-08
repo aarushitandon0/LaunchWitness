@@ -18,7 +18,7 @@ from sqlmodel import Session, select
 from app.agents import mystery
 from app.agents.claude_client import FIXTURE_DIR, ClaudeBudgetExceeded, FallbackClaudeClient, FixtureClaudeClient
 from app.agents.reader import Profile
-from app.models import Alert, AuditEvent, Business, CheckResult, ClaudeUsage, Order, Outbox
+from app.models import Alert, AuditEvent, Business, CheckResult, ClaudeUsage, Order, Outbox, TestTicket
 from app.monitor.scheduler import Monitor
 from app.sites import fulfilment as ful
 from app.sites import themes
@@ -166,6 +166,9 @@ def test_orders_that_must_be_refused_create_nothing_and_count_against_no_limit(c
     assert all(a.result == "refused" for a in tries)
     assert len(test_orders(engine, biz["id"])) == n + 1  # only the one realistic test order
     assert not [a for a in audits(engine, "order_placed") if a.result == "blocked"]  # no limit, no abuse guard tripped
+    with Session(engine) as s:  # the refusal tests leave no open test ticket behind
+        assert not s.exec(select(TestTicket).where(TestTicket.business_id == biz["id"],
+                                                   TestTicket.order_id == None)).all()  # noqa: E711
     from tests.conftest import pickup
     from tests.test_s9_phase1 import HOST
 
