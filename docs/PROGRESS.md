@@ -4,7 +4,9 @@ Claude Code reads this at the start of every session and updates it at the end. 
 
 ## Current milestone
 
-**Session 25 (Dec 8-10, Opus, cloud, branch `s25`, not merged, not deployed): "Design a whole new page for me".**
+**Session 25 (Dec 8-10, Opus, cloud): "Design a whole new page for me". Steps 1-8 done; steps 1-6 merged to `main` (PR 24), 7-8 on `claude/relaxed-cori-ixx6er`; not deployed, `SITE_DESIGNER_ENABLED` still false.**
+Status: ruff clean; backend suite 2345 passed, 2 skipped, 1 failed (`test_s13_scale.py::test_godaddy_calls_stay_under_the_rate_limit`, a timing test that passes alone; earlier sessions skipped that file); e2e `w-s25` green at 390/1440 for meera_cakes, tailor, tiffin_service (slots shown, one form, basket total, no sideways scroll, no console errors, computed contrast >= 4.5 on every visible word); whole e2e suite green with the flag on (66 + 1 skipped; `h-s12` "symptom box" flaked once late in the run and passes alone, flag on and off). Screenshots `docs/screenshots/s25/`. CHECKS_MATRIX section 8.
+**Next (owner):** capture the three `designer_site_*` fixtures live on the laptop (`capture_live_fixtures.py designer_site:<seller>`, ~3 strong calls), look at the screenshots, then decide whether to set `SITE_DESIGNER_ENABLED=true` on the VPS before the hard stop (Dec 10, 6 pm IST). Off = nothing changes.
 Plan and rules: `docs/S25.md` (owner-approved, with all five defaults). Behind `SITE_DESIGNER_ENABLED` (default false).
 
 Decisions (S25, owner): **scope change**: Claude (the strong model, `CLAUDE_MODEL_STRONG`, `max_tokens` 3000, own cap
@@ -15,6 +17,8 @@ The JSON also carries `palette` (checked by `design_spec.check_palette`) and `me
 slot is required exactly once (empty slots render empty); no browser on the server (visibility is guaranteed by the CSS
 rules and proven by Playwright on fixtures); no retry (one press = one call); fixtures hand-written, captured live on
 the laptop. Hard stop: Dec 10, 6 pm IST; anything unfinished stays off and isn't deployed.
+
+Decisions (S25 steps 7-8, mine): with the flag on, the S23b button reads "Just change colours and fonts", so `v-s23b` accepts either name; `w-s25` skips when the app runs without the flag (it can sit in the normal suite); the e2e contrast check skips words over a picture or gradient (not measurable from computed styles) and fails if it measured fewer than 40 words, so it can never pass by skipping everything.
 
 **Session 23b (Dec 8, Opus, cloud, branch `s23`, not merged): the daily mystery shopper.** Once a day, for every live
 shop that isn't a guest shop, code reads the shop page like a first-time customer (menu, shown prices, the prices the

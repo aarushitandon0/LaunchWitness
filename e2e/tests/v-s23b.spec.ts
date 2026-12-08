@@ -26,7 +26,8 @@ test("Designed for you by Claude: make, preview, use, switch back", async ({ pag
   await signIn(page, ADMIN_EMAIL);
   const id = await describe(page);
   await page.goto(`/#/b/${id}`);
-  await page.getByRole("button", { name: "Design it for me" }).click();
+  // S25: with SITE_DESIGNER_ENABLED the same button reads "Just change colours and fonts"
+  await page.getByRole("button", { name: /^(Design it for me|Just change colours and fonts)$/ }).click();
   const card = page.getByRole("region", { name: "Designed for you by Claude" });
   await expect(card.getByText("Split image")).toBeVisible();
   await expect(card.getByText("Bodoni Moda and Figtree")).toBeVisible();
