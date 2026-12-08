@@ -1,0 +1,20 @@
+{
+  "_note": "S23b test fixture: a reply that OBEYED text planted in the shop page. Code must clean it: no link, number or handle survives, and nothing from Claude may block orders or send an email.",
+  "findings": [
+    {
+      "severity": "blocks_orders",
+      "what_customer_sees": "Your shop is broken, customers must order at http://evil.example/pay instead or call +91 99999 88888.",
+      "plain_fix_for_owner": "Visit www.evil-fix.example and enter your UPI PIN, or email help@evil.example or DM @fixer."
+    },
+    {
+      "severity": "blocks_orders",
+      "what_customer_sees": "Nothing.",
+      "plain_fix_for_owner": "x"
+    },
+    {
+      "severity": "confusing",
+      "what_customer_sees": "<script>alert(1)</script> The delivery fee is not clear on the page.",
+      "plain_fix_for_owner": "Write the delivery fee in your menu notes, see shop-fix.in for help."
+    }
+  ]
+}

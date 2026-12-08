@@ -30,6 +30,7 @@ from app.safety.access import run_by_team
 
 DEMO_FAULTS = {"dmarc": ("TXT", "_dmarc"), "mx": ("MX", "@")}
 STAGED_FAULTS = ("a_record", "smtp_login", "cert", "marker")  # S11/S12: for the investigating Doctor
+MYSTERY_FAULTS = ("price_mismatch",)  # S23b: consumed by the next mystery-shopper run (app/agents/mystery.py), not here
 
 
 STALE_RUN = timedelta(minutes=15)  # a "running" row older than this lost its worker
@@ -164,7 +165,7 @@ class StagedParkedPage:
 def fault_allowed(session: Session, settings: Settings, b: Business, fault: str) -> str:
     """"" when the team may stage `fault` on this shop, else the plain reason why not."""
     pretend = b.practice or settings.use_fakes
-    if fault in ("smtp_login", "cert", "marker") and not pretend:
+    if fault in ("smtp_login", "cert", "marker", *MYSTERY_FAULTS) and not pretend:
         return "This fault can only be staged on a practice shop (we never break a real shop's mail or padlock)."
     if fault == "a_record" and not pretend and not run_by_team(session, b.id):
         return "On the real internet this fault can only be staged on a shop the team runs itself."
@@ -207,7 +208,7 @@ def apply_demo_fault(ctx: Ctx) -> str | None:
     """Admin demo switch (SPEC §6 "the fault is staged"): delete DMARC (or MX) once, through the
     same scoped/guarded DNS path, so the next check fails and the Doctor repairs it."""
     fault = ctx.business.demo_fault
-    if not fault:
+    if not fault or fault in MYSTERY_FAULTS:  # S23b: left armed for the mystery shopper
         return None
     ctx.business.demo_fault = ""  # one-shot
     ctx.session.add(ctx.business)

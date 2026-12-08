@@ -16,6 +16,7 @@ the job methods directly.
 
 import json
 import threading
+import time
 import zlib
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, wait
@@ -40,6 +41,7 @@ SHOP_BUDGET = {"quick": 90, "daily": 300, "recheck": 300}  # seconds one shop ma
 # S13 B: one check may take at most this long before we stop waiting for it ("couldn't finish"). Above the padlock
 # check's own 2-minute retry for a certificate being issued, so a real slow issue is still seen as a failure.
 CHECK_WATCHDOG = 150
+MYSTERY_RESERVE = 100  # S23b: seconds of the daily budget the mystery shopper needs (a few page loads + one Claude call)
 ROUND_DEADLINE = {"quick": 12 * 60, "daily": 40 * 60}  # a round stops waiting for a shop after this (it keeps going)
 TICK_SECONDS = 60  # the scheduler beat: each tick checks only the shops whose slot it is
 DAILY_SLOTS = 24 * 60  # one slot a minute through the day
@@ -223,6 +225,7 @@ class Monitor:
         if found is None:
             return []
         b, plan = found
+        started = time.monotonic()
         names = QUICK_CHECKS if kind == "quick" else daily_checks(plan.mode)
         try:
             summary = run_checks(self.engine, self.settings, self.integ_for(b), self.claude, plan.id,
@@ -242,7 +245,30 @@ class Monitor:
         if kind == "daily":
             self.expiry_alerts(business_id, summary.run_id)
             self.public_resolvers(business_id, summary.run_id, plan.site_host)
+            self.mystery(business_id, summary.run_id, time.monotonic() - started)
         return failing
+
+    def mystery(self, business_id: int, run_id: int | None, used: float = 0.0) -> None:
+        """S23b: the daily mystery shopper joins the shop's daily run, inside the shop's own time budget. It re-opens
+        that run's test order (no second email). Anything it can't finish is recorded, never a failure of the round."""
+        from app.agents import mystery
+
+        if not run_id or not self.settings.mystery_shopper_enabled:
+            return
+        if self.budgets["daily"] - used < MYSTERY_RESERVE:
+            with Session(self.engine) as s:
+                audit.record(s, actor="mystery_shopper", action="mystery_run", target=f"business:{business_id}",
+                             result="skipped", business_id=business_id, detail="no time left in this shop's daily budget")
+            return
+        try:
+            with Session(self.engine) as s:
+                b = s.get(Business, business_id)
+            mystery.run(self.engine, self.settings, self.integ_for(b), self.claude, business_id, run_id=run_id,
+                        trigger="monitor_daily")
+        except Exception as e:
+            with Session(self.engine) as s:
+                audit.record(s, actor="mystery_shopper", action="mystery_run", target=f"business:{business_id}",
+                             result="failed", business_id=business_id, detail=type(e).__name__)
 
     def public_resolvers(self, business_id: int, run_id: int | None, host: str) -> dict | None:
         """S13b: the daily run also asks three public resolvers; saved as evidence, never alerted on."""

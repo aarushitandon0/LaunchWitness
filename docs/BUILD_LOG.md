@@ -502,3 +502,18 @@ One entry per Claude Code session, newest last. This is what judges read to unde
 - I changed / rejected: chose owner-pasted video links, booking requests (no calendar), a new gallery page, PR without merge.
 - Result: see PROGRESS.md (S24).
 - Next: owner reviews the screenshots and the PR, then merges; re-capture the Reader fixtures live for the new keys.
+
+### Session 23b — 2026-12-08 — Mystery shopper (Opus, cloud) — checkpoint after feature 1
+- Goal: before the Dec 11 finale, a daily "first-time customer" visit to every live shop that finds what would stop or
+  confuse a customer, with code-confirmed facts first and Claude only as a cheap, capped second opinion.
+- Asked Claude to: read the codebase, write a plan (`docs/S23.md`), wait for OK; then build the mystery shopper and
+  stop at a checkpoint with the full suite green and exact VPS deploy steps.
+- Claude built: `app/agents/mystery.py` (page reader, code comparison, order journey reusing the daily test order,
+  should-be-refused test orders, one cleaned Claude call with its own daily cap, one email per blocking problem), the
+  daily hook in `monitor/scheduler.py`, the team's "Run mystery shopper now", the staged `price_mismatch` fault, the
+  report card, 4 fixtures + a capture target, 50 tests, CHECKS_MATRIX section 6.
+- I changed / rejected: Claude-only findings may never block or email; the mystery shopper must re-use the daily test
+  order (one test email a day); should-be-refused orders must not touch customer limits and are audited as tests;
+  feature 2 only after the checkpoint; weekly summary and customer reports postponed.
+- Result: see PROGRESS.md (S23b).
+- Next: deploy feature 1 on the VPS (owner), then feature 2 (Claude's own design).

@@ -416,7 +416,16 @@ export type PhotoList = {
   matched?: string[]; // after an upload: the item(s) it went to
 };
 
-export type DemoFaultName = "" | "dmarc" | "mx" | "a_record" | "smtp_login" | "cert" | "marker";
+export type DemoFaultName = "" | "dmarc" | "mx" | "a_record" | "smtp_login" | "cert" | "marker" | "price_mismatch";
+
+// S23b: the daily mystery shopper's latest look (only CODE-confirmed findings can be "blocks_orders")
+export type MysteryFinding = {
+  severity: "blocks_orders" | "confusing";
+  what_customer_sees: string;
+  plain_fix_for_owner: string;
+  source: "code" | "claude";
+};
+export type Mystery = { at: string; passed: boolean; unfinished: boolean; plain: string; findings: MysteryFinding[]; next: string };
 
 export type Watch = { id: number; address: string; problems: string[]; results: AddressResult[]; last_checked_at: string | null };
 
@@ -466,6 +475,7 @@ export type Report = {
   confirmed_by_you: { what: "whatsapp" | "upi" | "got_it"; label: string; at: string | null }[];
   incidents: Incident[];
   symptoms_left: number;
+  mystery?: Mystery | null;
 };
 
 // ---- who is signed in. The cookies are HttpOnly; the CSRF token comes from /api/auth/me ----
@@ -701,6 +711,7 @@ export const api = {
     zoneApprove: (id: number) => request<ZoneFinding>(`/api/admin/zone-findings/${id}/approve`, { method: "POST" }),
     zoneDismiss: (id: number) => request<ZoneFinding>(`/api/admin/zone-findings/${id}/dismiss`, { method: "POST" }),
   },
+  runMystery: (id: number) => request<{ ok: boolean }>(`/api/admin/businesses/${id}/mystery`, { method: "POST" }),
   setDemoFault: (id: number, fault: DemoFaultName) =>
     request<{ ok: boolean; demo_fault: string }>(`/api/admin/businesses/${id}/demo-fault`, json({ fault }, "PUT")),
 };

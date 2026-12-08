@@ -1,4 +1,27 @@
-# State for the next session (written 2026-11-20 IST, end of Session 22)
+# State for the next session (written 2026-12-08, S23b checkpoint after feature 1)
+
+## Session 23b (Opus, 2026-12-08, cloud): the daily mystery shopper (branch `s23`, NOT merged, NOT deployed)
+
+Plan: `docs/S23.md` (features 1 and 2 approved; 3 weekly summary and 4 customer reports only if the owner asks).
+**Checkpoint:** feature 1 is committed on `s23` so the owner can deploy it before the Dec 11 finale; feature 2 (custom
+design) follows on the same branch.
+- Code map: `app/agents/mystery.py` (page reader `read_page`, `compare` = code findings with fixed keys/words/severity,
+  `customer_form` / `first_good_date` / `probes` / `journey` = the order walk, `ask_claude` = the one cheap call with its
+  own cap, `model_findings` / `clean_text` = cleaning + "confusing" cap, `run` = one visit, `alert` = one email per
+  blocking key, `latest` = the report row). Daily: `Monitor.mystery` (after the daily checks, joins that run, needs
+  `MYSTERY_RESERVE` = 100 s left). Team button `POST /api/admin/businesses/{id}/mystery` (`report.run_mystery_now`).
+  Staged fault `price_mismatch` (`launch_check.MYSTERY_FAULTS`, practice only; ignored by `apply_demo_fault`, consumed by
+  the next mystery run). Report: `report["mystery"]`, `Report.tsx::MysteryCard`, demo switch button.
+- Rules the owner set: only CODE-confirmed findings block orders / open an incident / email; Claude's are capped at
+  "confusing". Should-be-refused test orders use a test ticket (no customer limit, no abuse guard), are audited
+  `mystery_probe` "test: <rule>". The day's monitoring test order is re-opened (same form token = same thank-you page),
+  so a shop still gets ONE test email a day; only the team button may place one more when none exists in 26 h.
+- Env: `MYSTERY_SHOPPER_ENABLED=true`, `MYSTERY_SHOPPER_DAILY_USD=0.10` (both optional: these are the defaults).
+- Fixtures: `mystery_meera_cakes|tailor|tiffin_service` are hand-written placeholders (capture live on the laptop:
+  `capture_live_fixtures.py mystery:<seller>`, `--dry-run` first); `mystery_injection` is a test fixture. A real shop in
+  fixture mode has no saved reply -> code findings only (never another shop's).
+- Tests: `tests/test_s23b_mystery.py` (50). Matrix: `docs/CHECKS_MATRIX.md` section 6.
+
 
 ## Session 22 (Opus, 2026-11-20, laptop, FINAL): hero copy, demo WhatsApp, custom orders, deployed
 

@@ -105,6 +105,9 @@ class Settings(BaseSettings):
     # (e.g. `mailpit` in deploy/docker-compose.local.yml). Refused for any real host name.
     smtp_security: Literal["ssl", "starttls", "plain"] = "ssl"
     smtp_user: str = "hello@example.com"
+    # S23b: the daily mystery shopper (app/agents/mystery.py): on/off, and its own Claude cap per UTC day (USD)
+    mystery_shopper_enabled: bool = True
+    mystery_shopper_daily_usd: float = 0.10
     monitor_workers: int = 4  # S13 B: shops checked at the same time by one process (each in its own thread)
     smtp_daily_limit: int = 450  # S13b: GoDaddy Professional Email allows 500/day per mailbox over SMTP; 50 kept for hand-sent mail
     smtp_password: SecretStr = SecretStr("")

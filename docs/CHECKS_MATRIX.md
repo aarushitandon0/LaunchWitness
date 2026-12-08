@@ -204,3 +204,37 @@ steps written by code (stored on the check's row, so the report shows it).
 
 Whole-system invariants 9 (at most one "keeps breaking" email per check per day) and 10 (an unfinished check, and its run, are never
 "passed") were added to `test_s11_invariants.py`.
+
+## 6. Mystery shopper (S23b, daily, live non-guest shops)
+
+Once a day, inside the shop's daily run and time budget (it needs `MYSTERY_RESERVE` = 100 s left of the 300 s), code looks at the
+live page like a first-time customer on a phone (`app/agents/mystery.py`; plain HTTP + HTML, no browser) and compares what it reads
+with what she saved (`live_contact.public_profile`: what customers are meant to see). It is saved as a `mystery_shopper` row in that
+day's run (the report's "Mystery shopper" card, the incident timeline). **Only a finding confirmed by CODE can block orders, open an
+incident or send an email.** Claude's findings are always "confusing". Nothing is ever fixed automatically.
+
+| What code finds (key) | Severity | What the owner sees / does | Test (`test_s23b_mystery.py::`) |
+|---|---|---|---|
+| No order form (`no_order_form`) | blocks orders | "write to us" | `test_no_order_form_is_a_blocking_fact` |
+| An item missing from the menu, a size missing, the basket's price ≠ hers, the menu's price ≠ hers (`missing_item:` `sizes_differ:` `price_mismatch:` `price_shown:`) | blocks orders | Review → check the item → Save | `test_code_finds_a_wrong_number_a_wrong_price_and_a_missing_item` |
+| The WhatsApp / Call button opens another number (`whatsapp_differs`, `phone_differs`) | blocks orders | Review → check, confirm, Save | same |
+| The date picker allows a day sooner than her notice, its days off differ, the PINs it checks differ, it offers a pickup/delivery she doesn't (`date_rule_differs`, `days_off_differ`, `pins_differ`, `fulfilment_differs`) | blocks orders | Review → check → Save | rules in `compare()`; no false alarm on any look × item/service/class: `test_page_reader_finds_nothing_wrong_on_a_consistent_page` (33 cases) |
+| A realistic order (the earliest date she accepts, a place she serves) is refused by her own order rules (`valid_order_refused`) | blocks orders | the refusal's own words + "check dates, areas, item rules" | `parse_order_form` is run on it in `shop()` |
+| The test order doesn't reach the thank-you page (`order_refused`); the pay step is missing (`pay_step_missing`); "pay now" without a UPI ID (`pay_link_missing`) | blocks orders | exact steps | `test_thank_you_page_must_show_the_pay_step` |
+| The date picker starts later than her notice (`date_rule_later`); her hours aren't shown (`hours_missing`); an order that should be refused was accepted (`accepts:<rule>`) | confusing | report only | — |
+| Claude (first-time customer view), cleaned: no link, email, domain, phone number or @handle it wrote survives; capped at 5 | always confusing | report only, never an email | `test_claude_findings_are_cleaned_and_never_block` |
+
+| Situation | What happens | Test |
+|---|---|---|
+| The day's monitoring test order exists | re-opened with the same form token: the shop shows the same thank-you page, **no new order, no second email** | `test_daily_round_reuses_the_test_order_one_email_never_the_seller` |
+| No monitoring test order in the last 26 h (the team's button) | one test order through the ticket path: TEST banner, LaunchWitness's check mailbox, `is_test`, never the seller | `test_own_run_places_one_test_order_to_the_check_mailbox` |
+| Orders that must be refused (a closed day, sooner than her notice, a PIN outside her area) | posted as test orders (ticket): refused, nothing saved, nothing sent, no customer limit or abuse guard touched, audited `mystery_probe` "test: <rule>" | `test_orders_that_must_be_refused_create_nothing_and_count_against_no_limit` |
+| She is taking a break | the page is read, no orders are tried | `test_a_shop_on_a_break_gets_no_test_orders` |
+| The page doesn't open | "couldn't check" (unfinished): no incident, no email (the HTTPS check covers outages) | — |
+| A blocking finding | an incident with exact numbered steps (Doctor-style, `needs_you`) + ONE email per finding key until a later visit no longer finds it | `test_staged_price_mismatch_blocks_orders_and_emails_once` |
+| Prompt injection in her page text | page text is fenced as `<page_text>` data (angle brackets removed, so it can't close the fence); the reply is schema-bound, cleaned, capped | `test_page_text_is_fenced_data`, `test_claude_findings_are_cleaned_and_never_block` |
+| Over `MYSTERY_SHOPPER_DAILY_USD` (default $0.10/day, all shops), Claude down, bad JSON twice, no saved reply | code findings alone make the result; the blocked call is audited | `test_daily_cost_cap_blocks_the_call_code_findings_still_count`, `test_no_saved_reply_means_code_only` |
+| Live Claude over the global cap | the sample (fixture) fallback is never used for a real shop | `test_a_sample_fallback_reply_is_never_used` |
+| Guest, paused, not-live shops; `MYSTERY_SHOPPER_ENABLED=false`; under 100 s left in the budget | skipped (audited) | `test_guest_paused_and_unlaunched_shops_are_skipped`, `test_switched_off_and_out_of_time` |
+| Staged fault `price_mismatch` (practice shops only) | the basket price of the first item is ₹50 more than the menu for one visit; a normal check run leaves it armed | `test_staged_price_mismatch_blocks_orders_and_emails_once`, `test_staged_fault_is_practice_only` |
+| "Run mystery shopper now" | team only (`POST /api/admin/businesses/{id}/mystery`), its own check run, audited | `test_run_now_is_team_only` |

@@ -107,6 +107,7 @@ ROUTES: dict[tuple[str, str], str] = {
     ("POST", "/api/admin/businesses/{business_id}/publish-edit"): ADMIN,
     ("POST", "/api/admin/businesses/{business_id}/discard-edit"): ADMIN,
     ("PUT", "/api/admin/businesses/{business_id}/demo-fault"): ADMIN,
+    ("POST", "/api/admin/businesses/{business_id}/mystery"): ADMIN,  # S23b: "Run mystery shopper now"
     ("DELETE", "/api/admin/practice-businesses/{business_id}"): ADMIN,
     ("GET", "/api/admin/reports"): ADMIN,
     ("POST", "/api/admin/reports/{report_id}/close"): ADMIN,
