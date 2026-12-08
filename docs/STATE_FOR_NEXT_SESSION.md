@@ -665,6 +665,9 @@ routes `POST/PUT /api/businesses/{id}/design/site` (3/day, audited), preview `?l
 Green: full backend suite + ruff; whole e2e suite with the flag on (one known flake, `h-s12` symptom box, passes alone).
 
 To turn it on (owner only, before Dec 10 12:30 UTC, else leave it off):
+0. Free first: `cd backend && ../.venv/bin/python ../scripts/capture_live_fixtures.py --recheck designer_site:meera_cakes
+   designer_site:tailor designer_site:tiffin_service` re-checks the Dec 9 replies already paid for (no call); a reply
+   that passes now is saved. Capture live only the ones still failing.
 1. Laptop: `cd backend && CLAUDE_MODE=live ../.venv/bin/python ../scripts/capture_live_fixtures.py --dry-run designer_site:meera_cakes`,
    then without `--dry-run` for meera_cakes, tailor, tiffin_service (3 strong calls); then `../.venv/bin/pytest -q tests/test_s25_*.py` (a live reply that fails the checks fails the tests: keep the hand-written one).
 2. Merge this branch's PR, then on the VPS: `cd ~/LaunchWitness && git pull --ff-only`, add `SITE_DESIGNER_ENABLED=true`

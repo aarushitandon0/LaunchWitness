@@ -21,6 +21,8 @@ Usage (CLAUDE_MODE=live and ANTHROPIC_API_KEY in the environment):
     (Windows venv: use ../.venv/Scripts/python.exe instead of ../.venv/bin/python)
     ... --dry-run <targets>   worst-case cost per target, no key needed, no call made
     ... --report              today's live spend from the ClaudeUsage table, per fixture
+    ... --recheck <targets>   re-run today's checks on the raw replies already saved in replay/raw/claude/ (no call,
+                              no spend); a reply that passes now is saved as the fixture
 
 S14 (shop themes): the Reader now also picks a theme, an accent and three short lines of page copy. The saved Reader
 replies carry hand-written values for these (marked `_note` + `_theme_placeholder`). To replace them with live ones
@@ -38,7 +40,9 @@ Only `theme`, `accent` and `section_copy` are copied into the saved file; `_note
 """
 
 import json
+import os
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,7 +146,8 @@ def request_for(target: str) -> tuple[str, dict, callable]:
 
         def check(data):
             design = site_design.check({k: v for k, v in data.items() if k != "_note"})  # Refused = not saved
-            found = site_check.check(profile, design)  # needs SITE_DESIGNER_ENABLED=true in the environment
+            with designer_on():  # draw the page in THIS script only; the app's own flag is untouched
+                found = site_check.check(profile, design)
             if found:
                 raise ValueError("page checks: " + "; ".join(found))
         return f"designer_site_{arg}", kw, check
@@ -170,6 +175,55 @@ def request_for(target: str) -> tuple[str, dict, callable]:
                 raise ValueError(f"fix {data.get('fix_id')!r} not allowed for {arg}")
         return f"doctor_{arg}", kw, check
     raise SystemExit(f"Unknown target {target}")
+
+
+@contextmanager
+def designer_on():
+    """S25: the page checks draw the designed page, which the renderer only does with SITE_DESIGNER_ENABLED. This
+    script is a laptop tool, never the app: switch it on for the check alone, then put the environment back."""
+    old = os.environ.get("SITE_DESIGNER_ENABLED")
+    os.environ["SITE_DESIGNER_ENABLED"] = "true"
+    get_settings.cache_clear()
+    try:
+        yield
+    finally:
+        if old is None:
+            os.environ.pop("SITE_DESIGNER_ENABLED", None)
+        else:
+            os.environ["SITE_DESIGNER_ENABLED"] = old
+        get_settings.cache_clear()
+
+
+def reply_json(text: str) -> dict:
+    """The JSON in a saved raw reply, read the way LiveClaudeClient reads it."""
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`").removeprefix("json").strip()
+    return json.loads(text)
+
+
+def recheck(targets: list[str]) -> int:
+    """--recheck: run today's checks on replies ALREADY PAID FOR (replay/raw/claude/<fixture>.json). No call, no
+    spend, no key needed. A reply that passes now is saved as the fixture, exactly as a live capture would."""
+    status = 0
+    for target in targets:
+        fixture, _kw, validate = request_for(target)
+        raw_path = RAW_DIR / f"{fixture}.json"
+        if not raw_path.exists():
+            print(f"{target}: no saved raw reply at {raw_path.relative_to(ROOT)}")
+            status = 1
+            continue
+        try:
+            data = reply_json(json.loads(raw_path.read_text(encoding="utf-8"))["text"])
+            validate(data)
+        except Exception as e:  # noqa: BLE001 - any failure is reported and nothing is saved
+            print(f"{target}: still NOT passing ({type(e).__name__}: {str(e)[:300]})")
+            status = 1
+            continue
+        path = FIXTURE_DIR / f"{fixture}.json"
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"{target}: passes now; saved {fixture}.json from the reply already paid for")
+    return status
 
 
 def report() -> int:
@@ -203,6 +257,8 @@ def main(args: list[str]) -> int:
     settings = get_settings()
     if args == ["--report"]:
         return report()
+    if args and args[0] == "--recheck":
+        return recheck(args[1:])
     dry = "--dry-run" in args
     theme_only = "--theme-only" in args
     targets = [a for a in args if a not in ("--dry-run", "--theme-only")]
@@ -236,6 +292,9 @@ def main(args: list[str]) -> int:
             validate(data)
         except Exception as e:
             print(f"{target}: NOT saved ({type(e).__name__}: {str(e)[:300]}). Stopping: no more calls this run.")
+            if client.last_raw:
+                print(f"   the raw reply is in replay/raw/claude/{fixture}.json (git-ignored); after a fix, check it "
+                      f"again for free: --recheck {target}")
             status = 1
         else:
             path = FIXTURE_DIR / f"{fixture}.json"
