@@ -12,7 +12,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from app.agents.reader import Product, Profile
-from app.sites import design_spec, faq, motifs, offering, themes
+from app.sites import design_spec, faq, motifs, offering, site_design, themes
 from app.sites import fulfilment as ful
 from app.sites import items as sell
 from app.sites.items import line_label
@@ -260,6 +260,19 @@ def delivery_refusal(profile: Profile) -> str:
     return _refusal(profile)
 
 
+def designed(profile: Profile, override: dict | None = None) -> dict | None:
+    """S25: the page design to draw, checked again now; None = the standard page. Off unless SITE_DESIGNER_ENABLED.
+    `override`: the owner's preview of a saved design she hasn't applied yet."""
+    raw = override if override is not None else profile.site_design
+    if not raw:
+        return None
+    from app.config import get_settings
+
+    if not get_settings().site_designer_enabled:
+        return None
+    return site_design.recheck(raw)
+
+
 # S23: how many of the shop's own photos each hero layout shows (the rest go to the strip under it)
 HERO_PHOTOS = {"centered": 3, "collage": 3, "split": 2, "arch": 2, **design_spec.HERO_PHOTOS}
 
@@ -268,10 +281,12 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
                 form_values: dict | None = None, claim_error: str = "", preview: bool = False, shop: str = "", demo: bool = False,
                 base: str = "", photos: dict | None = None, full_dates: list[str] | None = None,
                 today: "date | None" = None, share_url: str = "", credits: list[dict] | None = None,
-                video_cards_override: list[dict] | None = None) -> str:
+                video_cards_override: list[dict] | None = None, site_override: dict | None = None,
+                _check: bool = True) -> str:
     """page: 'home' | 'privacy' | 'thanks' | 'whatsapp' (demo only). preview=True: the owner's private look at a shop that
     isn't public (banner on top, the order button is off). demo=True: a sample shop served by the app at
     `base` (e.g. /demo/meera), labelled as a demo; its form places no order."""
+    args = dict(locals())  # S25: to draw the page again with the standard look if a design fails its checks
     theme, accent = themes.resolve(profile)
     motif, art_variant = motifs.signature(theme.key, profile.name, profile.motif, profile.art)
     custom = design_spec.keys_only(profile.custom_design)  # S23b: "Designed for you by Claude" (checked again here)
@@ -279,6 +294,10 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
         theme, accent = design_spec.theme_for(theme, custom)
         motif = profile.motif if profile.motif in motifs.LABELS else custom["motif"]
         art_variant = motifs.clean_arrangement(profile.art) or custom["art"]
+    site = designed(profile, site_override) if page == "home" else None  # S25: "Design a whole new page for me"
+    if site:
+        theme, accent = site_design.theme_for(theme, site)
+        custom = None
     cats = group_products(profile.products)
     sc = profile.section_copy
     tagline = profile.tagline.strip()
@@ -300,9 +319,12 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
     cards = video_cards_override if video_cards_override is not None and not profile.videos else video_cards(profile)
     if cards:  # S24: her videos sit right after the menu
         after.insert(0, "videos")  # photos shown in the hero; the rest go to the strip below it
-    return _env.get_template("seller.html").render(
+    html = _env.get_template("seller.html").render(
         theme=theme,
         accent=accent,
+        site=site,  # S25: a designed page (structure + CSS checked again here); None = the standard page
+        site_tokens=site_design.tokens(site) if site else [],
+        site_css=site_design.scoped_css(site) if site else "",
         custom=custom,  # S23b: body classes + css/custom.css; the look's own touches (theme_<key>.css) are skipped
         board_items=[x for x in profile.products if not x.sold_out][:5] if theme.hero == "menufirst" else [],
         css=themes.css_for(theme, accent),
@@ -386,3 +408,18 @@ def render_site(profile: Profile, *, page: str = "home", order: dict | None = No
         pay=pay_view(profile, order) if page == "thanks" and order else None,
         pickup_text="You collect it. The shop shares the exact address on WhatsApp once your order is confirmed.",
     )
+    if site and _check and not _designed_page_ok(profile, site, html, day, args):
+        return render_site(**{**args, "site_override": {}, "_check": False})  # her template or spec design
+    return html
+
+
+def _designed_page_ok(profile: Profile, site: dict, html: str, day: "date", args: dict) -> bool:
+    """S25, every time a designed page is drawn: each slot once (always), and the full checks (cached per design,
+    profile, day and photos; app/sites/site_check.py)."""
+    from app.sites import site_check
+
+    if any(html.count(f'class="slot slot-{n}"') != 1 for n in site_design.SLOTS):
+        return False
+    kw = {k: args[k] for k in ("photos", "full_dates", "preview", "demo", "base", "credits", "video_cards_override")}
+    photos_key = repr(sorted((args["photos"] or {}).get("shop", []), key=repr))[:2000] + repr(args["video_cards_override"])
+    return site_check.passes_cached(profile.model_copy(update={"site_design": {}}), site, day, photos_key, **kw)

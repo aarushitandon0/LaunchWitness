@@ -345,7 +345,7 @@ def _fixed(t: str) -> float:
 def _track(t: str, fixed_ok: bool = False) -> bool:
     if fixed_ok and _num(t, FIXED_TRACK) is not None:
         return True
-    if re.fullmatch(r"\d{1,2}(\.\d)?fr|auto|min-content|max-content", t):
+    if re.fullmatch(r"\d{1,2}(\.\d{1,2})?fr|auto|min-content|max-content", t):
         return t not in ("min-content", "max-content")
     m = re.fullmatch(r"minmax\(([^,()]+),([^,()]+)\)", t)
     if m:

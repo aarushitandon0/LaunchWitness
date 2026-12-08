@@ -1,0 +1,14 @@
+  /* S25 "Design a whole new page for me": the neutral defaults of a designed page (Claude's own CSS, checked and
+     scoped under .lw-site, comes after this). Every slot holds code-rendered markup; nothing here hides one. */
+  body.designed { overflow-x: clip; }
+  .lw-site { display: block; padding-bottom: 40px; }
+  .lw-site .slot, .lw-site [class^="d-"], .lw-site [class*=" d-"] { min-width: 0; }
+  .lw-site .slot { overflow-wrap: anywhere; }
+  .lw-site .slot-hero-text .hero-text { padding: 28px 0 8px; }
+  .lw-site .slot-hero-text h1 { font-size: clamp(38px, 9vw, 72px); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+  .lw-site .slot-photos { padding: 12px 0 0; }
+  .lw-site .slot-photos .hero-art { display: grid; gap: 12px; }
+  .lw-site .slot-photos .photo-panel, .lw-site .slot-photos .art-panel { border-radius: calc(var(--radius) * 1.2); }
+  .lw-site .slot-order { padding-top: 40px; }
+  .lw-site hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+  .lw-site .slot:empty { display: none; }

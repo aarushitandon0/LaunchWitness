@@ -40,10 +40,11 @@
 {% include "css/menu_" ~ theme.menu ~ ".css" %}
 {% include "css/items.css" %}
 {% if videos or mixed %}{% include "css/s24.css" %}{% endif %}
-{% if custom %}{% include "css/custom.css" %}{% else %}{% include "css/theme_" ~ theme.key ~ ".css" ignore missing %}{% endif %}
+{% if site %}{% if theme.dark %}:root { color-scheme: dark; } .btn-line { color: var(--ink); border-color: var(--line2); }{% endif %}
+{{ site_css }}{% elif custom %}{% include "css/custom.css" %}{% else %}{% include "css/theme_" ~ theme.key ~ ".css" ignore missing %}{% endif %}
 {% endfilter %}</style>
 </head>
-<body class="theme-{{ theme.key }}{% if custom %} custom cards-{{ custom.cards }} space-{{ custom.spacing }}{% endif %}">
+<body class="theme-{{ theme.key }}{% if site %} designed{% endif %}{% if custom %} custom cards-{{ custom.cards }} space-{{ custom.spacing }}{% endif %}">
 <a class="skip" href="#{{ 'menu' if page == 'home' else 'main' }}">Skip to {{ 'the menu' if page == 'home' else 'the page' }}</a>
 {% if preview %}<div role="note" class="banner" style="background:#1f2937">Preview: only you can see this page. It isn't public.</div>{% endif %}
 {% if demo %}<div role="note" class="banner demo-banner" style="background:#7c2d12"><strong>Demo shop: orders here are not real.</strong> A sample made by LaunchWitness. <a href="/#/demos" style="color:#fff;text-decoration:underline">All demo shops</a> · <a href="/" style="color:#fff;text-decoration:underline">LaunchWitness</a></div>{% endif %}
@@ -187,24 +188,10 @@
 </section>
 {%- endif -%}
 {%- endmacro -%}
-
-<header class="bar">
-  <div class="wrap">
-    <div class="pill">
-    <a class="brand" href="{{ base }}/"><span class="mono" aria-hidden="true">{{ monogram }}</span><span>{{ p.name }}</span></a>
-    {% if page == "home" %}
-    <nav class="links" aria-label="Sections"><a href="#menu">{{ theme.nav_word if menu_title == theme.menu_word else ("Classes" if kind == "class" else "Services") }}</a>{% if "how" in theme.before or "how" in theme.after %}<a href="#how">How it works</a>{% endif %}{% if about_text %}<a href="#about">About</a>{% endif %}<a href="#contact">Contact</a></nav>
-    <a class="btn btn-primary btn-sm" href="#order">{{ words.nav }}</a>
-    {% else %}<a class="btn btn-line btn-sm" href="{{ base }}/">Back to the shop</a>{% endif %}
-    </div>
-  </div>
-</header>
-
-{% if page == "home" %}
-<main class="wrap" id="main">
-  <section class="hero hero-{{ theme.hero }}" id="top">
-    <div class="motif-wrap motion-{{ motion }}" data-motif="{{ motif }}" data-art="{{ art_variant }}" aria-hidden="true">{{ motif_svg }}</div>
-    <div class="hero-text">
+{#- S25: the page's parts as macros: the standard page calls them in its fixed order, a designed page
+    (app/sites/site_design.py) places them as slots. The markup inside each one is unchanged. -#}
+{%- macro s_hero_text() -%}
+<div class="hero-text">
       {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
       <h1>{{ headline }}</h1>
       {% if lede %}<p class="lede">{{ lede }}</p>{% endif %}
@@ -219,7 +206,9 @@
         {% if p.phone %}<a class="btn btn-line" href="tel:{{ p.phone | replace(' ', '') }}">{{ icon("phone") }}Call</a>{% endif %}
       </div>
     </div>
-    <div class="hero-art{% if hero_photos %} has-photo{% endif %} n{{ hero_photos | length }}">
+{%- endmacro -%}
+{%- macro s_hero_art() -%}
+<div class="hero-art{% if hero_photos %} has-photo{% endif %} n{{ hero_photos | length }}">
       {#- S23: centered and collage always show three panels (drawn art where a photo is missing); split and arch add a
           second, smaller photo only when there is one. -#}
       {%- set always = 3 if theme.hero in ("centered", "collage", "gallery") else (0 if theme.hero == "menufirst" else 1) -%}
@@ -227,27 +216,24 @@
       {%- if board_items -%}<div class="hero-board"><p class="board-h">{{ menu_title }}</p><ul>{% for item in board_items %}<li><span>{{ item.name }}</span><b>{{ price(item) }}</b></li>{% endfor %}</ul><a href="#menu">{{ cta }}</a></div>{%- endif -%}
       {%- if theme.hero in ("ledger", "editorial") and min_price is not none -%}<div class="price-card"><small>Prices start at</small><b>{{ min_price | inr }}</b></div>{%- endif -%}
     </div>
-  </section>
-  <div class="motif-band" data-motif="{{ motif }}" aria-hidden="true">{{ band_svg }}</div>
-
-  {% if rest_photos %}
+{%- endmacro -%}
+{%- macro s_strip() -%}
+{% if rest_photos %}
   <ul class="gallery n{{ rest_photos | length }}" aria-label="Photos">{% for ph in rest_photos %}
     <li><img src="{{ ph.small }}" srcset="{{ ph.small }} {{ ph.small_w }}w, {{ ph.large }} {{ ph.large_w }}w"
       sizes="(min-width: 900px) 33vw, 80vw" width="{{ ph.large_w }}" height="{{ ph.large_h }}" alt="{{ ph.alt }}"
       loading="lazy" decoding="async"></li>{% endfor %}
   </ul>
   {% endif %}
-
-  {% if is_break %}<div class="break-note" role="status" id="break"><b>{{ break_text }}.</b> You can look around, but this shop isn't taking orders right now.</div>{% endif %}
-
-  {% for name in theme.before %}{{ section(name) }}{% endfor %}
-
-  <form class="layout" method="post" action="{{ base }}/order" id="order-form" enctype="multipart/form-data"
+{%- endmacro -%}
+{%- macro s_form_open(cls="layout") -%}
+<form class="{{ cls }}" method="post" action="{{ base }}/order" id="order-form" enctype="multipart/form-data"
     data-fee="{{ p.shipping_fee_inr if offers.india else p.delivery_fee_inr }}" data-free-above="{{ p.free_delivery_above_inr if offers.local else 0 }}"
     data-local="{{ 1 if offers.local else 0 }}" data-terms="{{ p.payment_terms }}" data-advance="{{ p.advance_percent }}"
     data-pins="{{ area_pins }}" data-places="{{ area_places }}" data-refusal="{{ refusal_text }}"{% if mixed %} data-mixed="1"{% endif %}>
-    <div>
-      <section class="section menu-{{ theme.menu }}" id="menu" aria-labelledby="menu-h" style="padding-top:{{ '44px' if not theme.before else '40px' }}">
+{%- endmacro -%}
+{%- macro s_menu() -%}
+<section class="section menu-{{ theme.menu }}" id="menu" aria-labelledby="menu-h" style="padding-top:{{ '44px' if not theme.before else '40px' }}">
         <h2 class="section-h" id="menu-h">{{ 'Price list' if theme.menu == 'pricelist' else menu_title }}</h2>
         <p class="section-sub">{{ words.menu_sub }}</p>
         {% if new_names %}<p class="new-strip"><span class="new-badge">New</span> New on the menu: {{ new_names | join(", ") }}</p>{% endif %}
@@ -273,10 +259,9 @@
         </div>
         {% endif %}
       </section>
-      {% for name in after_sections %}{{ section(name) }}{% endfor %}
-    </div>
-
-    <aside class="panel" id="order" aria-labelledby="order-h">
+{%- endmacro -%}
+{%- macro s_order() -%}
+<aside class="panel" id="order" aria-labelledby="order-h">
       <h2 id="order-h">{{ words.panel }}</h2>
       <p class="hint" style="margin:0">Nothing is charged on this page. {{ terms_text }}</p>
       {% if is_break %}<p class="break-note" role="status"><b>{{ break_text }}.</b> This shop isn't taking orders right now.</p>{% endif %}
@@ -399,9 +384,9 @@
       {% if demo %}<p class="hint" role="note">This is a demo shop: sending this form places no order.</p>{% endif %}
       <button class="btn btn-primary btn-block" type="submit"{% if is_break %} disabled{% endif %}>{% if is_break %}{{ words.closed }}{% else %}{{ words.submit }}{% endif %}</button>
     </aside>
-  </form>
-  {# S23: the page ends with a way to reach her: only the contact routes she gave (no form, nothing stored) #}
-  <section class="touch" id="contact" aria-labelledby="contact-h">
+{%- endmacro -%}
+{%- macro s_contact() -%}
+<section class="touch" id="contact" aria-labelledby="contact-h">
     <div>
       <h2 class="section-h" id="contact-h">Get in touch</h2>
       <p class="lede">{% if whatsapp_url or p.phone %}{{ words.contact }} Message {{ p.name }} on WhatsApp{% if p.phone %} or call{% endif %}.{% else %}{{ words.contact }} Add them to your {{ words.noun }} note and {{ p.name }} will get back to you.{% endif %}</p>
@@ -418,6 +403,65 @@
       {% if p.instagram %}<a class="btn btn-line" href="https://www.instagram.com/{{ p.instagram }}/" target="_blank" rel="noopener">{{ icon("ig") }}Instagram</a>{% endif %}
     </div>
   </section>
+{%- endmacro -%}
+{#- S25: one slot of a designed page: the same code-rendered markup the standard page uses, placed by the design. -#}
+{%- macro slot(name) -%}
+{%- if name == "hero-text" -%}{{ s_hero_text() }}
+{%- elif name == "photos" -%}{{ s_hero_art() }}<div class="motif-band" data-motif="{{ motif }}" aria-hidden="true">{{ band_svg }}</div>{{ s_strip() }}
+{%- elif name == "menu" -%}{{ s_menu() }}
+{%- elif name == "order" -%}{{ s_order() }}
+{%- elif name == "contact" -%}{{ s_contact() }}
+{%- elif name == "reviews" -%}{{ section("testimonials") }}
+{%- else -%}{{ section(name) }}
+{%- endif -%}
+{%- endmacro -%}
+
+<header class="bar">
+  <div class="wrap">
+    <div class="pill">
+    <a class="brand" href="{{ base }}/"><span class="mono" aria-hidden="true">{{ monogram }}</span><span>{{ p.name }}</span></a>
+    {% if page == "home" %}
+    <nav class="links" aria-label="Sections"><a href="#menu">{{ theme.nav_word if menu_title == theme.menu_word else ("Classes" if kind == "class" else "Services") }}</a>{% if site or "how" in theme.before or "how" in theme.after %}<a href="#how">How it works</a>{% endif %}{% if about_text %}<a href="#about">About</a>{% endif %}<a href="#contact">Contact</a></nav>
+    <a class="btn btn-primary btn-sm" href="#order">{{ words.nav }}</a>
+    {% else %}<a class="btn btn-line btn-sm" href="{{ base }}/">Back to the shop</a>{% endif %}
+    </div>
+  </div>
+</header>
+
+{% if page == "home" and site %}{# S25: a designed page: Claude's checked structure places our slots, inside our one form #}
+<main class="wrap" id="main">
+  {% if is_break %}<div class="break-note" role="status" id="break"><b>{{ break_text }}.</b> You can look around, but this shop isn't taking orders right now.</div>{% endif %}
+  {{ s_form_open("lw-site") }}
+{%- for t in site_tokens %}{% if t[0] == "slot" %}<div class="slot slot-{{ t[1] }}">{{ slot(t[1]) }}</div>{% elif t[0] == "open" %}<{{ t[1] }}{% if t[2] %} class="{{ t[2] }}"{% endif %}>{% elif t[0] == "void" %}<hr{% if t[2] %} class="{{ t[2] }}"{% endif %}>{% else %}</{{ t[1] }}>{% endif %}{% endfor -%}
+  </form>
+</main>
+<div class="bar-order" id="bar-order"><a href="#order"><span id="bar-count">0 items</span><span><span id="bar-total"></span> · Review →</span></a></div>
+
+{% elif page == "home" %}
+<main class="wrap" id="main">
+  <section class="hero hero-{{ theme.hero }}" id="top">
+    <div class="motif-wrap motion-{{ motion }}" data-motif="{{ motif }}" data-art="{{ art_variant }}" aria-hidden="true">{{ motif_svg }}</div>
+    {{ s_hero_text() }}
+    {{ s_hero_art() }}
+  </section>
+  <div class="motif-band" data-motif="{{ motif }}" aria-hidden="true">{{ band_svg }}</div>
+
+  {{ s_strip() }}
+
+  {% if is_break %}<div class="break-note" role="status" id="break"><b>{{ break_text }}.</b> You can look around, but this shop isn't taking orders right now.</div>{% endif %}
+
+  {% for name in theme.before %}{{ section(name) }}{% endfor %}
+
+  {{ s_form_open() }}
+    <div>
+      {{ s_menu() }}
+      {% for name in after_sections %}{{ section(name) }}{% endfor %}
+    </div>
+
+    {{ s_order() }}
+  </form>
+  {# S23: the page ends with a way to reach her: only the contact routes she gave (no form, nothing stored) #}
+  {{ s_contact() }}
 </main>
 <div class="bar-order" id="bar-order"><a href="#order"><span id="bar-count">0 items</span><span><span id="bar-total"></span> · Review →</span></a></div>
 
