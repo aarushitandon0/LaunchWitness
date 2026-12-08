@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, ApiError, Business, DesignSuggestion, ThemeInfo } from "./api";
+import { api, ApiError, Business, DesignSuggestion, Look, ThemeInfo } from "./api";
 import { CustomDesignCard } from "./CustomDesign";
 
 /** A small picture of a theme: its colours, its hero layout and its corner radius, drawn with the seller's own name. */
@@ -90,11 +90,11 @@ export function ThemePicker({
   const [html, setHtml] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [look, setLook] = useState<"" | "custom">(""); // S23b: "custom" = her custom design before she uses it
+  const [look, setLook] = useState<Look>(""); // S23b: "custom" = her custom design before she uses it; S25: "site" = her new page
   const id = biz.id;
   const current = biz.theme;
 
-  const loadPreview = (l: "" | "custom" = "") => {
+  const loadPreview = (l: Look = "") => {
     setLook(l);
     return api.preview(id, "home", true, l).then(setHtml).catch(() => setHtml(null));
   };
@@ -102,7 +102,7 @@ export function ThemePicker({
     api.themes().then(setList).catch(() => setList([]));
     loadPreview();
   }, [id]);
-  const custom = !!current.custom_on;
+  const custom = !!current.custom_on || !!current.site_on; // a look picked by hand is "on" only without either
 
   async function choose(theme: string, accent: string) {
     setBusy(true);
@@ -345,6 +345,8 @@ export function ThemePicker({
           </button>
         ))}
       </div>
+      {/* S25: on a new page made by Claude, the sections sit where that page puts them */}
+      {!current.site_on && (<>
       <p className="muted small" style={{ marginTop: 12 }}>
         What comes first after your menu:
       </p>
@@ -370,6 +372,7 @@ export function ThemePicker({
             </button>
           ))}
       </div>
+      </>)}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -378,7 +381,9 @@ export function ThemePicker({
       {html !== null && (
         <>
           <p className="muted small">
-            {look === "custom"
+            {look === "site"
+              ? "Preview of the new page made for you. Nothing has changed on your shop yet."
+              : look === "custom"
               ? "Preview of the design made for you. Nothing has changed on your shop yet."
               : "Private preview of your last saved shop. Only you can see this."}
           </p>

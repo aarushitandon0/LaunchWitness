@@ -109,7 +109,27 @@ export type ThemeChoice = {
   orders: { key: string; label: string }[];
   custom?: CustomDesign | null; // S23b: her saved "Designed for you by Claude" card (checked by the server)
   custom_on?: boolean; // S23b: the shop is drawn with it now
+  site_designer?: boolean; // S25: "Design a whole new page for me" is offered (SITE_DESIGNER_ENABLED)
+  site?: SiteDesign | null; // S25: her saved page design (checked again by the server; labels only)
+  site_on?: boolean; // S25: the shop is drawn with it now
 };
+
+/** S23b/S25: which saved design the preview shows before she uses it ("" = her shop as it is). */
+export type Look = "" | "custom" | "site";
+
+/** S25: a page Claude laid out for her shop, checked by the server (slots, colours, the page as drawn). Labels only. */
+export type SiteDesign = {
+  reason: string;
+  made_at: string;
+  palette: CustomSpec["palette"];
+  heading_font: string;
+  body_font: string;
+  menu: string;
+};
+
+export type SiteDesignResult =
+  | { ok: true; site: SiteDesign; left: number }
+  | { ok: false; message: string; custom: CustomDesign | null; standard: DesignSuggestion | null; left: number };
 
 /** S23b: a design spec checked value by value by the server (colours pass AA; keys from fixed lists). */
 export type CustomSpec = {
@@ -683,13 +703,15 @@ export const api = {
   // S23b: "Designed for you by Claude": make a version (3 a day), use the saved one
   makeCustomDesign: (id: number) => request<CustomDesignResult>(`/api/businesses/${id}/design/custom`, { method: "POST" }),
   applyCustomDesign: (id: number) => request<Business>(`/api/businesses/${id}/design/custom`, { method: "PUT" }),
+  makeSiteDesign: (id: number) => request<SiteDesignResult>(`/api/businesses/${id}/design/site`, { method: "POST" }),
+  applySiteDesign: (id: number) => request<Business>(`/api/businesses/${id}/design/site`, { method: "PUT" }),
   // S21: one item's "Sold out today" switch (named by place AND name; a changed menu answers 409)
   setSoldOut: (id: number, index: number, name: string, sold_out: boolean) =>
     request<Business>(`/api/businesses/${id}/sold-out`, json({ index, name, sold_out }, "PUT")),
   contact: (name: string, email: string, message: string, website: string) =>
     request<{ ok: boolean; message: string }>("/api/contact", json({ name, email, message, website })),
   // look: the picker's small inline preview; it doesn't count as "she looked at her preview" for the go-live list.
-  preview: async (id: number, page: "home" | "privacy" = "home", inline = false, look: "" | "custom" = ""): Promise<string> => {
+  preview: async (id: number, page: "home" | "privacy" = "home", inline = false, look: Look = ""): Promise<string> => {
     const r = await send(`/api/businesses/${id}/preview?page=${page}${inline ? "&inline=1" : ""}${look ? `&look=${look}` : ""}`).catch(() => null);
     if (!r || !r.ok) throw new ApiError("We couldn't load the preview. Please try again.", r?.status ?? 0);
     return r.text();
