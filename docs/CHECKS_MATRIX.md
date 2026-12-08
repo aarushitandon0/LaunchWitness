@@ -260,3 +260,27 @@ markup as before.
 | More than 3 versions a day for one shop (`CUSTOM_DESIGNS_PER_DAY`) | 429 with plain words | `test_three_versions_a_day` |
 | The mystery shopper on any custom page (every hero x three sellers) | no false alarm | `test_the_mystery_shopper_reads_every_custom_page_without_false_alarms` |
 
+
+## 8. "Design a whole new page for me" (S25): what code checks before a page designed by Claude is shown or drawn
+
+Behind `SITE_DESIGNER_ENABLED` (default false; off = the standard page, byte for byte). Claude (the strong model, own cap
+`DESIGNER_SITE_DAILY_USD`) returns `html_layout` + `css` + `palette` + `fonts` + `menu` + `reason`
+(`app/agents/design_site.py`). It only places our eleven slots; code renders every slot, the one order form, the basket,
+the links, the marker and the footer (`app/sites/site_design.py`, `app/sites/site_check.py`, rules in `docs/S25.md`).
+Checked when it arrives, when it is used, when the stored card is loaded, and every time the page is drawn.
+
+| What arrives | What code does | Test |
+|---|---|---|
+| A tag, attribute, class, text, comment or entity outside the allowlist; too many elements, too deep, too long | the whole design is refused; the page is rebuilt from the parsed tree, never echoed | `test_s25_site_design.py::test_html_outside_the_allowlist_is_refused`, `::test_size_limits`, `::test_the_page_is_rebuilt_from_the_tree_never_echoed` |
+| A slot missing, repeated or nested | refused (never fixed up) | `::test_every_slot_exactly_once` |
+| CSS outside the grammar (`position`, `display:none`, `opacity`, `height`, negative margins, literal colours, `url(`, `@import`, `!important`, ids, attribute selectors, `form`/`input`/`.hp`/`.btn-wa`) | refused; every selector written out again under `.lw-site` | `::test_css_outside_the_allowlist_is_refused`, `::test_css_limits`, `::test_css_is_case_insensitive_but_written_out_lower_case`, `::test_decorations_are_only_elements_without_a_slot_inside` |
+| A palette below AA, a font not on its list, a body font without ₹, an unknown menu | nudged or refused (same rules as S23b); every text token passes on every background token | `::test_palette_fonts_and_menu_are_checked`, `::test_any_palette_is_either_refused_or_every_text_token_passes_on_every_background_token` |
+| A hostile reply (`fixtures/claude/designer_site_injection.json`: `<script>`, links, an overlay, a hidden order slot, a second form and menu, free text, `@import`, a link in the reason) | refused with plain words; standard design offered | `::test_the_injection_fixture_is_refused`, `test_s25_design_site_agent.py::test_a_hostile_reply_is_refused_with_plain_words` |
+| The page as drawn: a slot not exactly once, outside the one form, the marker missing, a mystery-shopper finding her current look doesn't have | refused before she sees it; at render time the standard look is drawn (warning logged) | `test_s25_site_render.py::test_a_designed_page_has_every_slot_once_inside_one_form_and_passes_every_check`, `::test_services_and_classes_pass_too`, `::test_a_page_that_fails_its_checks_when_drawn_gets_the_standard_look`, `::test_problems_finds_each_broken_rule` |
+| Her words inside slots | escaped data, as on every page | `test_s25_site_render.py::test_her_words_stay_escaped_data_in_the_slots`, `test_s25_design_site_agent.py::test_her_words_are_fenced_data_and_her_contacts_and_prices_are_never_sent` |
+| A stored card or design that no longer passes (edited DB, older rules, her shop changed) | never shown, drawn or used | `test_s25_site_routes.py::test_a_stored_card_that_no_longer_passes_is_never_shown_or_used`, `::test_use_checks_everything_again`, `test_s25_site_render.py::test_a_stored_design_that_no_longer_passes_is_dropped_on_load_and_never_drawn` |
+| No saved reply (a real shop in fixture mode), Claude resting, over `DESIGNER_SITE_DAILY_USD` | no call / no sample design; "We couldn't make a whole new page…", colours-and-fonts design instead | `test_s25_design_site_agent.py::test_a_shop_without_a_saved_reply_gets_no_design_never_another_shops`, `::test_its_own_daily_cap_stops_the_call_before_it_is_made`, `::test_a_resting_live_client_never_serves_a_sample_design`, `test_s25_site_routes.py::test_a_refused_page_says_so_plainly_and_offers_the_colours_design` |
+| More than 3 presses a day (`SITE_DESIGNS_PER_DAY`, failed ones count) | 429 with plain words | `test_s25_site_routes.py::test_three_presses_a_day_failed_ones_too` |
+| The Review form sends a `site_design` | ignored: only the design routes set it | `test_s25_site_routes.py::test_the_review_form_can_neither_set_nor_drop_it` |
+| Flag off (or switched off later) | routes 404, nothing offered, her template drawn | `test_s25_site_routes.py::test_flag_off_the_routes_do_not_exist_and_nothing_is_offered`, `::test_flag_switched_off_later_draws_her_template_again`, `test_s25_site_render.py::test_flag_off_draws_exactly_the_standard_page` |
+| In a real browser at 390 and 1440 (meera_cakes, tailor, tiffin_service) | every slot with content has a box and is shown; one form; no sideways scroll; no console errors; every visible word ≥ 4.5:1 against what's behind it; the basket total adds up | `e2e/tests/w-s25.spec.ts` |

@@ -532,3 +532,20 @@ One entry per Claude Code session, newest last. This is what judges read to unde
 - Result: see PROGRESS.md (S23b part 2).
 - Next: owner reviews and deploys `s23`; live capture of the placeholder fixtures on the laptop.
 
+
+### Session 25 — 2026-12-08 — "Design a whole new page for me" (Opus, cloud)
+- Goal: let Claude design a shop page's whole layout and styling (owner-approved scope change), safely enough for the
+  finale: Claude only places code-rendered slots in allowlisted HTML and writes allowlisted CSS; behind a flag.
+- Asked Claude to: write a plan with every rule (`docs/S25.md`), wait for OK, build it one green step at a time, keep the
+  flag off and deploy nothing until e2e and docs are green; finish in a second sitting when the first ran out of budget.
+- Claude built: slot macros (standard page byte-identical), the HTML/CSS allowlist sanitizer and canonical writer, the
+  page drawn inside our one order form with checks on the page as drawn (slots, marker, mystery-shopper parity), the
+  strong-model call with its own daily cap, four fixtures (one hostile), make/preview/use routes (3 a day, audited), the
+  Review button and card, 151 backend tests, e2e `w-s25` at 390/1440 with a computed-contrast check, screenshots
+  `docs/screenshots/s25/`, CHECKS_MATRIX section 8.
+- Found while checking: with the flag on, the S23b button is renamed, which would have broken `v-s23b` on the day the
+  flag goes on; the spec now accepts both names.
+- I changed / rejected: approved the scope change and all five plan defaults (palette + menu keys, every slot required,
+  no browser on the server, no retry, hand-written fixtures captured live on the laptop); hard stop Dec 10, 6 pm IST.
+- Result: see PROGRESS.md (S25). Backend suite, ruff and the whole e2e suite green with the flag on.
+- Next: owner captures the three fixtures live, reviews the screenshots, decides on the flag.
