@@ -4,6 +4,14 @@
   .lw-site { display: block; padding-bottom: 40px; }
   .lw-site .slot, .lw-site [class^="d-"], .lw-site [class*=" d-"] { min-width: 0; }
   .lw-site .slot { overflow-wrap: anywhere; }
+  /* Every slot on its own layer, above anything a design adds (site_design.SLOT_LAYER; a design can't give a slot or a
+     box around one a layer of its own, and decorations stay at z-index 0..5). Below the top bar (10). */
+  .lw-site .slot { position: relative; z-index: 6; }
+  /* Code-drawn colour pairs keep their colours whatever a design writes (a design can't write !important): the buttons,
+     the New badge, the play button, the monogram and the menu chips stay on the pairs code checked. */
+  .lw-site .btn-primary, .lw-site .new-badge, .lw-site .mono, .lw-site .video-card .play, .lw-site .chips a:hover,
+  .lw-site .chips a.on, .lw-site .chips a[aria-current="true"] { background: var(--accent) !important; color: var(--accent-ink) !important; }
+  .lw-site .btn-wa { background: #0b7a3e !important; color: #fff !important; }
   .lw-site .slot-hero-text .hero-text { padding: 28px 0 8px; }
   .lw-site .slot-hero-text h1 { font-size: clamp(38px, 9vw, 72px); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
   .lw-site .slot-photos { padding: 12px 0 0; }

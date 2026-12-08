@@ -655,19 +655,26 @@ unknown).
 Small commits, tests before each; merge with `git merge --no-ff` (no `gh` on this laptop) and push. Save the transcript:
 `REDACT_EMAILS=<owner email> bash scripts/save-transcript.sh <N> <milestone> <path to the .jsonl>` (pass the path on Windows).
 
-## S25 handoff (steps 1-8 done; 1-6 on `main` via PR 24, 7-8 on `claude/relaxed-cori-ixx6er`; SITE_DESIGNER_ENABLED=false)
+## S25 handoff (steps 1-8 on `main` via PRs 24-26; second checker fix Dec 9 on `claude/wizardly-wozniak-2gkml2`, PR to `main`; SITE_DESIGNER_ENABLED=false)
 
 Built: template split into slot macros (byte-identical when off), sanitizer `app/sites/site_design.py`, render + checks
 `app/sites/site_check.py`, designer call `app/agents/design_site.py` (strong model from config, max_tokens 3000, own cap
 DESIGNER_SITE_DAILY_USD), fixtures `fixtures/claude/designer_site_{meera_cakes,tailor,tiffin_service,injection}` (hand-written),
 routes `POST/PUT /api/businesses/{id}/design/site` (3/day, audited), preview `?look=site`, the Review button
 "Design a whole new page for me", e2e `e2e/tests/w-s25.spec.ts`, screenshots `docs/screenshots/s25/`, CHECKS_MATRIX section 8.
-Green: full backend suite + ruff; whole e2e suite with the flag on (one known flake, `h-s12` symptom box, passes alone).
+Second fix (Dec 9, `docs/S25.md` "Amended Dec 9 (second fix)"): `site_design.problems(data)` lists EVERY problem
+(`Refused.problems`); one table `site_design.PROPS` (property -> kinds it may style, check, prompt words) with kinds
+decor / box / slot / media / hook (`Ctx`); `prompt_rules()` / `forbidden_words()` write the prompt's list from it;
+lengths via `_size` (plain, calc/min/max/clamp of plain lengths, `_expr` evaluates the sum); slots on layer 6 and the
+code-drawn colour pairs pinned with `!important` in `hero_designed.css`; `site_check.not_drawn_reason`; the capture tool
+prints every problem one per line (`explain`). Tests: `tests/test_s25_real_css.py` (+ additions in the other S25 files).
+Green: S25 + S23b, ruff, e2e `w-s25` with the flag on; full backend suite in BUILD_LOG.
 
 To turn it on (owner only, before Dec 10 12:30 UTC, else leave it off):
-0. Free first: `cd backend && ../.venv/bin/python ../scripts/capture_live_fixtures.py --recheck designer_site:meera_cakes
-   designer_site:tailor designer_site:tiffin_service` re-checks the Dec 9 replies already paid for (no call); a reply
-   that passes now is saved. Capture live only the ones still failing.
+0. Free first (Windows, from `backend`): `..\.venv\Scripts\python ..\scripts\capture_live_fixtures.py --recheck
+   designer_site:meera_cakes designer_site:tailor designer_site:tiffin_service` re-checks the run-2 replies already paid
+   for (no call) and prints every remaining problem, one per line; a reply that passes now is saved. Capture live only
+   the ones still failing (ask the owner first).
 1. Laptop: `cd backend && CLAUDE_MODE=live ../.venv/bin/python ../scripts/capture_live_fixtures.py --dry-run designer_site:meera_cakes`,
    then without `--dry-run` for meera_cakes, tailor, tiffin_service (3 strong calls); then `../.venv/bin/pytest -q tests/test_s25_*.py` (a live reply that fails the checks fails the tests: keep the hand-written one).
 2. Merge this branch's PR, then on the VPS: `cd ~/LaunchWitness && git pull --ff-only`, add `SITE_DESIGNER_ENABLED=true`

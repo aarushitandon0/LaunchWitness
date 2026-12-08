@@ -150,8 +150,27 @@ def test_problems_finds_each_broken_rule(on):
     assert any(x.startswith("mystery shopper:") for x in site_check.problems(
         p, DESIGN, designed_html=no_form, standard_html=standard, shop="abc", today=DAY))
     assert site_check.problems(p, {**DESIGN, "css": "x"}, designed_html=good, standard_html=standard, shop="abc",
-                               today=DAY) == ["the design no longer passes the allowlists"]
+                               today=DAY) == ["the design does not pass the allowlists: css: text outside a rule: x"]
 
 
 def test_flag_off_check_fails(off):
-    assert site_check.check(seller("meera_cakes"), DESIGN, today=DAY) == ["the designed page was not drawn"]
+    found = site_check.check(seller("meera_cakes"), DESIGN, today=DAY)
+    assert len(found) == 1 and found[0].startswith("the designed page was not drawn: SITE_DESIGNER_ENABLED is off")
+
+
+def test_a_page_that_is_not_drawn_says_why(on, monkeypatch):
+    from app.sites import render
+
+    p = seller("meera_cakes")
+    found = site_check.check(p, {**DESIGN, "css": ".slot-order{display:none}\n.d-x{left:0}"}, today=DAY)
+    assert found[0].startswith("the design does not pass the allowlists: ")
+    assert "value not allowed for display" in found[0] and "property not allowed: left" in found[0]
+
+    def boom(*a, **k):
+        raise KeyError("slot_hero")
+
+    monkeypatch.setattr(render, "render_site", boom)
+    found = site_check.check(p, DESIGN, today=DAY)
+    assert found == ["the designed page was not drawn: render failed (KeyError: 'slot_hero')"]
+    assert site_check.not_drawn_reason("<html></html>").startswith(
+        "the designed page was not drawn: the renderer returned a page without its main area")

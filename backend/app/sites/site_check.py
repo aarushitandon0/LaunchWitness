@@ -72,18 +72,35 @@ def slot_report(html: str) -> tuple[dict[str, int], dict[str, bool]]:
     return p.count, p.filled
 
 
+def not_drawn_reason(html: str) -> str:
+    """Why the renderer drew the standard page instead of the design (it never raises, so the reason has to be found)."""
+    from app.config import get_settings
+
+    if not get_settings().site_designer_enabled:
+        return ("the designed page was not drawn: SITE_DESIGNER_ENABLED is off in this process, so the renderer drew "
+                "the standard page (the capture tool switches it on for its own check)")
+    if not html.strip():
+        return "the designed page was not drawn: the renderer returned an empty page"
+    if 'id="main"' not in html:
+        return "the designed page was not drawn: the renderer returned a page without its main area (template error)"
+    return ("the designed page was not drawn: the renderer fell back to the standard page (the design passed the "
+            "allowlists, so look for a template error in the slot markup)")
+
+
 def problems(profile: Profile, design: dict, *, designed_html: str, standard_html: str, shop: str,
              today: date) -> list[str]:
     """Code-written reasons (for the log and the audit; never shown to the owner). [] = the page passes."""
     out: list[str] = []
     if site_design.recheck(design) is None:
-        return ["the design no longer passes the allowlists"]
+        found = site_design.problems({k: v for k, v in design.items() if k != "v"}) or ["the stored design could not be read"]
+        return ["the design does not pass the allowlists: " + "; ".join(found)]
     if 'class="lw-site"' not in designed_html:
-        return ["the designed page was not drawn"]
+        return [not_drawn_reason(designed_html)]
     count, filled = slot_report(designed_html)
     for name in site_design.SLOTS:
         if count.get(name, 0) != 1:
-            out.append(f"slot {name} appears {count.get(name, 0)} times")
+            n = count.get(name, 0)
+            out.append(f"slot {name} appears {n} times" + (" (missing from the drawn page)" if n == 0 else ""))
     want = set(ALWAYS_FILLED) | {s for s, i in FILLED_IF_ID.items() if f'id="{i}"' in standard_html}
     for name in sorted(want):
         if count.get(name) == 1 and not filled.get(name):
@@ -109,7 +126,7 @@ def check(profile: Profile, design: dict, *, shop: str = "lw-check", today: date
         designed = render_site(plain, shop=shop, today=day, site_override=design, _check=False, **render_kw)
         standard = render_site(plain, shop=shop, today=day, **render_kw)
     except Exception as e:  # noqa: BLE001 - a design that can't even be drawn is refused, never an error page
-        return [f"render failed: {type(e).__name__}"]
+        return [f"the designed page was not drawn: render failed ({type(e).__name__}: {str(e)[:200]})"]
     return problems(plain, design, designed_html=designed, standard_html=standard, shop=shop, today=day)
 
 

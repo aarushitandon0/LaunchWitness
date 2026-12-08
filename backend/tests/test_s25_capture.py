@@ -85,3 +85,41 @@ def test_recheck_never_calls_claude(cap, monkeypatch):
     monkeypatch.setattr(cap, "LiveClaudeClient", boom)
     saved_reply(cap, "designer_site_tiffin_service", good("tiffin_service"))
     assert cap.main(["--recheck", "designer_site:tiffin_service"]) == 0
+
+
+def test_recheck_prints_every_problem_one_per_line(cap, capsys):
+    """One paid reply must show everything to fix, not just the first thing the checker met."""
+    bad = good("tailor")
+    bad["css"] += ("\n.slot-hero-text { background: var(--accent); }\n.slot-order { display: none; }"
+                   "\n.d-x { position: fixed; }\n.item { height: 20px; }")
+    bad["menu"] = "board"
+    saved_reply(cap, "designer_site_tailor", bad)
+    assert cap.main(["--recheck", "designer_site:tailor"]) == 1
+    out = capsys.readouterr().out
+    lines = [x for x in out.splitlines() if x.startswith("   - ")]
+    assert len(lines) == 5
+    for part in ("holds no slot", "value not allowed for display", "could cover the order form",
+                 "value not allowed for height", "menu not on the list"):
+        assert sum(part in x for x in lines) == 1, part
+    assert "5 problem(s)" in out
+
+
+def test_replies_like_the_second_live_run_pass_now(cap, capsys):
+    """Run 2 was refused for `cursor`, `max-width: 1200px` and a 12px-wide decoration: all ordinary and safe."""
+    for seller, extra in (("meera_cakes", "\n.btn { cursor: pointer; }"),
+                          ("tailor", "\n.d-masthead { max-width: 1200px; margin: 0 auto; }"),
+                          ("tiffin_service", "\n.d-s1 { width: 12px; height: 12px; }")):
+        data = good(seller)
+        data["css"] += extra
+        saved_reply(cap, f"designer_site_{seller}", data)
+    assert cap.main(["--recheck", "designer_site:meera_cakes", "designer_site:tailor",
+                     "designer_site:tiffin_service"]) == 0
+    assert capsys.readouterr().out.count("passes now") == 3
+
+
+def test_a_page_check_failure_is_listed_too(cap, capsys, monkeypatch):
+    monkeypatch.setattr(site_check, "check", lambda *a, **k: ["slot menu is empty", "the lw-shop marker is missing"])
+    saved_reply(cap, "designer_site_meera_cakes", good("meera_cakes"))
+    assert cap.main(["--recheck", "designer_site:meera_cakes"]) == 1
+    out = capsys.readouterr().out
+    assert "   - page check: slot menu is empty" in out and "   - page check: the lw-shop marker is missing" in out

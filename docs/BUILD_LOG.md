@@ -549,3 +549,21 @@ One entry per Claude Code session, newest last. This is what judges read to unde
   no browser on the server, no retry, hand-written fixtures captured live on the laptop); hard stop Dec 10, 6 pm IST.
 - Result: see PROGRESS.md (S25). Backend suite, ruff and the whole e2e suite green with the flag on.
 - Next: owner captures the three fixtures live, reviews the screenshots, decides on the flag.
+
+### Session 25 (second checker fix) — 2026-12-09 — real model CSS passes when safe (Opus, cloud)
+- Goal: the S25 page-design checker refused all three live replies twice (run 2: `cursor`, `max-width: 1200px`,
+  `width: 12px`), one problem per paid call. Make it accept ordinary layout CSS without weakening safety.
+- Asked Claude to: report ALL violations (normal runs and `--recheck`), widen the allowlist to normal layout and
+  typography with sane bounds, keep every hiding/covering/injection block, explain "page was not drawn", test every
+  rule plus injections and one big realistic page, make the prompt match the allowlist exactly; no paid calls.
+- Claude built: `site_design.problems()` + `Refused.problems`; one property table (`PROPS`) by what a selector styles
+  (decoration / box / slot / photos / hook); lengths with calc/min/max/clamp of plain lengths; the prompt's rule list
+  written from that table; slots on their own layer; code-drawn button/badge colours pinned; `not_drawn_reason`;
+  the capture tool prints every problem one per line; `tests/test_s25_real_css.py` and additions.
+- Found while checking: the number parser stopped at three digits (`1200px` refused); a design's `.btn { color }` or
+  `a { background }` could beat `.btn-primary` / `.btn-wa` / the New badge on specificity (pre-existing contrast gap,
+  now closed with `!important` pairs a design can't write); a decoration wider than the screen could stretch a grid
+  row and cut off the slot beside it (now bounded).
+- Result: see PROGRESS.md. S25 + S23b 526 passed, full backend suite 2588 passed / 2 skipped, ruff clean, e2e `w-s25` green with the flag on, a big realistic page
+  passed a browser check at 390/1440. Flag still off, nothing deployed.
+- Next: owner runs the free `--recheck` on the run-2 replies; live capture only for what still fails (ask first).
