@@ -1,0 +1,19 @@
+{
+  "_note": "S25: hand-written placeholder for the whole-page designer (capture live on the laptop: capture_live_fixtures.py designer_site:tailor).",
+  "html_layout": "<section class=\"d-masthead\"><div class=\"d-rule-top\"></div><lw-slot name=\"hero-text\"></lw-slot><div class=\"d-rule-bottom\"></div></section>\n<div class=\"d-frame\"><lw-slot name=\"photos\"></lw-slot></div>\n<div class=\"d-two\"><div class=\"d-left\"><lw-slot name=\"how\"></lw-slot><lw-slot name=\"menu\"></lw-slot></div><div class=\"d-right\"><lw-slot name=\"order\"></lw-slot></div></div>\n<section class=\"d-ledger\"><div class=\"d-col\"><lw-slot name=\"about\"></lw-slot><lw-slot name=\"reviews\"></lw-slot></div><div class=\"d-col\"><lw-slot name=\"info\"></lw-slot><lw-slot name=\"faq\"></lw-slot></div></section>\n<lw-slot name=\"videos\"></lw-slot>\n<div class=\"d-closing\"><lw-slot name=\"contact\"></lw-slot></div>",
+  "css": ".d-masthead { padding: 8px 0 4px; }\n.d-rule-top, .d-rule-bottom { border-top: 3px double var(--ink); }\n.d-rule-bottom { margin-top: 20px; }\n.d-masthead h1 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.04em; font-size: clamp(2rem, 7vw, 4.2rem); line-height: 1.05; }\n.d-masthead .eyebrow { color: var(--muted); }\n.d-masthead .badges li { border-radius: 4px; background: var(--paper); border: 1px solid var(--line2); color: var(--ink); }\n.d-frame { padding: 8px 0; }\n.d-frame .photo-panel, .d-frame .art-panel { border-radius: 2px; border: 1px solid var(--line2); }\n.d-two { display: grid; gap: 24px; }\n.section-h { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.06em; font-size: clamp(1.4rem, 3.4vw, 2rem); border-bottom: 1px solid var(--line2); padding-bottom: 8px; }\n.cat-h { font-family: var(--display); font-style: italic; color: var(--accent); }\n.panel { border-radius: 4px; border: 1px solid var(--ink); box-shadow: 6px 6px 0 0 var(--line); }\n.btn { border-radius: 4px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; }\n.d-ledger { display: grid; gap: 24px; margin-top: 32px; border-top: 3px double var(--ink); padding-top: 8px; }\n.tile { border-radius: 2px; border: 1px solid var(--line2); }\n.d-closing { margin-top: 32px; }\n.touch { border-radius: 4px; border: 1px solid var(--ink); }\n@media (min-width: 900px) {\n  .d-two { grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; }\n  .d-ledger { grid-template-columns: 1fr 1fr; gap: 56px; }\n}",
+  "palette": {
+    "background": "#f6f4ef",
+    "surface": "#fffdf8",
+    "text": "#16223a",
+    "muted": "#4f596c",
+    "accent": "#7a2331",
+    "accent_text": "#ffffff"
+  },
+  "fonts": {
+    "heading": "bodoni",
+    "body": "source_serif"
+  },
+  "menu": "pricelist",
+  "reason": "A crisp, tailored page like a pressed suit: navy ink on ivory, a neat price list, and a maroon thread for detail."
+}

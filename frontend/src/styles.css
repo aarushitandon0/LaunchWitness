@@ -893,3 +893,8 @@ fieldset.field > legend { font-weight: 600; padding: 0; margin-bottom: 0.35rem; 
 .describe-summary div { display: grid; grid-template-columns: minmax(0, 10rem) 1fr; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
 .describe-summary dt { color: var(--muted); } .describe-summary dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .describe-summary div { grid-template-columns: 1fr; gap: 2px; } }
+/* S25: the small picture of a new page made by Claude (its colours, a menu and the order box) */
+.site-mini-grid { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; }
+.site-mini-grid i { display: block; height: 34px; border-radius: 6px; }
+.site-mini-grid .site-mini-order { display: flex; align-items: flex-end; justify-content: center; padding: 4px; border: 1.5px solid; height: auto; min-height: 34px; }
+.site-mini-grid em { font-style: normal; font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 6px; }

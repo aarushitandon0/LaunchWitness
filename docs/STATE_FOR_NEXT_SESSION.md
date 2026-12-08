@@ -654,3 +654,19 @@ unknown).
 
 Small commits, tests before each; merge with `git merge --no-ff` (no `gh` on this laptop) and push. Save the transcript:
 `REDACT_EMAILS=<owner email> bash scripts/save-transcript.sh <N> <milestone> <path to the .jsonl>` (pass the path on Windows).
+
+## S25 handoff (branch s25, not merged, SITE_DESIGNER_ENABLED=false)
+
+Done and pushed (steps 1-6): template split into slot macros (byte-identical when off), sanitizer `app/sites/site_design.py`,
+render + checks `app/sites/site_check.py`, designer call `app/agents/design_site.py` (strong model from config, max_tokens 3000,
+own cap DESIGNER_SITE_DAILY_USD), fixtures `designer_site_{meera_cakes,tailor,tiffin_service,injection}`, routes
+`POST/PUT /api/businesses/{id}/design/site` (3/day, audited), frontend button "Design a whole new page for me".
+Tests: tests/test_s25_*.py (151) + S23b green; ruff clean. The FULL backend suite has not been re-run after step 5: run it first.
+
+Still to do: step 7 `e2e/tests/w-s25.spec.ts` at 390/1440 (make -> preview -> use -> back to a template; no console errors,
+no sideways scroll, slots visible, basket total) + screenshots of meera_cakes/tailor/tiffin_service in docs/screenshots/s25
+(create shops via API with backend/tests/fixtures/sellers/<name>.json so the fixture name matches; dev server with
+SITE_DESIGNER_ENABLED=true). Step 8: CHECKS_MATRIX section 8, BUILD_LOG, CLAUDE.md commands, transcript.
+Notes for the docs: a render-time failure logs a warning (no audit: render has no DB session); "multiple templates" dropped
+from the out-of-scope line; CLAUDE_SITE_MAX_TOKENS is also capped by CLAUDE_READER_MAX_TOKENS in the client.
+Do not turn the flag on or deploy until steps 7-8 are green (hard stop Dec 10 12:30 UTC).

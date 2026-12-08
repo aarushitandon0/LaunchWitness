@@ -1,0 +1,19 @@
+{
+  "_note": "S25: hand-written placeholder for the whole-page designer (capture live on the laptop: capture_live_fixtures.py designer_site:tiffin_service).",
+  "html_layout": "<section class=\"d-board\"><div class=\"d-board-text\"><lw-slot name=\"hero-text\"></lw-slot></div><div class=\"d-board-side\"><lw-slot name=\"photos\"></lw-slot></div></section>\n<div class=\"d-stripes\"><span class=\"d-s1\"></span><span class=\"d-s2\"></span><span class=\"d-s3\"></span></div>\n<lw-slot name=\"how\"></lw-slot>\n<div class=\"d-kitchen\"><lw-slot name=\"menu\"></lw-slot><lw-slot name=\"order\"></lw-slot></div>\n<div class=\"d-band\"><lw-slot name=\"info\"></lw-slot></div>\n<div class=\"d-pair\"><lw-slot name=\"about\"></lw-slot><lw-slot name=\"faq\"></lw-slot></div>\n<lw-slot name=\"reviews\"></lw-slot><lw-slot name=\"videos\"></lw-slot>\n<lw-slot name=\"contact\"></lw-slot>",
+  "css": ".d-board { display: grid; gap: 16px; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 8px 18px 20px; margin-top: 16px; }\n.d-board h1 { font-family: var(--display); font-size: clamp(2.2rem, 8vw, 4rem); }\n.d-board .badges li { border-radius: 8px; }\n.d-stripes { display: grid; gap: 6px; margin: 18px 0 0; }\n.d-s1, .d-s2, .d-s3 { display: block; aspect-ratio: 60 / 1; border-radius: 999px; }\n.d-s1 { background: var(--accent); }\n.d-s2 { background: var(--art-a); width: 70%; }\n.d-s3 { background: var(--art-b); width: 40%; }\n.d-kitchen { display: grid; gap: 24px; }\n.section-h { font-family: var(--display); font-size: clamp(1.8rem, 5vw, 2.6rem); color: var(--ink); }\n.item { border-bottom: 2px dotted var(--line2); }\n.cat-h { background: var(--soft); color: var(--ink); border-radius: 8px; padding: 6px 12px; }\n.panel { border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 0 var(--accent); }\n.btn { border-radius: 10px; font-weight: 700; }\n.d-band { background: var(--soft); border-radius: 18px; padding: 4px 16px 20px; margin-top: 32px; }\n.tile { border: 2px solid var(--line2); border-radius: 12px; background: var(--paper); }\n.d-pair { display: grid; gap: 16px; }\n@media (min-width: 900px) {\n  .d-board { grid-template-columns: 1.3fr 0.7fr; align-items: center; padding: 24px 40px 32px; gap: 40px; }\n  .d-kitchen { grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: start; }\n  .d-pair { grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }\n}",
+  "palette": {
+    "background": "#fffaf0",
+    "surface": "#ffffff",
+    "text": "#2b2116",
+    "muted": "#6a5a44",
+    "accent": "#b04a10",
+    "accent_text": "#ffffff"
+  },
+  "fonts": {
+    "heading": "bricolage",
+    "body": "manrope"
+  },
+  "menu": "list",
+  "reason": "A bold kitchen menu board in turmeric and chilli tones, so office lunches and daily tiffins read at a glance."
+}
