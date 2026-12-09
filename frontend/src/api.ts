@@ -477,6 +477,12 @@ export type MysteryFinding = {
 };
 export type Mystery = { at: string; passed: boolean; unfinished: boolean; plain: string; findings: MysteryFinding[]; next: string };
 
+// S26 Fix 3: "Ask about your shop"
+export type AskArea = "site" | "security" | "wrong_page" | "emails" | "menu_prices" | "unsure";
+export type AskResult =
+  | { ok: true; kind: "question"; topic: string; answer: string }
+  | { ok: true; kind: "problem"; run_id: number; areas: AskArea[] };
+
 export type Watch = { id: number; address: string; problems: string[]; results: AddressResult[]; last_checked_at: string | null };
 
 export type Repair = {
@@ -527,6 +533,7 @@ export type Report = {
   symptoms_left: number;
   mystery?: Mystery | null;
   mystery_live_status?: boolean; // S26: "Run mystery shopper now" polls for its result (flag; default true)
+  ask_enabled?: boolean; // S26 Fix 3: "Ask about your shop" (flag; default true; false = the old symptom box)
 };
 
 // ---- who is signed in. The cookies are HttpOnly; the CSRF token comes from /api/auth/me ----
@@ -737,6 +744,9 @@ export const api = {
     request<PhotoList>(`/api/businesses/${id}/photos/${photoId}`, { method: "DELETE" }),
   describeProblem: (id: number, symptom: string) =>
     request<{ ok: boolean; run_id: number }>(`/api/businesses/${id}/describe-problem`, json({ symptom })),
+  // S26 Fix 3: "Ask about your shop" (replaces describeProblem when ASK_ENABLED is on)
+  ask: (id: number, text: string) =>
+    request<AskResult>(`/api/businesses/${id}/ask`, json({ text })),
   // ---- proof ----
   shareStatus: (id: number) => request<{ active: boolean; created_at: string | null }>(`/api/businesses/${id}/share`),
   share: (id: number) => request<{ url: string }>(`/api/businesses/${id}/share`, { method: "POST" }),

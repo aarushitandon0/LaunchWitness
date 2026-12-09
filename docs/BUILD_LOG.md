@@ -567,3 +567,26 @@ One entry per Claude Code session, newest last. This is what judges read to unde
 - Result: see PROGRESS.md. S25 + S23b 526 passed, full backend suite 2588 passed / 2 skipped, ruff clean, e2e `w-s25` green with the flag on, a big realistic page
   passed a browser check at 390/1440. Flag still off, nothing deployed.
 - Next: owner runs the free `--recheck` on the run-2 replies; live capture only for what still fails (ask first).
+
+### Session 26 (Fix 3) — 2026-12-09 — "Describe the problem" becomes "Ask about your shop" (Sonnet 5, laptop)
+- Goal: S26 Fix 3 only — the last of four independent finale-stability fixes, behind `ASK_ENABLED` (default on).
+- Asked Claude to: a chip maps straight to an area (no Claude call); free text gets one strong-model understanding
+  call with its own cap, falling back to plain keyword rules (English + Hinglish) over the cap / when unavailable /
+  on unreadable JSON twice; a question is answered at once by code; a problem starts a check run scoped to the area
+  (site/security/wrong-page, emails, menu/prices via the mystery shopper's own code checks, or every check for
+  "unsure"); `/describe-problem` stays byte-for-byte unchanged as the flag-off fallback.
+- Claude built: `app/agents/ask.py` (classification + keyword fallback + scoped-check selection + code-template
+  question answers + the menu/price-only check runner reusing the mystery shopper's `compare`/`compare_full_page`),
+  `POST /api/businesses/{id}/ask`, `ASK_ENABLED`/`ASK_DAILY_USD` settings, a shared daily quota with
+  `describe_problem`, `Report.tsx`'s `AskBox` (same four chips, a code-built answer card), 19 backend tests,
+  `docs/CHECKS_MATRIX.md` §6 additions.
+- I changed / rejected: chips always force `kind="problem"` (never a Claude call, never ambiguous); an unknown
+  `kind`/`area`/`topic` the model returns is dropped rather than trusted; `menu_prices` never places a test order at
+  all, since comparing the already-open page needs no order journey.
+- Found while checking: `h-s12.spec.ts`'s "the symptom box answers" was flaky because the unscoped run included the
+  test order's inbox wait; scoping the chip's run to just the address + padlock checks fixed it (3/3 clean runs).
+- Result: full backend suite 2663 passed / 3 skipped / 19 deselected; ruff, `tsc`, `npm run build` clean; `h-s12`
+  e2e 6/6 on the dev server; a throwaway viewport check (390/1440) showed no sideways scroll or console errors.
+  Docker Desktop wasn't running on this laptop, so the prod-like stack and `check_m1.sh --local` were not run this
+  session — do that before deploying.
+- Next: owner runs the Docker/check_m1 verification, reviews, merges `s26-fix3` and deploys the whole `s26` branch.

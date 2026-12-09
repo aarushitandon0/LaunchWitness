@@ -264,6 +264,32 @@ at `PAGE_TEXT_CHARS`, cheap model, no section/consistency checks, no crawl.
 | Injection inside a section's text | still fenced as one `<page_text>` block, angle brackets removed | — | `test_prompt_injection_in_a_section_cannot_break_the_page_text_fence` |
 | Flag off | flat first-`PAGE_TEXT_CHARS` text, cheap model, no B/A checks | — | `test_flag_off_restores_the_narrow_cheap_tier_read` |
 
+### S26 Fix 3: "Ask about your shop" (`ASK_ENABLED`, default on; `app/agents/ask.py`, `POST /api/businesses/{id}/ask`)
+
+Replaces "Describe the problem" on the report. A preset chip maps straight to an area (no Claude call); free text
+goes to ONE strong-model call (its own cap `ASK_DAILY_USD`, schema `{kind, areas, topic}`, `max_tokens` 300). Over
+the cap, unavailable, or bad JSON twice: plain keyword rules (English + Hinglish) decide instead. A **question** is
+answered at once, by code, from facts the app already has — no check run, no `SYMPTOMS_PER_DAY`. A **problem**
+starts a check run scoped to what she meant (the Doctor still reads her words as data, exactly as before), and
+shares the `SYMPTOMS_PER_DAY` quota with "Describe the problem". Flag off: the route is 404 and
+`POST /describe-problem` behaves exactly as before.
+
+| Area (from a chip, Claude, or keywords) | Checks run | Test (`test_s26_ask.py::`) |
+|---|---|---|
+| `site`, `security`, `wrong_page` (her address won't open / a security warning / opens someone else's page) | `site_points`, `https` only | `test_chip_maps_to_an_area_without_a_claude_call`, `test_security_and_wrong_page_chips_also_scope_to_address_and_padlock` |
+| `emails` (order emails) | the four `email_*` checks + `test_order` | `test_emails_chip_scopes_to_mail_checks_and_a_test_order` |
+| `menu_prices` (her menu/prices look wrong) | the mystery shopper's own page-reading code (`compare`/`compare_full_page`) only: **no Claude call, no new test order** (today's is reused the same way monitoring does) | `test_menu_prices_area_uses_mystery_code_checks_with_no_claude_call_and_no_new_order` |
+| `unsure` (a problem, none of those fit) | every check, her words handed to the Doctor as data — identical to "Describe the problem" | `test_unsure_runs_every_check_like_describe_the_problem_did`, `test_a_problem_still_reaches_the_doctor_as_data_scoped_to_the_area` |
+
+| Situation | What happens | Test |
+|---|---|---|
+| A question (`link`, `hours`, `ordering`, `payment`, `delivery`, `status`, `other`) | answered at once from saved facts (her shop link, `fulfilment`/`profile`, the last passing check); no run, no quota spent | `test_a_question_is_answered_at_once_with_no_check_run`, `test_every_topic_has_a_plain_code_answer` |
+| Free text, fixture mode | the saved reply for the shop (same per-seller fixture convention as the Reader / mystery shopper) | `test_free_text_uses_the_saved_reply_in_fixture_mode` |
+| Bad JSON twice / the model unavailable / over `ASK_DAILY_USD` / no saved reply | plain keyword rules (English + Hinglish) decide `kind`/`areas`/`topic` instead | `test_bad_json_twice_falls_back_to_keywords`, `test_claude_unavailable_falls_back_to_keywords`, `test_daily_cost_cap_blocks_the_call_and_falls_back_to_keywords`, `test_no_saved_reply_means_keyword_fallback` |
+| A reply names a kind/area/topic outside our fixed list | the unknown value is dropped (an unknown `kind` reads as `"other"`, handled as a problem) | `test_a_reply_with_values_outside_our_fixed_list_is_filtered` |
+| The same user/guest uses both routes | one shared daily quota (`SYMPTOMS_PER_DAY`) across `describe_problem` and `ask_problem` | `test_the_daily_quota_is_shared_with_describe_the_problem` |
+| `ASK_ENABLED=false` | `/ask` is 404; `/describe-problem` is byte-for-byte unchanged | `test_ask_enabled_false_is_404_and_describe_problem_is_unchanged` |
+
 ## 7. "Designed for you by Claude" (S23b): what code checks before a custom design is shown or drawn
 
 Claude returns a design spec (strict JSON), never HTML or CSS (`app/agents/design_custom.py`). Code checks every value

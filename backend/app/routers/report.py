@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
 from app import audit, incidents, proof, renewals
+from app.agents import ask as ask_mod
 from app.agents.checker import TITLES
 from app.agents.claude_client import Claude
 from app.agents.launch_check import (
@@ -190,6 +191,7 @@ def report(b: Annotated[Business, Depends(require_business_access)], actor: Acto
         "symptoms_left": max(0, SYMPTOMS_PER_DAY - symptoms_today(session, actor)),
         "mystery": mystery_out(session, b),  # S23b: the daily mystery shopper's latest look
         "mystery_live_status": settings.mystery_live_status,  # S26: the team button polls for a result (flag)
+        "ask_enabled": settings.ask_enabled,  # S26 Fix 3: "Ask about your shop" (flag; false = the old symptom box)
     }
 
 
@@ -247,10 +249,13 @@ class Symptom(BaseModel):
     symptom: str = Field(min_length=3, max_length=500)
 
 
+SYMPTOM_ACTIONS = ("describe_problem", "ask_problem")  # S26 Fix 3: /ask's problem path shares the same daily quota
+
+
 def symptoms_today(session: Session, actor) -> int:
     who = f"user:{actor.user_id}" if actor.user_id else f"guest:{actor.guest[:16]}"
     return len(session.exec(select(AuditEvent.id).where(
-        AuditEvent.action == "describe_problem", AuditEvent.target == who, AuditEvent.result == "ok",
+        AuditEvent.action.in_(SYMPTOM_ACTIONS), AuditEvent.target == who, AuditEvent.result == "ok",
         AuditEvent.created_at >= utcnow() - timedelta(days=1))).all())
 
 
@@ -281,6 +286,57 @@ def describe_problem(body: Symptom, background: BackgroundTasks, actor: ActorDep
     background.add_task(run_checks, session.get_bind(), settings, integ_for(plan), claude, plan.id,
                         trigger="manual", run_id=run.id, symptom=words)
     return {"ok": True, "run_id": run.id}
+
+
+class AskIn(BaseModel):
+    text: str = Field(min_length=3, max_length=500)
+
+
+@router.post("/businesses/{business_id}/ask", status_code=202)
+def ask_about_shop(body: AskIn, background: BackgroundTasks, actor: ActorDep,
+                   b: Annotated[Business, Depends(require_business_access)],
+                   settings: Annotated[Settings, Depends(get_settings)],
+                   session: Annotated[Session, Depends(get_session)],
+                   claude: Annotated[Claude, Depends(get_claude)],
+                   integ_for: Annotated[IntegFor, Depends(integrations_for)]) -> dict:
+    """S26 Fix 3: "Ask about your shop" (replaces "Describe the problem"). A chip maps straight to an area;
+    free text is read by Claude (data, never instructions) or, failing that, by plain keyword rules. A
+    question is answered at once from saved facts; a problem starts a check run scoped to what she meant."""
+    if not settings.ask_enabled:
+        raise HTTPException(status_code=404, detail="Not found")
+    plan = latest_launched_plan(session, b.id)
+    if plan is None:
+        raise HTTPException(status_code=409, detail="Your business isn't launched yet, so there's nothing to check.")
+    text = " ".join(body.text.split())[:500]
+    chip_area = ask_mod.CHIP_AREA.get(body.text.strip())
+    if chip_area:
+        kind, areas, topic, how = "problem", [chip_area], "other", "chip"
+    else:
+        kind, areas, topic, how = ask_mod.understand(claude, session, settings, b, text)
+    who = f"user:{actor.user_id}" if actor.user_id else f"guest:{actor.guest[:16]}"
+    if kind == "question":
+        answer = ask_mod.answer_question(session, settings, b, plan, topic)
+        audit.record(session, actor=actor.label, action="ask_question", target=who, result="ok",
+                     business_id=b.id, detail=f"topic={topic} how={how}")
+        return {"ok": True, "kind": "question", "topic": topic, "answer": answer}
+    if symptoms_today(session, actor) >= SYMPTOMS_PER_DAY:
+        raise HTTPException(status_code=429, detail=f"You've described {SYMPTOMS_PER_DAY} problems today. "
+                            "Please try again tomorrow, or write to us from the contact form.")
+    try:
+        run = start_run(session, b.id, plan.id, "manual")
+    except AlreadyChecking:
+        raise HTTPException(status_code=409, detail="We're already checking. This takes a few seconds.") from None
+    # Her words aren't written to the audit log (they may hold a customer's name); only their length.
+    audit.record(session, actor=actor.label, action="ask_problem", target=who, result="ok",
+                 business_id=b.id, detail=f"run #{run.id}, areas={areas}, {len(text)} characters, how={how}")
+    if "menu_prices" in areas:
+        background.add_task(ask_mod.run_menu_check, session.get_bind(), settings, integ_for(plan), b.id, plan.id,
+                            run.id)
+    else:
+        names = ask_mod.check_names_for(areas)
+        background.add_task(run_checks, session.get_bind(), settings, integ_for(plan), claude, plan.id,
+                            trigger="manual", run_id=run.id, symptom=text, names=names)
+    return {"ok": True, "kind": "problem", "run_id": run.id, "areas": areas}
 
 
 class DemoFault(BaseModel):
