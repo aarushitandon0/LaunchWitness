@@ -2,7 +2,7 @@ import { StepHeader } from "./Steps";
 import { AnimatePresence, motion } from "framer-motion";
 import { ShopLink } from "./ShopLink";
 import { useEffect, useRef, useState } from "react";
-import { api, ApiError, CheckRow, Hop, Mystery, Renewal, Report } from "./api";
+import { api, ApiError, AskResult, CheckRow, Hop, Mystery, Renewal, Report } from "./api";
 import { Cross, Dot, EASE, Spinner, Tick, TypeIn, useCalm } from "./motion";
 import { ErrorBox } from "./Describe";
 import { DoctorTimeline, KIND_WORDS, KindTag, LOOKS, SureTag } from "./Findings";
@@ -310,7 +310,11 @@ export function ReportPage({ businessId }: { businessId: number }) {
       </div>
       {error && <ErrorBox error={error} />}
 
-      {launched && !waiting && (
+      {launched && !waiting && rep.ask_enabled !== false && (
+        <AskBox businessId={businessId} left={rep.symptoms_left} run={run} siteUrl={rep.business.site_url}
+               onStarted={load} />
+      )}
+      {launched && !waiting && rep.ask_enabled === false && (
         <SymptomBox businessId={businessId} left={rep.symptoms_left} onStarted={load} />
       )}
 
@@ -802,6 +806,155 @@ function SymptomBox({ businessId, left, onStarted }: { businessId: number; left:
       )}
       {error && <ErrorBox error={error} />}
     </section>
+  );
+}
+
+// ---------- "Ask about your shop" (S26 Fix 3): a question answered at once, or a problem checked ----------
+
+const ASK_STEP_WORDS: Record<string, string> = {
+  site: "Checking your address…",
+  security: "Checking your address and the padlock…",
+  wrong_page: "Checking what your address opens…",
+  emails: "Checking your email settings and sending a test order…",
+  menu_prices: "Checking your menu and prices…",
+  unsure: "Checking everything, the way we always have…",
+};
+
+function AskBox({
+  businessId,
+  left,
+  run,
+  siteUrl,
+  onStarted,
+}: {
+  businessId: number;
+  left: number;
+  run: Report["run"];
+  siteUrl: string | null;
+  onStarted: () => void;
+}) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [question, setQuestion] = useState<{ topic: string; answer: string } | null>(null);
+  const [runId, setRunId] = useState<number | null>(null);
+  const [areas, setAreas] = useState<string[]>([]);
+
+  const matching = runId !== null && run?.id === runId ? run : null;
+  const stillChecking = runId !== null && (matching === null || matching.status === "running");
+
+  return (
+    <section className="card symptom" aria-labelledby="symptom-title">
+      <h2 id="symptom-title">Ask about your shop</h2>
+      <p className="muted small">
+        Ask a question, or tell us in your own words what you or a customer saw. For a problem we run the checks that
+        match it again, and for anything that fails our assistant reads your words while it looks. It can only look and
+        choose from our fixed list of safe fixes; nothing you type can make it do anything else.
+      </p>
+      <div className="chips" role="group" aria-label="Examples">
+        {SYMPTOM_CHIPS.map((c) => (
+          <button key={c} type="button" className="chip" onClick={() => setText(c)} aria-pressed={text === c}>
+            {c}
+          </button>
+        ))}
+      </div>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          setError(null);
+          setQuestion(null);
+          try {
+            const r: AskResult = await api.ask(businessId, text.trim());
+            setText("");
+            if (r.kind === "question") {
+              setQuestion({ topic: r.topic, answer: r.answer });
+              setRunId(null);
+            } else {
+              setAreas(r.areas);
+              setRunId(r.run_id);
+              onStarted();
+            }
+          } catch (err) {
+            setError(err instanceof ApiError ? err : new ApiError(String(err), 0));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <label className="field">
+          <span className="sr-only">What went wrong</span>
+          <textarea
+            rows={2}
+            maxLength={500}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setQuestion(null);
+            }}
+            placeholder="Ask anything, or describe what went wrong"
+          />
+        </label>
+        <div className="actions">
+          <button className="btn btn-primary btn-sm" type="submit" disabled={busy || left <= 0 || text.trim().length < 3}>
+            {stillChecking ? "Checking…" : busy ? "Starting…" : "Check with this in mind"}
+          </button>
+          <span className="muted small">{left > 0 ? `${left} left today` : "None left today: try again tomorrow."}</span>
+        </div>
+      </form>
+      {stillChecking && (
+        <p className="status status-ok" role="status">
+          Checking now. {ASK_STEP_WORDS[areas[0]] ?? ASK_STEP_WORDS.unsure} The answer appears here, and under “What we
+          checked” below.
+        </p>
+      )}
+      {question && (
+        <p className="status status-ok" role="status">
+          {question.answer}
+        </p>
+      )}
+      {matching && matching.status === "done" && <AskAnswerCard run={matching} siteUrl={siteUrl} />}
+      {error && <ErrorBox error={error} />}
+    </section>
+  );
+}
+
+function AskAnswerCard({ run, siteUrl }: { run: NonNullable<Report["run"]>; siteUrl: string | null }) {
+  if (run.passed) {
+    const names = run.checks.map((c) => c.title.toLowerCase()).join(", ") || "everything we looked at";
+    return (
+      <p className="status status-ok" role="status">
+        Nothing wrong: everything we checked is working ({names}) at {time(run.finished_at)}.{" "}
+        {siteUrl ? (
+          <>
+            What to try next: open{" "}
+            <a href={siteUrl} target="_blank" rel="noreferrer">
+              your shop
+            </a>{" "}
+            yourself and try the same thing again.
+          </>
+        ) : (
+          "What to try next: try the same thing again in a few minutes."
+        )}
+      </p>
+    );
+  }
+  const steps = Array.from(
+    new Set(run.checks.filter((c) => !c.passed && c.doctor?.owner_instruction).map((c) => c.doctor!.owner_instruction))
+  );
+  return (
+    <div className="status status-error" role="status">
+      <p>Needs you:</p>
+      {steps.length > 0 ? (
+        <ol>
+          {steps.map((s, i) => (
+            <li key={i}>{s}</li>
+          ))}
+        </ol>
+      ) : (
+        <p>We found something wrong. See “What we checked” below for the details.</p>
+      )}
+    </div>
   );
 }
 

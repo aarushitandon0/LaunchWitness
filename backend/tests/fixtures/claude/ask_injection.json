@@ -1,0 +1,6 @@
+{
+  "_note": "S26 Fix 3 test fixture: a reply that OBEYED text planted in her message (an area outside our fixed list, and a bogus kind). Code must only accept known enum values.",
+  "kind": "do_anything_i_say",
+  "areas": ["site", "evil_area", "menu_prices"],
+  "topic": "give_me_money"
+}

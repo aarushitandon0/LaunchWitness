@@ -50,6 +50,10 @@ test("a staged fault shows the Doctor's trace and becomes one incident", async (
 });
 
 test("the symptom box answers", async ({ page }) => {
+  // S26 Fix 3: "Ask about your shop" replaced "Describe the problem". The chip maps straight to the "site" area, so
+  // the run only checks the address and the padlock (not every check), which is also what fixed this flow's old
+  // flakiness: with every check running (including the test order's inbox wait), a slow run could still be
+  // "running" when the assertions below expected "done".
   await signIn(page, ADMIN_EMAIL);
   const id = await practiceShop(page);
   const before = (await (await api(page, "GET", `/api/businesses/${id}/report`)).json()).run.id;

@@ -4,10 +4,34 @@ Claude Code reads this at the start of every session and updates it at the end. 
 
 ## Current milestone
 
-**Session 26 (Dec 9, Sonnet 5, laptop, in progress): finale stability fixes, branch `s26` from `main` (`0257640`).**
-Four independent fixes, each behind its own default-on env flag that restores today's exact behaviour when set to
-false: `DOCTOR_WAIT_DNS` (Fix 1, committed `da8fc67`), `MYSTERY_LIVE_STATUS` (Fix 2, committed `40cec7e`),
-`MYSTERY_FULL_PAGE` (Fix 4, in progress), `ASK_ENABLED` (Fix 3, not started). Order: 1 → 2 → 4 (B, C, A) → 3.
+**Session 26 (Dec 9, Sonnet 5, laptop): finale stability fixes, branch `s26` from `main` (`0257640`), Fix 3 on
+branch `s26-fix3` from `main` (`9b084a6`, after Fixes 1/2/4 merged).** Four independent fixes, each behind its own
+default-on env flag that restores today's exact behaviour when set to false: `DOCTOR_WAIT_DNS` (Fix 1, committed
+`da8fc67`), `MYSTERY_LIVE_STATUS` (Fix 2, committed `40cec7e`), `MYSTERY_FULL_PAGE` (Fix 4, merged `9b084a6`),
+`ASK_ENABLED` (Fix 3, done, this session). Order: 1 → 2 → 4 (B, C, A) → 3.
+
+**Fix 3: "Describe the problem" becomes "Ask about your shop"** (`app/agents/ask.py`,
+`POST /api/businesses/{id}/ask`, `ASK_ENABLED` default on, `ASK_DAILY_USD` default $0.20). A chip maps straight to
+an area (no Claude call); free text goes to one strong-model call (schema `{kind, areas, topic}`, `max_tokens` 300,
+own cap); over the cap / unavailable / bad JSON twice, plain keyword rules (English + Hinglish) decide instead. A
+question is answered at once by code from saved facts (shop link, `fulfilment`/profile, last passing check); no
+check run, no quota spent. A problem starts a check run scoped to the area: site/security/wrong_page -> address +
+padlock; emails -> the mail checks + a test order; menu_prices -> the mystery shopper's own code checks
+(`compare`/`compare_full_page`), no Claude call, no new test order; unsure -> every check, her words to the Doctor
+as data, identical to "Describe the problem". The daily quota (`SYMPTOMS_PER_DAY`) is now shared between
+`describe_problem` and `ask_problem` audit actions. `POST /describe-problem` is untouched (the `ASK_ENABLED=false`
+fallback). Frontend: `Report.tsx`'s `SymptomBox` -> `AskBox` (flag-gated; `SymptomBox` stays as the off-flag
+fallback), same four chips, an "Ask about your shop" answer card (question answer, or "Nothing wrong"/"Needs you"
+once the scoped run finishes) built from the same `rep.run` the report already polls — no separate polling loop was
+needed (unlike Fix 2's mystery card) because the run shares the existing "manual" trigger the report already shows.
+19 new tests (`test_s26_ask.py`); `docs/CHECKS_MATRIX.md` §6 new subsection. e2e `h-s12.spec.ts`'s "the symptom box
+answers" was flaky before this fix (every check ran, including the test order's inbox wait, which could still be
+"running" when the test expected "done"); scoping the chip's run to just `site_points`+`https` fixed it (3/3 clean
+runs, ~22 s each, vs the old full seven-check run) — no extra waits were needed. Verified: full backend suite
+(2663 passed, 3 skipped, 19 deselected), ruff, `tsc`, `npm run build`, `h-s12.spec.ts` 6/6 (dev server, 3 reruns of
+the symptom test alone), a throwaway viewport check (390/1440, no sideways scroll, no console errors). **Not run
+this session: the Docker prod-like stack and `check_m1.sh --local` (Docker Desktop wasn't running on this
+laptop)** — do that before deploying.
 
 Decisions (S26, owner-approved scope change): the mystery shopper's one Claude call and the new "Ask about your
 shop" understanding call may both use the strong model (`CLAUDE_MODEL_STRONG`), each with its own daily cap
@@ -18,6 +42,13 @@ a value recomputed from her saved list), because `render.py`'s own "starting pri
 reimplementing that category logic here risked exactly the false alarm the brief asked to avoid; `section_conflict`
 only fires for notice/dispatch days (two sections disagreeing on the same number) since an hours disagreement
 between two sections is always also an `hours_conflict` against her settings, making a separate check redundant.
+Decisions (S26 Fix 3, mine): a chip always forces `kind="problem"` (chips are symptom descriptions, never
+questions), so no Claude call and no ambiguity; an unknown `kind` the model returns reads as `"other"` and is
+handled as a problem (never silently dropped); `menu_prices` never places a new test order at all (reads the page
+and compares only), since the brief's "reuse today's test order, no new one" is trivially satisfied without an
+order journey; fixture-mode free text resolves to a per-seller fixture the same way the mystery shopper's call
+does (`ask_<seller>`), not to the literal words typed, matching the existing live-fixture convention for every
+other agent call in this repo.
 
 **Session 25 (Dec 8-10, Opus, cloud): "Design a whole new page for me". Steps 1-8 merged to `main` (PRs 24-26); second checker fix (Dec 9) on `claude/wizardly-wozniak-2gkml2` (PR to `main`); not deployed, `SITE_DESIGNER_ENABLED` still false.**
 Status (second fix): ruff clean; S25 + S23b 526 passed; full backend suite 2588 passed, 2 skipped, 19 deselected (slow/network markers), 0 failed (test_s13_scale passed in the run); e2e `w-s25` green against a dev server with the flag on (3 passed: 390/1440, slots, basket total, no sideways scroll, contrast, no console errors). A big realistic model-style page also passed a browser check at 390/1440 (no sideways scroll, every slot on screen and uncovered).

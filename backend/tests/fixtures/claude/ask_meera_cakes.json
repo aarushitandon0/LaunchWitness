@@ -1,0 +1,6 @@
+{
+  "_note": "S26 Fix 3 test fixture: a default classification for Meera's shop, used by the end-to-end /ask tests.",
+  "kind": "problem",
+  "areas": ["site"],
+  "topic": "other"
+}

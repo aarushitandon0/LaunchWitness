@@ -71,6 +71,7 @@ ROUTES: dict[tuple[str, str], str] = {
     ("POST", "/api/businesses/{business_id}/orders/{order_id}/status"): OWNER,  # S10.5: New → Confirmed → Paid → Done
     ("GET", "/api/businesses/{business_id}/export"): OWNER,
     ("POST", "/api/businesses/{business_id}/describe-problem"): OWNER,  # S12: symptom → Doctor (data), 5/day per user
+    ("POST", "/api/businesses/{business_id}/ask"): OWNER,  # S26 Fix 3: "Ask about your shop" (404 when ASK_ENABLED is off)
     ("PUT", "/api/businesses/{business_id}/theme"): OWNER,  # S14: the owner's look; fixed keys only, audited
     ("PUT", "/api/businesses/{business_id}/signature"): OWNER,  # S20: motif + arrangement keys, audited
     ("POST", "/api/businesses/{business_id}/design"): OWNER,  # S23: Designer suggestion (cheap Claude, 10/day/shop, nothing saved)

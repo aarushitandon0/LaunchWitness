@@ -125,6 +125,10 @@ class Settings(BaseSettings):
     # S26: the "Run mystery shopper now" button polls and shows "Running…" until the result changes.
     # false = today's behaviour: "Starting…" while the POST is in flight, one reload 2.5s later, no polling.
     mystery_live_status: bool = True
+    # S26 Fix 3: "Ask about your shop" (app/agents/ask.py), replacing "Describe the problem".
+    # false = POST /api/businesses/{id}/ask answers 404 and /describe-problem is exactly as before.
+    ask_enabled: bool = True
+    ask_daily_usd: float = 0.20  # the free-text understanding call's own cap per UTC day (all shops together)
     monitor_workers: int = 4  # S13 B: shops checked at the same time by one process (each in its own thread)
     smtp_daily_limit: int = 450  # S13b: GoDaddy Professional Email allows 500/day per mailbox over SMTP; 50 kept for hand-sent mail
     smtp_password: SecretStr = SecretStr("")
