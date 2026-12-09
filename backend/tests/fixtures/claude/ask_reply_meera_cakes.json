@@ -1,0 +1,7 @@
+{
+  "reply": "Every order you get is on your Orders page. Open it from your shop's menu, or from the link below: you'll see who ordered, their phone number, what they asked for and what they owe. We also email you each order as it comes in, so you don't have to keep the page open.",
+  "needs_checks": false,
+  "areas": [],
+  "action": "orders",
+  "known": true
+}

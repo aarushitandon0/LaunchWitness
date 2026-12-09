@@ -12,6 +12,7 @@
 
 import json
 
+import pytest
 from sqlmodel import Session, select
 
 from app.agents import ask as ask_mod
@@ -19,6 +20,15 @@ from app.agents.claude_client import FIXTURE_DIR, ClaudeBadJson
 from app.models import AuditEvent, ClaudeUsage
 from tests.test_m4_report import ADMIN, report
 from tests.test_s11_doctor import check_of, shop
+
+
+@pytest.fixture(autouse=True)
+def _s26_behaviour(settings):
+    """S27 put a real Q&A assistant behind ASK_ASSISTANT_ENABLED (default on). THIS FILE is the proof that
+    switching it off leaves S26 Fix 3 exactly as it shipped, so every test here runs with the S27 flag off.
+    The assistant itself is tested in `test_s27_ask.py`."""
+    settings.ask_assistant_enabled = False
+
 
 # ---------- chips: straight to an area, no Claude call ----------
 

@@ -1,0 +1,5 @@
+{
+  "reply": "Good news: we checked your address and the padlock, and both are working. Your shop page opened for us straight away and the padlock is in order, so customers can reach it safely. If the person who told you about this still can't open it, ask them to try again now, and to close and reopen their browser once.",
+  "action": "open_shop",
+  "known": true
+}
