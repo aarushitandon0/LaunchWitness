@@ -4,6 +4,21 @@ Claude Code reads this at the start of every session and updates it at the end. 
 
 ## Current milestone
 
+**Session 26 (Dec 9, Sonnet 5, laptop, in progress): finale stability fixes, branch `s26` from `main` (`0257640`).**
+Four independent fixes, each behind its own default-on env flag that restores today's exact behaviour when set to
+false: `DOCTOR_WAIT_DNS` (Fix 1, committed `da8fc67`), `MYSTERY_LIVE_STATUS` (Fix 2, committed `40cec7e`),
+`MYSTERY_FULL_PAGE` (Fix 4, in progress), `ASK_ENABLED` (Fix 3, not started). Order: 1 → 2 → 4 (B, C, A) → 3.
+
+Decisions (S26, owner-approved scope change): the mystery shopper's one Claude call and the new "Ask about your
+shop" understanding call may both use the strong model (`CLAUDE_MODEL_STRONG`), each with its own daily cap
+(`MYSTERY_SHOPPER_DAILY_USD`, `ASK_DAILY_USD`); everything else in `CLAUDE.md`'s model-tier rule is unchanged.
+Decisions (S26 Fix 4, mine): `MYSTERY_SHOPPER_DAILY_USD` default raised from $0.10 to $0.50 (strong model, whole
+page) per the brief; the "Prices start at ₹X" check compares against the page's own cheapest non-addon item (not
+a value recomputed from her saved list), because `render.py`'s own "starting price" already excludes add-ons and
+reimplementing that category logic here risked exactly the false alarm the brief asked to avoid; `section_conflict`
+only fires for notice/dispatch days (two sections disagreeing on the same number) since an hours disagreement
+between two sections is always also an `hours_conflict` against her settings, making a separate check redundant.
+
 **Session 25 (Dec 8-10, Opus, cloud): "Design a whole new page for me". Steps 1-8 merged to `main` (PRs 24-26); second checker fix (Dec 9) on `claude/wizardly-wozniak-2gkml2` (PR to `main`); not deployed, `SITE_DESIGNER_ENABLED` still false.**
 Status (second fix): ruff clean; S25 + S23b 526 passed; full backend suite 2588 passed, 2 skipped, 19 deselected (slow/network markers), 0 failed (test_s13_scale passed in the run); e2e `w-s25` green against a dev server with the flag on (3 passed: 390/1440, slots, basket total, no sideways scroll, contrast, no console errors). A big realistic model-style page also passed a browser check at 390/1440 (no sideways scroll, every slot on screen and uncovered).
 **Next (owner, free first):** pull, then from `backend`: `..\.venv\Scripts\python ..\scripts\capture_live_fixtures.py --recheck designer_site:meera_cakes designer_site:tailor designer_site:tiffin_service` re-checks the run-2 replies already paid for and prints EVERY remaining problem, one per line; a reply that passes is saved as the fixture. Only if something still fails and is worth it: one more live capture (ask first; ~$0.05 each). Then decide on the flag before the hard stop (Dec 10, 12:00 IST for this work). Off = nothing changes.

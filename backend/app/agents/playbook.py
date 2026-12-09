@@ -19,12 +19,15 @@ def _changes(ctx: Ctx, pred) -> list[dict]:
 def _rewrite(ctx: Ctx, changes: list[dict]) -> str:
     if not changes:
         raise StepFailed("There's nothing in your plan to re-add for this.", "no matching planned change")
+    applied = []
     for ch in changes:
         after = ch["after"]
         if ch["deferred"] or any(r.get("data") == DKIM_PENDING for r in after):
             _name, value = ctx.integ.mailbox.dkim(ctx.plan.zone)
             after = [{**r, "data": value} for r in after]
         write_change(ctx, ch, after)
+        applied.append({**ch, "after": after})
+    ctx.last_applied = applied  # S26: so the Doctor can wait for exactly these records to propagate
     return f"Re-added {len(changes)} setting(s)."
 
 

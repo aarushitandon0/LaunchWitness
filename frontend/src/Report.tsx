@@ -1,7 +1,7 @@
 import { StepHeader } from "./Steps";
 import { AnimatePresence, motion } from "framer-motion";
 import { ShopLink } from "./ShopLink";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, ApiError, CheckRow, Hop, Mystery, Renewal, Report } from "./api";
 import { Cross, Dot, EASE, Spinner, Tick, TypeIn, useCalm } from "./motion";
 import { ErrorBox } from "./Describe";
@@ -448,7 +448,8 @@ export function ReportPage({ businessId }: { businessId: number }) {
       {!waiting && rep.incidents.length > 0 && <IncidentTimeline items={rep.incidents} />}
 
       {launched && (rep.mystery || rep.admin) && (
-        <MysteryCard businessId={businessId} m={rep.mystery ?? null} admin={rep.admin} onStarted={load} />
+        <MysteryCard businessId={businessId} m={rep.mystery ?? null} admin={rep.admin} onStarted={load}
+                    liveStatus={rep.mystery_live_status ?? true} />
       )}
 
       {launched && (
@@ -600,20 +601,65 @@ function DemoSwitch({ businessId, rep, onChange }: { businessId: number; rep: Re
 
 // ---------- S23b: the daily mystery shopper ----------
 
-function MysteryCard({ businessId, m, admin, onStarted }: { businessId: number; m: Mystery | null; admin: boolean; onStarted: () => void }) {
+// S26: how long "Running…" polls before giving up and letting the owner try again (MYSTERY_LIVE_STATUS).
+const MYSTERY_POLL_MS = 3000;
+const MYSTERY_POLL_TIMEOUT_MS = 150_000;
+
+function MysteryCard({
+  businessId,
+  m,
+  admin,
+  onStarted,
+  liveStatus,
+}: {
+  businessId: number;
+  m: Mystery | null;
+  admin: boolean;
+  onStarted: () => void;
+  liveStatus: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
+  const [running, setRunning] = useState(false);
+  const [stale, setStale] = useState(false);
+  const baselineAt = useRef<string | null>(null);
+
   const run = () => {
     setBusy(true);
+    setError(null);
+    setStale(false);
     api
       .runMystery(businessId)
       .then(() => {
         setError(null);
-        window.setTimeout(onStarted, 2500);
+        if (liveStatus) {
+          baselineAt.current = m?.at ?? null;
+          setRunning(true);
+        } else {
+          window.setTimeout(onStarted, 2500);
+        }
       })
       .catch(setError)
       .finally(() => setBusy(false));
   };
+
+  // While running: poll every 3s, until the result's timestamp changes or 150s pass with no result.
+  useEffect(() => {
+    if (!running) return;
+    const poll = window.setInterval(onStarted, MYSTERY_POLL_MS);
+    const timeout = window.setTimeout(() => {
+      setRunning(false);
+      setStale(true);
+    }, MYSTERY_POLL_TIMEOUT_MS);
+    return () => {
+      window.clearInterval(poll);
+      window.clearTimeout(timeout);
+    };
+  }, [running, onStarted]);
+  useEffect(() => {
+    if (running && m?.at !== baselineAt.current) setRunning(false);
+  }, [running, m?.at]);
+
   const stuck = m?.findings.filter((f) => f.severity === "blocks_orders") ?? [];
   const unclear = m?.findings.filter((f) => f.severity !== "blocks_orders") ?? [];
   return (
@@ -662,10 +708,20 @@ function MysteryCard({ businessId, m, admin, onStarted }: { businessId: number; 
         )}
         {admin && (
           <div className="actions">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={run} disabled={busy}>
-              {busy ? "Starting…" : "Run mystery shopper now"} <small className="muted">· team only</small>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={run} disabled={busy || running}>
+              {running
+                ? "Running… reading your page and trying a test order"
+                : busy
+                  ? "Starting…"
+                  : "Run mystery shopper now"}{" "}
+              <small className="muted">· team only</small>
             </button>
           </div>
+        )}
+        {stale && (
+          <p className="status" role="status">
+            Still running. Refresh in a minute.
+          </p>
         )}
         {error && <ErrorBox error={error} />}
       </section>

@@ -79,6 +79,9 @@ class Settings(BaseSettings):
     orders_per_shop_per_day: int = 200
     # Light monitoring (APScheduler). Off in tests; the scheduler only starts with the app.
     monitor_enabled: bool = True
+    # S26: after repoint_site/readd_mx/readd_email_auth, wait for every nameserver to show the new record before
+    # re-checking it (GoDaddy's nameservers can disagree for 10-30s). false = today's behaviour: re-check at once.
+    doctor_wait_dns: bool = True
 
     # --- Claude ---
     anthropic_api_key: SecretStr = SecretStr("")
@@ -114,7 +117,14 @@ class Settings(BaseSettings):
     smtp_user: str = "hello@example.com"
     # S23b: the daily mystery shopper (app/agents/mystery.py): on/off, and its own Claude cap per UTC day (USD)
     mystery_shopper_enabled: bool = True
-    mystery_shopper_daily_usd: float = 0.10
+    # S26: MYSTERY_FULL_PAGE reads the whole page (strong model, own cap raised from the old cheap-tier $0.10 to
+    # cover it) and compares every section with her settings and with each other; false = today's behaviour
+    # (first PAGE_TEXT_CHARS of flat text, cheap model, no section/consistency checks, no link crawl).
+    mystery_shopper_daily_usd: float = 0.50
+    mystery_full_page: bool = True
+    # S26: the "Run mystery shopper now" button polls and shows "Running…" until the result changes.
+    # false = today's behaviour: "Starting…" while the POST is in flight, one reload 2.5s later, no polling.
+    mystery_live_status: bool = True
     monitor_workers: int = 4  # S13 B: shops checked at the same time by one process (each in its own thread)
     smtp_daily_limit: int = 450  # S13b: GoDaddy Professional Email allows 500/day per mailbox over SMTP; 50 kept for hand-sent mail
     smtp_password: SecretStr = SecretStr("")

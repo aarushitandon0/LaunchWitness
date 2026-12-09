@@ -136,7 +136,7 @@ class LiveClaudeClient:
         self._engine = engine
         self._models = {"strong": settings.claude_model_strong, "cheap": settings.claude_model_cheap}
         self._max_tokens = settings.claude_max_tokens
-        self._reader_max_tokens = settings.claude_reader_max_tokens  # S21B: the strong tier is the Reader only
+        self._reader_max_tokens = settings.claude_reader_max_tokens  # ceiling for every strong-tier call (S21B: the Reader; S26: mystery shopper full-page read, the "Ask about your shop" understanding call)
         self._cap = settings.claude_daily_spend_cap_usd
         self.last_raw: dict | None = None  # last reply (text, stop_reason, tokens), for debugging without a re-call
 

@@ -213,3 +213,17 @@ def points_here(dns_: DnsResolver, host: str, ip: str) -> bool:
         return ip in dns_.resolve(host, "A")
     answers = ask_all(host, "A")
     return bool(answers) and all(values is not None and ip in values for _server, values in answers)
+
+
+def records_match_everywhere(dns_: DnsResolver, name: str, rtype: str, expected: list[str]) -> bool:
+    """True only when EVERY nameserver of the zone already answers every `expected` value for `name`/`rtype`
+    (and at least one nameserver answered). Resolvers without `resolve_all` (the pretend world) are asked once.
+    Generalizes `points_here` (A-record, one IP) to any record type and any number of expected values
+    (S26: the Doctor waits for its own DNS/MX/TXT fix before re-checking it)."""
+    if not expected:
+        return True
+    ask_all = getattr(dns_, "resolve_all", None)
+    if ask_all is None:
+        return set(expected).issubset(set(dns_.resolve(name, rtype)))
+    answers = ask_all(name, rtype)
+    return bool(answers) and all(values is not None and set(expected).issubset(set(values)) for _server, values in answers)

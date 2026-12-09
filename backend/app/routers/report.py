@@ -189,6 +189,7 @@ def report(b: Annotated[Business, Depends(require_business_access)], actor: Acto
         "incidents": incidents.timeline(session, b.id),
         "symptoms_left": max(0, SYMPTOMS_PER_DAY - symptoms_today(session, actor)),
         "mystery": mystery_out(session, b),  # S23b: the daily mystery shopper's latest look
+        "mystery_live_status": settings.mystery_live_status,  # S26: the team button polls for a result (flag)
     }
 
 

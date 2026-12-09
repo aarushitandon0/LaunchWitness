@@ -233,11 +233,36 @@ incident or send an email.** Claude's findings are always "confusing". Nothing i
 | The page doesn't open | "couldn't check" (unfinished): no incident, no email (the HTTPS check covers outages) | — |
 | A blocking finding | an incident with exact numbered steps (Doctor-style, `needs_you`) + ONE email per finding key until a later visit no longer finds it | `test_staged_price_mismatch_blocks_orders_and_emails_once` |
 | Prompt injection in her page text | page text is fenced as `<page_text>` data (angle brackets removed, so it can't close the fence); the reply is schema-bound, cleaned, capped | `test_page_text_is_fenced_data`, `test_claude_findings_are_cleaned_and_never_block` |
-| Over `MYSTERY_SHOPPER_DAILY_USD` (default $0.10/day, all shops), Claude down, bad JSON twice, no saved reply | code findings alone make the result; the blocked call is audited | `test_daily_cost_cap_blocks_the_call_code_findings_still_count`, `test_no_saved_reply_means_code_only` |
+| Over `MYSTERY_SHOPPER_DAILY_USD` (default $0.50/day since S26, all shops), Claude down, bad JSON twice, no saved reply | code findings alone make the result; the blocked call is audited | `test_daily_cost_cap_blocks_the_call_code_findings_still_count`, `test_no_saved_reply_means_code_only`, `test_s26_mystery_full_page.py::test_ask_claude_uses_the_strong_model_and_its_own_cap_when_full` |
 | Live Claude over the global cap | the sample (fixture) fallback is never used for a real shop | `test_a_sample_fallback_reply_is_never_used` |
 | Guest, paused, not-live shops; `MYSTERY_SHOPPER_ENABLED=false`; under 100 s left in the budget | skipped (audited) | `test_guest_paused_and_unlaunched_shops_are_skipped`, `test_switched_off_and_out_of_time` |
 | Staged fault `price_mismatch` (practice shops only) | the basket price of the first item is ₹50 more than the menu for one visit; a normal check run leaves it armed | `test_staged_price_mismatch_blocks_orders_and_emails_once`, `test_staged_fault_is_practice_only` |
 | "Run mystery shopper now" | team only (`POST /api/admin/businesses/{id}/mystery`), its own check run, audited | `test_run_now_is_team_only` |
+
+### S26: the whole live page (`MYSTERY_FULL_PAGE`, default on)
+
+Code now reads the page's **visible text grouped by labelled section** (hero, info tiles, menu, order, how, about,
+FAQ, get-in-touch, footer — found generically by the wrapper's `id`, so a Claude-designed S25 hero still groups
+correctly) instead of one flat string, and crawls the page's own same-host links/assets. The one Claude call also
+sees the whole page this way (strong model, `max_tokens` 600, own cap `MYSTERY_SHOPPER_DAILY_USD` raised to $0.50
+to cover it) and is asked specifically for contradictions. Flag off = today's behaviour exactly: flat text capped
+at `PAGE_TEXT_CHARS`, cheap model, no section/consistency checks, no crawl.
+
+| What code finds (key) | Severity | What the owner sees / does | Test (`test_s26_mystery_full_page.py::`) |
+|---|---|---|---|
+| Hours text in any section reads as closed on different days than `days_off` (`hours_conflict`) | confusing | the exact days named, "check your hours and days off so they agree" | `test_pixelprints_exact_case_gives_hours_conflict`, `test_hours_agreeing_with_settings_gives_no_conflict` |
+| "order N days ahead" differs from `min_notice_days` (`notice_text_differs`) | confusing | the section, the phrase, the number she set | `test_a_faq_notice_mismatch` |
+| A shipping/delivery fee mention differs from `shipping_fee_inr`/`delivery_fee_inr` (`fee_text_differs`) | confusing | the section, the ₹ amounts on both sides | `test_a_fee_mismatch` |
+| "sent within N days" differs from the dispatch setting (`dispatch_text_differs`) | confusing | the section, the phrase, the days she set | rules in `compare_full_page()` |
+| A ₹ price outside the menu (e.g. the hero's "Prices start at ₹X") differs from the page's own cheapest non-addon item (`price_text_differs`) | **blocks orders** (same rule as `price_shown`) | the section, both amounts | `test_a_price_claim_outside_the_menu_that_disagrees_with_the_cheapest_item` |
+| The same fact (notice/dispatch days) stated differently in two sections, neither disagreeing with her settings alone (`section_conflict`) | confusing | both sections, both phrases, "make your wording agree everywhere" | rules in `_settings_or_cross_section()` |
+| Text that doesn't match a known pattern | no finding | — | `test_unparsable_text_is_never_a_false_alarm` |
+| A same-host link, script, style or photo the page references answers 400+ (`broken_link:<path>`); an in-page `#anchor` with no matching `id` (`broken_anchor:<name>`) | confusing (blocks orders if the path mentions "order") | "something on your page is broken" | `test_a_broken_photo_is_found_by_the_crawl`, `test_a_broken_in_page_anchor_is_found` |
+| More than `CRAWL_MAX_URLS` (25) links/assets on the page | only the first 25 are checked | — | `test_the_crawl_never_looks_at_more_than_the_cap` |
+| A link to another host | never followed (same host-locked client as every other check) | — | `test_the_crawl_never_leaves_the_shops_own_host` |
+| Every look × item/service/class, and an S25 designed hero, with consistent settings | zero findings | — | `test_a_fully_consistent_page_gives_zero_findings` (33 cases), `test_a_fully_consistent_s25_designed_hero_gives_zero_findings` |
+| Injection inside a section's text | still fenced as one `<page_text>` block, angle brackets removed | — | `test_prompt_injection_in_a_section_cannot_break_the_page_text_fence` |
+| Flag off | flat first-`PAGE_TEXT_CHARS` text, cheap model, no B/A checks | — | `test_flag_off_restores_the_narrow_cheap_tier_read` |
 
 ## 7. "Designed for you by Claude" (S23b): what code checks before a custom design is shown or drawn
 

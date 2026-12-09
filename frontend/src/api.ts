@@ -526,6 +526,7 @@ export type Report = {
   incidents: Incident[];
   symptoms_left: number;
   mystery?: Mystery | null;
+  mystery_live_status?: boolean; // S26: "Run mystery shopper now" polls for its result (flag; default true)
 };
 
 // ---- who is signed in. The cookies are HttpOnly; the CSRF token comes from /api/auth/me ----
