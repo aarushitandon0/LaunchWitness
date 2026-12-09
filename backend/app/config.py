@@ -118,6 +118,9 @@ class Settings(BaseSettings):
     # S23b: the daily mystery shopper (app/agents/mystery.py): on/off, and its own Claude cap per UTC day (USD)
     mystery_shopper_enabled: bool = True
     mystery_shopper_daily_usd: float = 0.10
+    # S26: the "Run mystery shopper now" button polls and shows "Running…" until the result changes.
+    # false = today's behaviour: "Starting…" while the POST is in flight, one reload 2.5s later, no polling.
+    mystery_live_status: bool = True
     monitor_workers: int = 4  # S13 B: shops checked at the same time by one process (each in its own thread)
     smtp_daily_limit: int = 450  # S13b: GoDaddy Professional Email allows 500/day per mailbox over SMTP; 50 kept for hand-sent mail
     smtp_password: SecretStr = SecretStr("")
