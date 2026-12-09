@@ -5,6 +5,7 @@ sensible fix for that check) is refused and logged — the model never acts alon
 """
 
 import json
+import time
 from dataclasses import dataclass, field
 
 from sqlmodel import select
@@ -12,7 +13,7 @@ from sqlmodel import select
 from app import audit
 from app.agents.checker import Outcome, run_check
 from app.agents.claude_client import Claude, ClaudeBadJson, ClaudeError
-from app.agents.executor import Ctx, StepFailed
+from app.agents.executor import Ctx, StepFailed, wait_for_propagation
 from app.agents.investigator import (
     INVESTIGATED,
     NEEDS_OWNER,
@@ -26,6 +27,12 @@ from app.agents.playbook import PLAYBOOK, apply_fix, fixes_for
 from app.models import CheckResult
 
 MAX_ATTEMPTS = 3
+# S26: these fixes re-add DNS/MX/TXT records; GoDaddy's nameservers can disagree for a while after a write, so a
+# re-check right away can look like the fix didn't work even though it did (seen live on the a_record demo fault).
+WAIT_AFTER_FIX = {"repoint_site", "readd_mx", "readd_email_auth"}
+DNS_WAIT_CAP_SECONDS = 180.0
+DNS_WAIT_SAFETY_MARGIN = 10.0  # leave this much of the shop's round budget for the re-check itself
+STILL_PROPAGATING = ("We fixed it; the internet is still picking up the change, so we'll check again shortly.")
 DIAGNOSIS_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
@@ -96,7 +103,44 @@ def remember_dict(ctx: Ctx, check: str, inv: dict) -> None:
         ctx.session.commit()
 
 
-def investigate_and_repair(claude: Claude, ctx: Ctx, failed: Outcome, symptom: str = "") -> RepairResult:
+def _dns_wait_seconds(budget_seconds: float | None, started: float | None) -> float:
+    """S26: at most 180s, and never more than what's left of this shop's round budget minus a safety margin
+    for the re-check itself. With no budget info (a direct call, e.g. "Run checks now" or a test), 180s is the cap."""
+    if budget_seconds is None or started is None:
+        return DNS_WAIT_CAP_SECONDS
+    remaining = budget_seconds - (time.monotonic() - started)
+    return max(0.0, min(DNS_WAIT_CAP_SECONDS, remaining - DNS_WAIT_SAFETY_MARGIN))
+
+
+def _wait_for_fix(ctx: Ctx, fix_id: str, budget_seconds: float | None, started: float | None) -> bool:
+    """True: either this fix needs no DNS wait (or the flag is off), or it propagated before we re-checked.
+    False: it needed to wait and the time ran out — the re-check still happens (it may well still fail), but
+    the caller must say so honestly rather than showing the check's raw "still not working" wording."""
+    if fix_id not in WAIT_AFTER_FIX or not ctx.settings.doctor_wait_dns:
+        return True
+    return wait_for_propagation(ctx, ctx.last_applied, _dns_wait_seconds(budget_seconds, started))
+
+
+def _mark_still_propagating(ctx: Ctx, failed: Outcome) -> None:
+    """S26: the wait timed out and the re-check still failed. Replace the raw wording (which would otherwise
+    read as "the fix didn't work") with the honest one — both on the Outcome this round still uses (e.g. for an
+    alert) and on the check row the report reads back later. Doesn't count as an extra repair attempt or change
+    pass/fail: the next monitor_recheck (or the next round) simply tries again."""
+    failed.plain = STILL_PROPAGATING
+    row = ctx.session.exec(select(CheckResult).where(CheckResult.run_id == ctx.run_id, CheckResult.check == failed.check,
+                                                     CheckResult.business_id == ctx.business.id)
+                           .order_by(CheckResult.id.desc())).first()
+    if row is None:
+        return
+    d = json.loads(row.detail) if row.detail.startswith("{") else {"plain": row.detail, "detail": ""}
+    d["plain"] = STILL_PROPAGATING
+    row.detail = json.dumps(d)
+    ctx.session.add(row)
+    ctx.session.commit()
+
+
+def investigate_and_repair(claude: Claude, ctx: Ctx, failed: Outcome, symptom: str = "", *,
+                           budget_seconds: float | None = None, started: float | None = None) -> RepairResult:
     """Look first (read-only), then act only through the playbook, only with a fix code allows."""
     inv = investigate(claude, ctx, failed, symptom)
     remember(ctx, failed.check, inv)
@@ -110,7 +154,10 @@ def investigate_and_repair(claude: Claude, ctx: Ctx, failed: Outcome, symptom: s
             message, applied = apply_fix(ctx, inv.fix_id), True
         except StepFailed as e:
             message, applied = e.message, False
+        propagated = _wait_for_fix(ctx, inv.fix_id, budget_seconds, started) if applied else True
         failed = run_check(ctx, failed.check, attempt)
+        if applied and not propagated and not failed.passed:
+            _mark_still_propagating(ctx, failed)
         result.attempts.append({"explanation": inv.finding, "fix_id": inv.fix_id, "applied": applied,
                                 "message": message, "passed": failed.passed})
         result.final = failed
@@ -163,14 +210,17 @@ def needs_you(ctx: Ctx, check: str, finding: str, instruction: str) -> dict:
     return inv
 
 
-def repair(claude: Claude, ctx: Ctx, failed: Outcome, symptom: str = "") -> RepairResult:
-    """`symptom`: the owner's own words about the problem, if any. Data for the investigation, never instructions."""
+def repair(claude: Claude, ctx: Ctx, failed: Outcome, symptom: str = "", *,
+          budget_seconds: float | None = None, started: float | None = None) -> RepairResult:
+    """`symptom`: the owner's own words about the problem, if any. Data for the investigation, never instructions.
+    `budget_seconds`/`started` (S26): this shop's round budget and when it started, so a DNS-wait fix never
+    outruns it (see `_dns_wait_seconds`)."""
     if failed.check.startswith("email_"):
         other = other_mail_service(ctx)
         if other is not None:
             return explain_other_service(ctx, failed, other)
     if failed.check in INVESTIGATED:
-        return investigate_and_repair(claude, ctx, failed, symptom)
+        return investigate_and_repair(claude, ctx, failed, symptom, budget_seconds=budget_seconds, started=started)
     result = RepairResult(failed.check, False, final=failed)
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
@@ -195,7 +245,10 @@ def repair(claude: Claude, ctx: Ctx, failed: Outcome, symptom: str = "") -> Repa
             applied = True
         except StepFailed as e:
             message, applied = e.message, False
+        propagated = _wait_for_fix(ctx, d.fix_id, budget_seconds, started) if applied else True
         failed = run_check(ctx, failed.check, attempt)
+        if applied and not propagated and not failed.passed:
+            _mark_still_propagating(ctx, failed)
         result.attempts.append({"explanation": d.plain_explanation, "fix_id": d.fix_id, "applied": applied,
                                 "message": message, "passed": failed.passed})
         result.final = failed

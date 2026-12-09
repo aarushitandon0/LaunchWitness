@@ -79,6 +79,9 @@ class Settings(BaseSettings):
     orders_per_shop_per_day: int = 200
     # Light monitoring (APScheduler). Off in tests; the scheduler only starts with the app.
     monitor_enabled: bool = True
+    # S26: after repoint_site/readd_mx/readd_email_auth, wait for every nameserver to show the new record before
+    # re-checking it (GoDaddy's nameservers can disagree for 10-30s). false = today's behaviour: re-check at once.
+    doctor_wait_dns: bool = True
 
     # --- Claude ---
     anthropic_api_key: SecretStr = SecretStr("")

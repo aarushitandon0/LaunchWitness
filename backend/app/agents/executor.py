@@ -19,7 +19,7 @@ from sqlmodel import Session, select
 
 from app import audit
 from app.agents.planner import DKIM_PENDING
-from app.checks.dns_resolver import points_here
+from app.checks.dns_resolver import points_here, record_text, records_match_everywhere
 from app.config import Settings
 from app.godaddy.client import PurchaseNotSupported
 from app.integrations import Integrations
@@ -64,6 +64,9 @@ class Ctx:
     inbox_wait: bool = True
     pending_inbox: list = field(default_factory=list)  # test orders to look for in that later pass
     abandoned: bool = False  # the watchdog stopped waiting for this check: it must not write proof any more
+    # S26: the DNS/MX/TXT records a playbook fix (repoint_site/readd_mx/readd_email_auth) just rewrote,
+    # so the Doctor can wait for THOSE records to spread before it re-checks (see `wait_for_propagation`).
+    last_applied: list[dict] = field(default_factory=list)
 
     @property
     def changes(self) -> list[dict]:
@@ -270,6 +273,28 @@ def step_email_records(ctx: Ctx) -> str:
             after = [{**r, "data": value} for r in after]
         write_change(ctx, ch, after)
     return "Email settings added."
+
+
+def _fqdn(ch: dict) -> str:
+    return ch["zone"] if ch["name"] == "@" else f"{ch['name']}.{ch['zone']}"
+
+
+def wait_for_propagation(ctx: Ctx, changes: list[dict], max_seconds: float) -> bool:
+    """S26: after the Doctor re-adds DNS/MX/TXT records (`repoint_site`/`readd_mx`/`readd_email_auth`), wait for
+    EVERY authoritative nameserver to show them before the re-check runs — GoDaddy's nameservers can disagree for
+    10-30s, which otherwise makes a correct fix look like it failed. Bounded by `max_seconds`: the caller keeps
+    this inside the shop's remaining time budget, so it can never blow a monitoring round's budget by itself.
+    Uses the same poll cadence as `step_wait_dns`, but for arbitrary record types/values."""
+    if not changes or max_seconds <= 0:
+        return False
+    polls = max(1, int(max_seconds // DNS_POLL_SECONDS))
+    for i in range(polls):
+        if all(records_match_everywhere(ctx.integ.dns, _fqdn(ch), ch["type"], [record_text(r) for r in ch["after"]])
+               for ch in changes):
+            return True
+        if i < polls - 1:
+            ctx.integ.sleep(DNS_POLL_SECONDS)
+    return False
 
 
 def step_wait_dns(ctx: Ctx) -> str:

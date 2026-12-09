@@ -307,7 +307,7 @@ def run_checks(engine: Engine, settings: Settings, integ: Integrations, claude: 
                     repairs.append({"check": out.check, "fixed": False, "attempts": [], "doctor": needs_you(
                         ctx, out.check, out.plain, next_step(out.check, plan.mode, out.plain))})
                 elif fix:
-                    r = repair(claude, ctx, out, symptom)
+                    r = repair(claude, ctx, out, symptom, budget_seconds=budget_seconds, started=started)
                     repairs.append({"check": r.check, "fixed": r.fixed, "attempts": r.attempts,
                                     **({"doctor": r.doctor} if r.doctor else {})})
                     if r.fixed:
