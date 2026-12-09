@@ -192,6 +192,12 @@ def report(b: Annotated[Business, Depends(require_business_access)], actor: Acto
         "mystery": mystery_out(session, b),  # S23b: the daily mystery shopper's latest look
         "mystery_live_status": settings.mystery_live_status,  # S26: the team button polls for a result (flag)
         "ask_enabled": settings.ask_enabled,  # S26 Fix 3: "Ask about your shop" (flag; false = the old symptom box)
+        # S27: the assistant and the caller's OWN thread for this shop (newest first, at most 5). Another
+        # owner never sees it: the whole route is access-checked, and the rows are filtered to the caller too.
+        "ask_assistant": settings.ask_assistant_enabled,
+        "ask_left": max(0, settings.ask_per_day - ask_mod.asked_today(session, *ask_mod.who_of(actor))),
+        "ask_turns": ask_mod.recent_turns(session, b.id, *ask_mod.who_of(actor))
+        if settings.ask_assistant_enabled else [],
     }
 
 
@@ -301,7 +307,11 @@ def ask_about_shop(body: AskIn, background: BackgroundTasks, actor: ActorDep,
                    integ_for: Annotated[IntegFor, Depends(integrations_for)]) -> dict:
     """S26 Fix 3: "Ask about your shop" (replaces "Describe the problem"). A chip maps straight to an area;
     free text is read by Claude (data, never instructions) or, failing that, by plain keyword rules. A
-    question is answered at once from saved facts; a problem starts a check run scoped to what she meant."""
+    question is answered at once from saved facts; a problem starts a check run scoped to what she meant.
+
+    S27 (`ASK_ASSISTANT_ENABLED`, default on): Claude answers the question itself, from this app's help sheet,
+    her saved shop, its real check status and her own last few turns; a question that describes a problem still
+    runs the same scoped checks, and a second call writes the answer from their results."""
     if not settings.ask_enabled:
         raise HTTPException(status_code=404, detail="Not found")
     plan = latest_launched_plan(session, b.id)
@@ -309,6 +319,9 @@ def ask_about_shop(body: AskIn, background: BackgroundTasks, actor: ActorDep,
         raise HTTPException(status_code=409, detail="Your business isn't launched yet, so there's nothing to check.")
     text = " ".join(body.text.split())[:500]
     chip_area = ask_mod.CHIP_AREA.get(body.text.strip())
+    if settings.ask_assistant_enabled:
+        return ask_assistant_flow(body, background, actor, b, settings, session, claude, integ_for, plan, text,
+                                  chip_area or "")
     if chip_area:
         kind, areas, topic, how = "problem", [chip_area], "other", "chip"
     else:
@@ -337,6 +350,61 @@ def ask_about_shop(body: AskIn, background: BackgroundTasks, actor: ActorDep,
         background.add_task(run_checks, session.get_bind(), settings, integ_for(plan), claude, plan.id,
                             trigger="manual", run_id=run.id, symptom=text, names=names)
     return {"ok": True, "kind": "problem", "run_id": run.id, "areas": areas}
+
+
+def ask_assistant_flow(body: AskIn, background: BackgroundTasks, actor, b: Business, settings: Settings,
+                       session: Session, claude: Claude, integ_for, plan: Plan, text: str, chip_area: str) -> dict:
+    """S27. One assistant call answers her question. If the question describes a problem, the same scoped check
+    run as S26 starts and a SECOND call (in the same background chain, after the run) writes the final answer.
+
+    Her words are never written to the audit log (they can name a customer): only their length, as in S12."""
+    who = f"user:{actor.user_id}" if actor.user_id else f"guest:{actor.guest[:16]}"
+    user_id, guest = ask_mod.who_of(actor)
+    if ask_mod.asked_today(session, user_id, guest) >= settings.ask_per_day:
+        raise HTTPException(status_code=429, detail=f"You've asked {settings.ask_per_day} questions today. "
+                            "Please try again tomorrow, or write to us from the contact form.")
+    thread = ask_mod.thread_rows(session, b.id, user_id, guest)
+    answer = ask_mod.ask_assistant(claude, session, settings, b, plan, text, thread, chip_area)
+
+    def done(turn) -> dict:
+        return {"ok": True, "kind": "answer", "turn": ask_mod.turn_out(turn)}
+
+    if not answer.needs_checks:  # answered now: no check run, no SYMPTOMS_PER_DAY spent
+        turn = ask_mod.save_turn(session, b.id, user_id, guest, text, answer)
+        audit.record(session, actor=actor.label, action="ask_question", target=who, result="ok", business_id=b.id,
+                     user_id=actor.user_id, detail=f"{len(text)} characters, action={answer.action}, "
+                     f"known={answer.known}, how={answer.how}")
+        return done(turn)
+    if symptoms_today(session, actor) >= SYMPTOMS_PER_DAY:
+        # Over the daily check budget: answer honestly from the latest results we already have.
+        run = ask_mod.latest_run(session, b.id)
+        reply, action, known, how = ask_mod.final_answer(claude, session, settings, b, plan, text, run, thread)
+        reply = f"{reply}\n{ask_mod.OVER_RUNS_LINE.format(n=SYMPTOMS_PER_DAY)}".strip()
+        turn = ask_mod.save_turn(session, b.id, user_id, guest, text, reply=reply, action=action, known=known,
+                                 how=how)
+        audit.record(session, actor=actor.label, action="ask_question", target=who, result="ok", business_id=b.id,
+                     user_id=actor.user_id, detail=f"{len(text)} characters, over {SYMPTOMS_PER_DAY} runs today")
+        return done(turn)
+    try:
+        run = start_run(session, b.id, plan.id, "manual")
+    except AlreadyChecking:
+        raise HTTPException(status_code=409, detail="We're already checking. This takes a few seconds.") from None
+    turn = ask_mod.save_turn(session, b.id, user_id, guest, text, reply=answer.reply or ask_mod.CHECKING_LINE,
+                             action="report", known=True, how=answer.how, run_id=run.id, status="checking")
+    audit.record(session, actor=actor.label, action="ask_problem", target=who, result="ok", business_id=b.id,
+                 user_id=actor.user_id,
+                 detail=f"run #{run.id}, areas={answer.areas}, {len(text)} characters, how={answer.how}")
+    if "menu_prices" in answer.areas:
+        background.add_task(ask_mod.run_menu_check, session.get_bind(), settings, integ_for(plan), b.id, plan.id,
+                            run.id)
+    else:
+        names = ask_mod.check_names_for(answer.areas)
+        background.add_task(run_checks, session.get_bind(), settings, integ_for(plan), claude, plan.id,
+                            trigger="manual", run_id=run.id, symptom=text, names=names)
+    # Background tasks run in order, so the second call always sees a finished run.
+    background.add_task(ask_mod.finish_turn, session.get_bind(), settings, claude, turn.id)
+    return {"ok": True, "kind": "checking", "run_id": run.id, "areas": answer.areas,
+            "turn": ask_mod.turn_out(turn)}
 
 
 class DemoFault(BaseModel):

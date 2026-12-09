@@ -103,6 +103,10 @@ def start_monitor(settings: Settings):
 
     monitor.scheduler.add_job(lambda: payclaims.purge_job(engine), "interval", days=1, id="payment_claims_purge",
                               replace_existing=True, max_instances=1, coalesce=True)
+    from app.agents import ask as ask_agent  # S27: "Ask about your shop" questions and answers go after 7 days
+
+    monitor.scheduler.add_job(lambda: ask_agent.purge_job(engine), "interval", days=1, id="ask_turns_purge",
+                              replace_existing=True, max_instances=1, coalesce=True)
     logging.getLogger("launchwitness").warning("monitor started (pid %s): jobs=%s", os.getpid(),
                                                sorted(j.id for j in monitor.scheduler.get_jobs()))
     return monitor
@@ -135,6 +139,9 @@ async def lifespan(_app: FastAPI):
     from app import payclaims
 
     payclaims.purge_job(get_engine())
+    from app.agents import ask as ask_agent
+
+    ask_agent.purge_job(get_engine())
     monitor = start_monitor(settings) if settings.monitor_enabled else start_mail_sender(settings)
     yield
     if monitor is not None:

@@ -128,7 +128,12 @@ class Settings(BaseSettings):
     # S26 Fix 3: "Ask about your shop" (app/agents/ask.py), replacing "Describe the problem".
     # false = POST /api/businesses/{id}/ask answers 404 and /describe-problem is exactly as before.
     ask_enabled: bool = True
-    ask_daily_usd: float = 0.20  # the free-text understanding call's own cap per UTC day (all shops together)
+    # S27: "Ask about your shop" is a real Q&A assistant: Claude answers the question itself from her saved facts,
+    # this app's help sheet and the thread, and when the question describes a problem a second call writes the
+    # answer from the scoped run's results. false = exactly S26 Fix 3 (classify only; code writes every answer).
+    ask_assistant_enabled: bool = True
+    ask_per_day: int = 30  # questions per user (or guest workspace) per day; a check run still costs SYMPTOMS_PER_DAY
+    ask_daily_usd: float = 1.00  # S27: covers BOTH assistant calls per UTC day (all shops together); S26 was $0.20
     monitor_workers: int = 4  # S13 B: shops checked at the same time by one process (each in its own thread)
     smtp_daily_limit: int = 450  # S13b: GoDaddy Professional Email allows 500/day per mailbox over SMTP; 50 kept for hand-sent mail
     smtp_password: SecretStr = SecretStr("")

@@ -627,6 +627,14 @@ input[type="checkbox"] { accent-color: var(--ink); width: 18px; height: 18px; }
 .symptom textarea { width: 100%; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-3) 0; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent-ink); }
+
+/* S27: the "Ask about your shop" thread (newest question on top). */
+.ask-thread { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-3); }
+.ask-turn { border-top: 1px solid var(--line); padding-top: var(--s-3); }
+.ask-turn .actions { margin-top: var(--s-2); }
+.ask-question { margin: 0 0 var(--s-2); }
+.ask-reply { margin: 0 0 var(--s-2); white-space: pre-line; }
+.ask-checking .ask-reply { color: var(--muted); }
 .incidents { list-style: none; padding: var(--s-2) var(--s-5); }
 .incident { padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
 .incident:last-child { border-bottom: 0; }

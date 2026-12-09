@@ -1,4 +1,30 @@
-# State for the next session (written 2026-12-08, S23b features 1 and 2)
+# State for the next session (written 2026-12-09, S27)
+
+## Session 27: "Ask about your shop" is a real Q&A assistant (branch `s27`)
+
+- Code map: `app/agents/help_sheet.py` (`LINES` = (sentence, source) pairs; `sheet_text()` is what reaches the
+  prompt — sources stay in the code). `app/agents/ask.py` second half: `knowledge()` builds the four fenced blocks
+  (`help_sheet`, `her_shop`, `status`, `thread`); `ask_assistant()` is call 1 and `final_answer()` is call 2;
+  `clean_reply()` strips every link/email/phone/@handle that isn't in `own_values()`; `code_card()` is the
+  fixed-wording answer when call 2 fails; `save_turn`/`recent_turns`/`thread_rows`/`asked_today`/`who_of` are the
+  thread; `finish_turn()` runs as a background task AFTER the check run; `purge_job()` is the 7-day purge.
+  `routers/report.py::ask_assistant_flow` is the whole route branch.
+- Flags: `ASK_ASSISTANT_ENABLED` (default true) is layered UNDER S26's `ASK_ENABLED`. Off = S26 Fix 3 exactly
+  (`test_s26_ask.py` sets it off for its whole file). `ASK_ENABLED=false` still falls back to
+  "Describe the problem". `ASK_PER_DAY=30`; `ASK_DAILY_USD=1.00` covers BOTH calls (raised from $0.20).
+- Fixtures: `ask_reply_<seller>` (call 1) and `ask_final_<seller>` (call 2) — the `ask_` prefix matters, the daily
+  cap query is `purpose LIKE 'ask_%'`. Only `meera_cakes` has saved replies; every other test scripts the client.
+  In fixture mode every question for a shop replays that one saved reply (the same convention as the Reader and
+  the mystery shopper), which is why the chips force their own area in code.
+- **Not done, owner's call:** the live eval. `cd backend && CLAUDE_MODE=live ANTHROPIC_API_KEY=...
+  ../.venv/Scripts/python ../scripts/ask_eval.py` asks 28 real questions (English, Hindi, Hinglish) against a
+  scratch PixelPrint-like shop and prints every answer, its action and whether it claimed to know. Run
+  `--dry-run` first (no key needed): it prints both prompts and the worst case, **$0.33**. Nothing in the app
+  depends on it; it exists so a person can judge the answers before the finale.
+- **Not done this session: the Docker prod-like stack and `bash scripts/check_m1.sh --local`** (Docker Desktop was
+  not running on this laptop) — the same gap S26 left. Do both before deploying.
+- Deploy: nothing new is needed in the server `.env` (all three settings have defaults). To ship S27 off, set
+  `ASK_ASSISTANT_ENABLED=false`.
 
 ## Session 23b part 2: "Designed for you by Claude" (branch `s23`, NOT merged, NOT deployed)
 

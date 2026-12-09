@@ -291,6 +291,27 @@ class ClaudeUsage(SQLModel, table=True):
     created_at: datetime = Field(default_factory=utcnow)
 
 
+class AskTurn(SQLModel, table=True):
+    """S27: one question an owner asked about her own shop, and the answer she was given.
+
+    Private to the owner (and never to another owner: the business is access-checked like every other
+    row under /api/businesses/{id}). Her words are NEVER written to the audit log (only their length,
+    like "Describe the problem"), because a question can name a customer. Purged after ASK_KEEP_DAYS."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    business_id: int = Field(foreign_key="business.id", index=True)
+    user_id: int | None = Field(default=None, index=True)  # None for a guest practice workspace
+    guest: str = ""  # the guest workspace hash, when there is no signed-in user
+    created_at: datetime = Field(default_factory=utcnow, index=True)
+    question: str = ""
+    reply: str = ""
+    action: str = "none"  # open_shop | orders | review | report | look | photos | account | shops | contact | none
+    known: bool = True
+    run_id: int | None = Field(default=None, index=True)  # the scoped CheckRun, when the question started one
+    status: str = "answered"  # answered | checking
+    how: str = "claude"  # claude | fallback
+
+
 class Evidence(SQLModel, table=True):
     """One proven hop of a check, stored as it happened (S9F Phase 3). The report only claims what is here."""
 

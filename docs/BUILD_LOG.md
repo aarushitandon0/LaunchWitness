@@ -590,3 +590,37 @@ One entry per Claude Code session, newest last. This is what judges read to unde
   Docker Desktop wasn't running on this laptop, so the prod-like stack and `check_m1.sh --local` were not run this
   session — do that before deploying.
 - Next: owner runs the Docker/check_m1 verification, reviews, merges `s26-fix3` and deploys the whole `s26` branch.
+
+### Session 27 — 2026-12-09 — "Ask about your shop" becomes a real Q&A assistant (Opus 5, laptop)
+- Goal: the last code change before the Dec 11 finale. Correctness over features: Claude understands ANY question
+  in its own words and answers it properly from real facts, and when the question describes a problem it still runs
+  S26's matching checks and then answers from their results. The UI stays Q&A, not a chat app. Behind
+  `ASK_ASSISTANT_ENABLED` (default on); off = S26 Fix 3 exactly.
+- Asked Claude to: build a help sheet about the app with every line verified against the real code; hand Claude her
+  shop, its real check status and her own recent thread as fenced DATA; make ONE call answer the question (strict
+  JSON, strong model, `max_tokens` 500, one retry) and a SECOND call write the final answer from a scoped run's
+  results; clean every reply in code; store the thread owner-only with a 7-day purge; fall back honestly on every
+  failure; test all of it on fixtures, and add a live eval the owner runs herself.
+- Claude built: `app/agents/help_sheet.py` (23 sourced sentences + a test that every `#/` page it names is a real
+  route of `App.tsx::parseRoute`), the S27 half of `app/agents/ask.py` (knowledge blocks, both prompts and schemas,
+  `clean_reply`, `code_card`, `AskTurn` storage, `finish_turn`, the purge), `AskTurn` in `models.py` +
+  `tenancy.py` + the daily job, `ask_assistant_flow` in `routers/report.py` and `ask_turns`/`ask_left`/
+  `ask_assistant` on the report payload, `AskThread` in `Report.tsx` with live steps and one code-built action
+  button, the Spam line on "Yes, I got it", 36 backend tests, 4 e2e flows, `scripts/ask_eval.py`,
+  `docs/CHECKS_MATRIX.md` §6 (S27 subsection).
+- I changed / rejected: a chip now always forces its own area even if the model reads it as a question (a chip IS a
+  symptom description and code knows its area exactly) — without this, fixture mode answered a chip as a question
+  and ran no checks at all; the thread rides on the existing `GET /report` payload rather than a new route, so
+  there is one poll loop and no new `route_table.py` entry; the ask box no longer hides while a run is in flight,
+  because otherwise the live steps it exists to show are invisible; the app's own address is kept by the reply
+  cleaner alongside her own values.
+- Found while checking: the guest key was truncated to 32 chars when a turn was written but not when it was read
+  back, so a guest workspace's own thread and daily count were always empty (caught by 7 failing tests, fixed with
+  one `who_of` helper used on both sides); `shop_facts` printed "Delivery ₹80 to " with a trailing "to" when she has
+  no listed areas, and an empty "Payment:" line when she hasn't set terms — both now say what is actually true.
+- Result: full backend suite 2699 passed / 3 skipped / 19 deselected; ruff, `tsc`, `npm run build` clean; e2e 67
+  passed / 4 skipped on the dev server (one `r-s21` landing-strip image assertion failed under the loaded full run
+  and passed on its own re-run — a lazy image's `complete` flag, unrelated to S27). Live Claude spend: **$0.00**
+  (fixtures only); `ask_eval.py --dry-run` prices the optional live eval at $0.33 for 28 questions.
+- Next: owner runs the Docker prod-like stack + `check_m1.sh --local` before deploying, and (optionally) the live
+  eval to judge the answers.
