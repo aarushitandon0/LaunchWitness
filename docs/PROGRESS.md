@@ -4,6 +4,59 @@ Claude Code reads this at the start of every session and updates it at the end. 
 
 ## Current milestone
 
+**Session 27 (Dec 9, Opus 5, laptop): "Ask about your shop" becomes a real Q&A assistant. Branch `s27` from
+`main` (`7df7874`). The last code change before the Dec 11 finale.**
+
+Claude now understands ANY question in its own words and **writes the answer itself**, instead of only sorting it
+into one of S26's six areas. It answers from four blocks handed to it as DATA (angle brackets removed, so nothing
+inside can close a fence): a **help sheet** about how LaunchWitness works for an owner (`app/agents/help_sheet.py`,
+23 plain sentences, every one checked against the real code with its source beside it, and a test that every `#/`
+page it names is a real route of `App.tsx::parseRoute`); **her shop** (saved public profile, link, items, selling
+mode, delivery, payment, notice, days off, break); **status** (latest result per check in IST, incidents, the
+mystery shopper's last visit and findings, monitoring times, renewals); and the **thread** (her own last 3 turns
+from the last 30 minutes, read server-side from the DB — the browser never sends them, so a follow-up like "and
+how do I fix that?" works).
+
+A question that reports a problem still runs exactly S26's scoped checks, and then a **second call** turns the real
+results into the answer ("Good news: your test order reached the inbox 14 seconds after we sent it, at 10:36 PM").
+Background tasks run in order, so that call always sees a finished run. If it fails, **code** writes the card in
+fixed wording. If the first call fails, she is told plainly ("I can't answer questions right now") and the four
+chips still run their checks. Over `SYMPTOMS_PER_DAY` is never an error: the answer comes from the latest results
+plus a fixed line saying when she can check again.
+
+Claude only reads and explains: the one thing a reply can start is the same scoped run S26 already ran. Every reply
+is cleaned by code (no link, email, phone or @handle that isn't already hers or ours), `action` only picks which of
+ten fixed buttons to show and **code builds the link**, and a reply cleaned away to nothing is never claimed as an
+answer. New `AskTurn` table: owner-only, never in the audit log (only its length, as in S12), purged after 7 days
+and with the shop. `ASK_PER_DAY=30` questions per user per day; one shared cap `ASK_DAILY_USD` (raised $0.20 ->
+$1.00) covers both calls (both fixtures keep the `ask_` prefix the cap query counts).
+
+UI: the box is a thread (newest question on top, at most 5), with live steps while the checks run and ONE action
+button per answer. It no longer hides while a run is in flight, so the steps are actually visible; it polls like
+S26's mystery card and gives up rather than polling for ever. The "Yes, I got it" item now also says to look in
+Spam and mark it "Not spam".
+
+Behind `ASK_ASSISTANT_ENABLED` (default true); false = S26 Fix 3 exactly, which `test_s26_ask.py` now pins with an
+autouse fixture. Verified: full backend suite **2699 passed, 3 skipped, 19 deselected**, ruff, `tsc`, `npm run
+build`, e2e **67 passed / 4 skipped** against a dev server (the one failure, `r-s21` landing-strip images, passed
+on its own re-run: a lazy image's `complete` flag under a loaded machine, nothing to do with S27), 4 new S27
+browser flows at 390 and 1440 with no console errors. **Not run this session: the Docker prod-like stack and
+`check_m1.sh --local`** (Docker Desktop wasn't running) — do that before deploying, as in S26.
+**Live Claude spend this session: $0.00** (fixtures only). `scripts/ask_eval.py --dry-run` measures the live eval
+at **$0.33** worst case for 28 questions; the owner runs it on the laptop if she wants the answers judged.
+
+Decisions (S27, mine): `ASK_ASSISTANT_ENABLED` is a SECOND flag layered under S26's `ASK_ENABLED` (off = S26 Fix 3,
+and `ASK_ENABLED=false` still falls all the way back to "Describe the problem"), rather than overloading one flag
+with three behaviours. The thread rides on the existing `GET /report` payload (`ask_turns`, `ask_left`,
+`ask_assistant`) instead of a new route, so there's one poll loop and no new entry in `route_table.py`. One of our
+four chips always forces its own area even if the model read it as a question: a chip IS a symptom description and
+code already knows exactly which checks it means (S26 made the same call). The app's own address is kept by the
+reply cleaner alongside her own values, because stripping "launchwitness.com" out of our own answers would read as
+a bug and pointing her at our own site is never a risk. Both calls use fixture names starting `ask_`
+(`ask_reply_<seller>`, `ask_final_<seller>`) so the existing `purpose LIKE 'ask_%'` cap query covers them with no
+new query. The second call is chained as a background task after the run rather than polled for, because FastAPI
+runs background tasks in order.
+
 **Session 26 (Dec 9, Sonnet 5, laptop): finale stability fixes, branch `s26` from `main` (`0257640`), Fix 3 on
 branch `s26-fix3` from `main` (`9b084a6`, after Fixes 1/2/4 merged).** Four independent fixes, each behind its own
 default-on env flag that restores today's exact behaviour when set to false: `DOCTOR_WAIT_DNS` (Fix 1, committed

@@ -290,6 +290,49 @@ shares the `SYMPTOMS_PER_DAY` quota with "Describe the problem". Flag off: the r
 | The same user/guest uses both routes | one shared daily quota (`SYMPTOMS_PER_DAY`) across `describe_problem` and `ask_problem` | `test_the_daily_quota_is_shared_with_describe_the_problem` |
 | `ASK_ENABLED=false` | `/ask` is 404; `/describe-problem` is byte-for-byte unchanged | `test_ask_enabled_false_is_404_and_describe_problem_is_unchanged` |
 
+Everything in this subsection is what runs with **`ASK_ASSISTANT_ENABLED=false`** since S27; `test_s26_ask.py`
+sets that flag for its whole file, so it stays the proof that the old behaviour is intact.
+
+### S27: the assistant answers the question itself (`ASK_ASSISTANT_ENABLED`, default on)
+
+Claude now understands ANY question in its own words and WRITES the answer, instead of only sorting it into one of
+six areas. It is given four blocks, all fenced as DATA with angle brackets removed (so nothing inside can close a
+fence or become an instruction): `<help_sheet>` (plain sentences about how this app works, `app/agents/help_sheet.py`,
+every line checked against the real code with its source beside it), `<her_shop>` (her saved public profile), `<status>`
+(the latest result per check in IST, incidents, the mystery shopper's last visit, monitoring times, renewals) and
+`<thread>` (her own last 3 turns from the last 30 minutes, read from the DB — the browser never sends them).
+
+**Claude only reads and explains.** The only thing a reply can start is the same scoped check run S26 already ran;
+it never changes the shop, DNS, settings or money, and `action` only picks which of ten fixed buttons to show —
+code builds the link.
+
+| What arrives from the model | What code does | Test (`test_s27_ask.py::`) |
+|---|---|---|
+| `reply` | stripped of every link, email address, phone number and @handle that isn't already one of HER saved values (her shop link, WhatsApp, phone, email) or this app's own address; markup and tags dropped, line breaks kept, cut at a sentence end | `test_a_foreign_link_or_number_is_stripped_and_her_own_is_kept` |
+| a reply that is cleaned away to nothing | not claimed as an answer: `known` becomes false and she is offered the contact form | `test_a_reply_that_is_cleaned_away_entirely_is_not_claimed_as_an_answer` |
+| `action` outside the ten fixed keys | dropped to `none` | `test_an_action_outside_our_fixed_list_becomes_none` |
+| `areas` outside the six fixed keys | dropped; a problem with no area left checks everything | `test_an_area_outside_our_fixed_list_is_dropped` |
+| `needs_checks` on one of our four chips | ignored: a chip IS a symptom description and code already knows its area exactly | `test_a_chip_always_runs_its_own_checks` |
+| `known: false` | her reply (if any) plus the fixed line "I'm not sure about that one…" and the contact button | `test_off_topic_gets_the_models_one_line_and_no_run` |
+
+| Situation | What happens | Test |
+|---|---|---|
+| A question that needs no checks | answered at once; no check run, no `SYMPTOMS_PER_DAY` spent | `test_a_question_is_answered_now_with_no_check_run` |
+| A question that reports a problem | the S26 scoped run (above, unchanged), then a SECOND call writes the answer from its real results: what we checked, what we found, what we fixed, what she should do | `test_emails_question_runs_the_mail_checks_and_the_second_call_answers`, `test_the_doctors_exact_steps_reach_the_second_call` |
+| The second call fails (cap, outage, bad JSON twice) | CODE writes the answer card from the results instead, in fixed wording (nothing wrong / we fixed it / needs you with exact steps) | `test_when_the_second_call_fails_code_writes_the_card` |
+| The first call fails | "I can't answer questions right now" + the Report button; the four chips still run their checks and the code card answers | `test_claude_down_says_so_and_the_chips_still_run_their_checks`, `test_bad_json_twice_falls_back`, `test_the_daily_cost_cap_blocks_the_call_and_is_audited` |
+| She is over `SYMPTOMS_PER_DAY` | never an error: the answer is written from the latest results we already have, plus a fixed line saying when she can run the checks again | `test_over_the_daily_check_budget_she_still_gets_an_answer` |
+| Over `ASK_PER_DAY` (30 questions per user per day) | 429 with a plain sentence | `test_thirty_questions_a_day` |
+| Prompt injection in her question, in her saved shop, or in an earlier turn | all four blocks are fenced with angle brackets removed, so no fence can be closed; the reply is schema-bound and cleaned | `test_injection_in_the_question_in_her_shop_and_in_a_turn_is_fenced_as_data`, `test_angle_brackets_in_her_saved_shop_cannot_close_a_fence` |
+| Her words and our answers | stored as `AskTurn` rows, owner-only, NEVER in the audit log (only their length, as in S12), purged after 7 days and with the shop | `test_her_words_are_never_in_the_audit_log`, `test_another_owner_never_sees_her_thread`, `test_questions_are_purged_after_seven_days`, `test_deleting_the_shop_takes_her_questions_with_it` |
+| Both calls' cost | one shared cap `ASK_DAILY_USD` (default $1.00; both fixtures keep the `ask_` prefix the cap query counts), strong model, `max_tokens` 500, one retry on bad JSON | `test_the_daily_cost_cap_blocks_the_call_and_is_audited` |
+| The help sheet | every `#/` page it names is a real route of the frontend router | `test_every_help_sheet_route_exists` |
+| `ASK_ASSISTANT_ENABLED=false` | S26 Fix 3 exactly: the old shapes, the old box, no thread | `test_the_flag_off_is_s26_exactly` + all of `test_s26_ask.py` |
+
+The answers themselves are judged by a person, not by a test: `scripts/ask_eval.py` asks 28 real questions
+(English, Hindi and Hinglish) against a scratch shop and prints each answer, its action and whether it claimed
+to know. `--dry-run` prints the prompts and the worst-case cost (about $0.33) and needs no key.
+
 ## 7. "Designed for you by Claude" (S23b): what code checks before a custom design is shown or drawn
 
 Claude returns a design spec (strict JSON), never HTML or CSS (`app/agents/design_custom.py`). Code checks every value
