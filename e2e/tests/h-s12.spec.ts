@@ -54,21 +54,23 @@ test("the symptom box answers", async ({ page }) => {
   // the run only checks the address and the padlock (not every check), which is also what fixed this flow's old
   // flakiness: with every check running (including the test order's inbox wait), a slow run could still be
   // "running" when the assertions below expected "done".
+  // S27: the box is a Q&A thread now (the chip still forces its own area), so the words around it changed.
   await signIn(page, ADMIN_EMAIL);
   const id = await practiceShop(page);
   const before = (await (await api(page, "GET", `/api/businesses/${id}/report`)).json()).run.id;
   await page.goto(`/#/b/${id}/report`);
   await page.getByRole("button", { name: /Address leads nowhere/ }).click();
   await page.getByRole("button", { name: "My shop doesn't open" }).click();
-  await expect(page.getByLabel("What went wrong")).toHaveValue("My shop doesn't open");
-  const left = Number((await page.getByText(/left today/).innerText()).match(/\d+/)![0]);
-  await page.getByRole("button", { name: "Check with this in mind" }).click();
-  await expect(page.getByText("Checking now.")).toBeVisible();
+  await expect(page.getByLabel("Your question")).toHaveValue("My shop doesn't open");
+  const left = Number((await page.getByText(/questions left today/).innerText()).match(/\d+/)![0]);
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.locator(".ask-turn").first()).toContainText("My shop doesn't open", { timeout: 30_000 });
   await waitForRun(page, id, before);
   await page.reload();
   await expect(page.locator(".doctor-found").first()).toContainText(symptomFinding(), { timeout: 30_000 });
-  // The box is hidden while the reloaded report replays the run check by check; 5 s could lose that race.
-  await expect(page.getByText(new RegExp(`${left - 1} left today|None left today`))).toBeVisible({ timeout: 30_000 });
+  await expect(
+    page.getByText(new RegExp(`${left - 1} questions left today|No questions left today`)),
+  ).toBeVisible({ timeout: 30_000 });
 });
 
 test("the hop track plays and a hop opens its panel (keyboard too)", async ({ page }) => {

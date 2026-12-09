@@ -277,6 +277,16 @@ def test_an_action_outside_our_fixed_list_becomes_none(client, biz_say):
     assert ask(client, biz, "give me money").json()["turn"]["action"] == "none"
 
 
+def test_a_chip_always_runs_its_own_checks(client, biz_say):
+    """The four chips are symptom descriptions, and code knows exactly which checks each one means: a reply
+    that read one as a question (or as a different area) cannot narrow or widen it."""
+    biz, say = biz_say
+    say(reply=ANSWER, final=FINAL)  # needs_checks false, action "orders": ignored for a chip
+    r = ask(client, biz, "My address opens someone else's page")
+    assert r.json()["kind"] == "checking" and r.json()["areas"] == ["wrong_page"]
+    assert {c["check"] for c in report(client, biz)["run"]["checks"]} == {"site_points", "https"}
+
+
 def test_an_area_outside_our_fixed_list_is_dropped(client, biz_say):
     biz, say = biz_say
     say(reply={**CHECKING, "areas": ["evil_area"]}, final=FINAL)

@@ -415,8 +415,9 @@ def shop_facts(session: Session, settings: Settings, business: Business, plan: P
     out.append(f"How she sells: {ful.mode_words(p) or 'not chosen yet'}")
     offers = ful.offers(p)
     if offers["local"] or offers["india"]:
-        out.append(f"Delivery: {ful.fee_words(p)}" + (f" to {ful.area_phrase(p)}" if offers["local"] else ""))
-    out.append(f"Payment: {ful.terms_words(p)}")
+        where = ful.area_phrase(p) if offers["local"] else ""
+        out.append(f"Delivery: {ful.fee_words(p)}" + (f" to {where}" if where else ""))
+    out.append(f"Payment: {ful.terms_words(p) or 'she has not set a way to pay yet'}")
     if p.min_notice_days:
         out.append(f"Notice she asks for: {p.min_notice_days} day(s)")
     if p.dispatch_days:
@@ -650,8 +651,13 @@ def ask_assistant(claude: Claude, session: Session, settings: Settings, business
     needs = bool(data.get("needs_checks"))
     got = data.get("areas") if isinstance(data.get("areas"), list) else []
     areas = [a for a in got if a in AREAS]
+    if chip_area:
+        # One of our own four chips: it IS a symptom description and code already knows exactly which checks
+        # it means, so the model's reading can't narrow or widen it (S26 made the same call). Its words are
+        # still used for the "let me check" line, in her language.
+        needs, areas = True, [chip_area]
     if needs and not areas:
-        areas = [chip_area] if chip_area else ["unsure"]
+        areas = ["unsure"]
     action = data.get("action") if data.get("action") in ACTIONS else "none"
     known = bool(data.get("known"))
     if not reply:  # a reply we cleaned away entirely is not an answer

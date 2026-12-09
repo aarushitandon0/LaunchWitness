@@ -2,7 +2,7 @@ import { StepHeader } from "./Steps";
 import { AnimatePresence, motion } from "framer-motion";
 import { ShopLink } from "./ShopLink";
 import { useEffect, useRef, useState } from "react";
-import { api, ApiError, AskResult, CheckRow, Hop, Mystery, Renewal, Report } from "./api";
+import { api, ApiError, AskAction, AskResult, AskTurn, CheckRow, Hop, Mystery, Renewal, Report } from "./api";
 import { Cross, Dot, EASE, Spinner, Tick, TypeIn, useCalm } from "./motion";
 import { ErrorBox } from "./Describe";
 import { DoctorTimeline, KIND_WORDS, KindTag, LOOKS, SureTag } from "./Findings";
@@ -196,6 +196,19 @@ export function ReportPage({ businessId }: { businessId: number }) {
     return () => window.clearInterval(t);
   }, [checking]);
 
+  // S27: an answer is still being written (the checks finished, the assistant is turning them into words).
+  // Polls like S26's mystery card, and gives up rather than polling for ever if something is stuck.
+  const askBusy = (rep?.ask_turns ?? []).some((t) => t.status === "checking");
+  useEffect(() => {
+    if (!askBusy) return;
+    let left = ASK_POLL_TRIES;
+    const t = window.setInterval(() => {
+      if (left-- <= 0) window.clearInterval(t);
+      else load();
+    }, ASK_POLL_MS);
+    return () => window.clearInterval(t);
+  }, [askBusy]);
+
   // ---- check-by-check playback, once per check run ----
   const calm = useCalm();
   const [seq, setSeq] = useState<Seq>({ runId: null, index: 0, phase: "checking", done: true });
@@ -310,7 +323,11 @@ export function ReportPage({ businessId }: { businessId: number }) {
       </div>
       {error && <ErrorBox error={error} />}
 
-      {launched && !waiting && rep.ask_enabled !== false && (
+      {/* S27: the thread stays on screen while the checks run, so the live steps are visible. */}
+      {launched && rep.ask_enabled !== false && rep.ask_assistant !== false && (
+        <AskThread businessId={businessId} rep={rep} onStarted={load} />
+      )}
+      {launched && !waiting && rep.ask_enabled !== false && rep.ask_assistant === false && (
         <AskBox businessId={businessId} left={rep.symptoms_left} run={run} siteUrl={rep.business.site_url}
                onStarted={load} />
       )}
@@ -409,6 +426,15 @@ export function ReportPage({ businessId }: { businessId: number }) {
                       ? `Confirmed by you · ${new Date(c.at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`
                       : "Not confirmed yet"}
                   </small>
+                  {c.what === "got_it" && !c.at && (
+                    <>
+                      <br />
+                      <small className="muted">
+                        Didn't get it? Check your Spam folder; if it's there, mark it “Not spam” and tap “Yes, I got
+                        it” inside it.
+                      </small>
+                    </>
+                  )}
                 </span>
               </li>
             ))}
@@ -870,7 +896,8 @@ function AskBox({
             if (r.kind === "question") {
               setQuestion({ topic: r.topic, answer: r.answer });
               setRunId(null);
-            } else {
+            } else if (r.kind === "problem") {
+              // the only other shape this box can get: it is only rendered with ASK_ASSISTANT_ENABLED off
               setAreas(r.areas);
               setRunId(r.run_id);
               onStarted();
@@ -915,6 +942,182 @@ function AskBox({
       )}
       {matching && matching.status === "done" && <AskAnswerCard run={matching} siteUrl={siteUrl} />}
       {error && <ErrorBox error={error} />}
+    </section>
+  );
+}
+
+// ---------- "Ask about your shop" (S27): a real Q&A thread ----------
+
+const ASK_POLL_MS = 1500;
+const ASK_POLL_TRIES = 120; // ~3 minutes, then stop rather than poll for ever
+
+const ASK_PLACEHOLDER = "Ask anything, like “Where do I see my orders?” or “My customer can’t open the shop”";
+const ASK_UNKNOWN = "I'm not sure about that one. You can ask the team from the contact form.";
+const ASK_UNDERSTANDING = "Understanding your question…";
+const ASK_WRITING = "Writing your answer…";
+
+/** The ONE button an answer may carry. Claude picks the key; this code builds the link. */
+function askAction(action: AskAction, businessId: number, siteUrl: string | null) {
+  switch (action) {
+    case "open_shop":
+      return siteUrl ? { href: siteUrl, label: "Open my shop", external: true } : null;
+    case "orders":
+      return { href: `#/b/${businessId}/orders`, label: "Open my orders" };
+    case "review":
+      return { href: `#/b/${businessId}`, label: "Open my shop's details" };
+    case "report":
+      return { href: `#/b/${businessId}/report`, label: "See my report" };
+    case "look":
+      return { href: `#/b/${businessId}`, label: "Change how my shop looks" };
+    case "photos":
+      return { href: `#/b/${businessId}`, label: "Add photos" };
+    case "account":
+      return { href: "#/account", label: "Open my account" };
+    case "shops":
+      return { href: "#/shops", label: "My shops" };
+    case "contact":
+      return { href: "#contact", label: "Write to the team" };
+    default:
+      return null;
+  }
+}
+
+function AskButton({ action, businessId, siteUrl }: { action: AskAction; businessId: number; siteUrl: string | null }) {
+  const link = askAction(action, businessId, siteUrl);
+  if (!link) return null;
+  return (
+    <div className="actions">
+      <a
+        className="btn btn-ghost btn-sm"
+        href={link.href}
+        {...("external" in link && link.external ? { target: "_blank", rel: "noreferrer" } : {})}
+      >
+        {link.label}
+      </a>
+    </div>
+  );
+}
+
+function AskTurnCard({
+  turn,
+  businessId,
+  siteUrl,
+  steps,
+}: {
+  turn: AskTurn;
+  businessId: number;
+  siteUrl: string | null;
+  steps: string | null;
+}) {
+  const unknown = turn.status === "answered" && !turn.known;
+  return (
+    <li className={`ask-turn${turn.status === "checking" ? " ask-checking" : ""}`}>
+      <p className="ask-question">
+        <strong>{turn.question}</strong>
+      </p>
+      {turn.reply && <p className="ask-reply">{turn.reply}</p>}
+      {turn.status === "checking" && steps && (
+        <p className="status" role="status">
+          <Spinner /> {steps}
+        </p>
+      )}
+      {unknown && <p className="ask-reply muted">{ASK_UNKNOWN}</p>}
+      {turn.status === "answered" && (
+        <AskButton action={unknown ? "contact" : turn.action} businessId={businessId} siteUrl={siteUrl} />
+      )}
+      <div className="muted small">{time(turn.at)}</div>
+    </li>
+  );
+}
+
+function AskThread({ businessId, rep, onStarted }: { businessId: number; rep: Report; onStarted: () => void }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [areas, setAreas] = useState<string[]>([]);
+  const turns = (rep.ask_turns ?? []).slice(0, 5);
+  const left = rep.ask_left ?? 0;
+  const running = rep.run?.status === "running";
+
+  // The live steps for the newest answer still being written.
+  const steps = (turn: AskTurn, first: boolean) => {
+    if (turn.status !== "checking") return null;
+    if (!first) return ASK_WRITING;
+    return running ? (ASK_STEP_WORDS[areas[0]] ?? ASK_STEP_WORDS.unsure) : ASK_WRITING;
+  };
+
+  return (
+    <section className="card symptom ask-box" aria-labelledby="ask-title">
+      <h2 id="ask-title">Ask about your shop</h2>
+      <p className="muted small">
+        Ask anything about your shop and we'll answer from what we actually know about it. If you tell us
+        something isn't working, we run the checks that match and then tell you what we found. Our assistant can
+        only look and explain: it never changes your shop, your prices or your settings, and nothing you type can
+        make it do anything else.
+      </p>
+      <div className="chips" role="group" aria-label="Examples">
+        {SYMPTOM_CHIPS.map((c) => (
+          <button key={c} type="button" className="chip" onClick={() => setText(c)} aria-pressed={text === c}>
+            {c}
+          </button>
+        ))}
+      </div>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          setError(null);
+          const asked = text.trim();
+          try {
+            const r: AskResult = await api.ask(businessId, asked);
+            setText("");
+            setAreas("areas" in r ? r.areas : []);
+            onStarted();
+          } catch (err) {
+            setError(err instanceof ApiError ? err : new ApiError(String(err), 0));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <label className="field">
+          <span className="sr-only">Your question</span>
+          <textarea
+            rows={2}
+            maxLength={500}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={ASK_PLACEHOLDER}
+          />
+        </label>
+        <div className="actions">
+          <button className="btn btn-primary btn-sm" type="submit" disabled={busy || left <= 0 || text.trim().length < 3}>
+            {busy ? "Asking…" : "Ask"}
+          </button>
+          <span className="muted small">
+            {left > 0 ? `${left} questions left today` : "No questions left today: try again tomorrow."}
+          </span>
+        </div>
+      </form>
+      {busy && (
+        <p className="status" role="status">
+          <Spinner /> {ASK_UNDERSTANDING}
+        </p>
+      )}
+      {error && <ErrorBox error={error} />}
+      {turns.length > 0 && (
+        <ol className="ask-thread">
+          {turns.map((t, i) => (
+            <AskTurnCard
+              key={t.id}
+              turn={t}
+              businessId={businessId}
+              siteUrl={rep.business.site_url}
+              steps={steps(t, i === 0)}
+            />
+          ))}
+        </ol>
+      )}
     </section>
   );
 }

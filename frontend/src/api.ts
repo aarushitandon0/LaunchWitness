@@ -477,9 +477,36 @@ export type MysteryFinding = {
 };
 export type Mystery = { at: string; passed: boolean; unfinished: boolean; plain: string; findings: MysteryFinding[]; next: string };
 
-// S26 Fix 3: "Ask about your shop"
+// S26 Fix 3 / S27: "Ask about your shop"
 export type AskArea = "site" | "security" | "wrong_page" | "emails" | "menu_prices" | "unsure";
+// S27: the one page an answer may send her to. The link itself is built by code, never by Claude.
+export type AskAction =
+  | "open_shop"
+  | "orders"
+  | "review"
+  | "report"
+  | "look"
+  | "photos"
+  | "account"
+  | "shops"
+  | "contact"
+  | "none";
+export type AskTurn = {
+  id: number;
+  at: string;
+  question: string;
+  reply: string;
+  action: AskAction;
+  known: boolean;
+  run_id: number | null;
+  status: "answered" | "checking";
+  how: "claude" | "fallback";
+};
 export type AskResult =
+  // S27 (ASK_ASSISTANT_ENABLED on)
+  | { ok: true; kind: "answer"; turn: AskTurn }
+  | { ok: true; kind: "checking"; run_id: number; areas: AskArea[]; turn: AskTurn }
+  // S26 Fix 3 (flag off)
   | { ok: true; kind: "question"; topic: string; answer: string }
   | { ok: true; kind: "problem"; run_id: number; areas: AskArea[] };
 
@@ -534,6 +561,10 @@ export type Report = {
   mystery?: Mystery | null;
   mystery_live_status?: boolean; // S26: "Run mystery shopper now" polls for its result (flag; default true)
   ask_enabled?: boolean; // S26 Fix 3: "Ask about your shop" (flag; default true; false = the old symptom box)
+  // S27: the real Q&A assistant (flag; default true) and the caller's OWN thread for this shop, newest first.
+  ask_assistant?: boolean;
+  ask_left?: number;
+  ask_turns?: AskTurn[];
 };
 
 // ---- who is signed in. The cookies are HttpOnly; the CSRF token comes from /api/auth/me ----
