@@ -241,7 +241,7 @@ Rules:
 
 Every seller's site comes from **one rendering engine and one template**, server-rendered by FastAPI with Jinja2 and chosen by the `Host` header. There is no generated code and no per-seller CSS.
 
-- **Eleven looks** (the original six plus patisserie, boutique, glow, wellness and botanical). Claude picks only a **key** (look, accent, three short lines of copy). Code validates the key and draws everything: colours, self-hosted fonts, layout and illustrations.
+- **Six looks:** Bakery & desserts, Home kitchen / tiffin, Handmade & crafts, Tailoring & custom work, Gifts & hampers, General. Claude picks only a **key** (look, accent, three short lines of copy). Code validates the key and draws everything: colours, self-hosted fonts, layout and illustrations.
 - **Menu with prices in ₹**, a basket that works without JavaScript, extras listed separately, and a search box for long menus.
 - **Items sold the way she sells them:** sizes or packs with their own price, a unit ("per piece"), minimum and maximum quantity, one required choice (for example a colour), extra days' notice for one item, and **"Sold out today"** (one tap on Orders or My shops). Claude sets how an item is sold only from her own words; code validates and draws it; totals come only from the menu and are checked on the server.
 - **Custom orders:** items marked **"Takes custom requests"** (photo cakes, stitching, personalised gifts) let the customer add a note for that item and one reference photo. The seller sees both on Orders. The photo is re-encoded, visible only to the owner, never in an email or on a public page, and deleted 30 days after the order closes.
@@ -252,11 +252,11 @@ Every seller's site comes from **one rendering engine and one template**, server
 - **Each shop's own signature:** a small set of drawings (sprinkles, leaves, stars and so on) chosen by code from the shop's name, shown as a strip near the top, plus gentle touches (add-to-basket, a quick view of each item). The page works the same with JavaScript off.
 - **WhatsApp button**, an order status page per order, a privacy page, "Report this shop", and the optional food licence (FSSAI) number.
 - **Buy, book or join:** each item can be sold as an item, a service or a class, with its own timings, batches and video links. Bookings arrive as orders.
-- **Design my shop:** Claude suggests a look and headline ideas held to her own words, and can make a custom design from allowlisted choices. An optional **"Design a whole new page for me"** (off by default, `SITE_DESIGNER_ENABLED`) lets Claude lay out the page from allowlisted HTML and CSS around code-drawn slots. It never writes the order form, prices, pay links or her words.
+- **Design a whole new page (S25):** optional, off by default (`SITE_DESIGNER_ENABLED`). Claude lays out the page from allowlisted HTML and CSS around code-drawn slots. It never writes the order form, prices, pay links or her words.
 - **Product photos** re-encoded to WebP from the pixels alone, so no location or camera data survives.
 - **Accessibility and safety:** every colour combination passes WCAG AA (tested), every seller-supplied field is HTML-escaped (tested with hostile input in every field and every look), and shop pages send a strict Content-Security-Policy.
 
-All looks are shown under [Screenshots](#screenshots).
+All six looks are shown under [Screenshots](#screenshots).
 
 ---
 
@@ -309,7 +309,7 @@ Hosting is the Docker VPS, not GoDaddy's Hosting API: one box runs the app and e
 
 ## How Claude Is Used
 
-Claude decides and explains; plain code acts and checks. None of Claude's jobs involve acting on money or DNS.
+Claude has four jobs, and none involve acting on money or DNS.
 
 | Role | Model | Job | Output |
 |---|---|---|---|
