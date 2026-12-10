@@ -241,7 +241,7 @@ Rules:
 
 Every seller's site comes from **one rendering engine and one template**, server-rendered by FastAPI with Jinja2 and chosen by the `Host` header. There is no generated code and no per-seller CSS.
 
-- **Six looks:** Bakery & desserts, Home kitchen / tiffin, Handmade & crafts, Tailoring & custom work, Gifts & hampers, General. Claude picks only a **key** (look, accent, three short lines of copy). Code validates the key and draws everything: colours, self-hosted fonts, layout and illustrations.
+- **Eleven looks** (the original six plus patisserie, boutique, glow, wellness and botanical). Claude picks only a **key** (look, accent, three short lines of copy). Code validates the key and draws everything: colours, self-hosted fonts, layout and illustrations.
 - **Menu with prices in ₹**, a basket that works without JavaScript, extras listed separately, and a search box for long menus.
 - **Items sold the way she sells them:** sizes or packs with their own price, a unit ("per piece"), minimum and maximum quantity, one required choice (for example a colour), extra days' notice for one item, and **"Sold out today"** (one tap on Orders or My shops). Claude sets how an item is sold only from her own words; code validates and draws it; totals come only from the menu and are checked on the server.
 - **Custom orders:** items marked **"Takes custom requests"** (photo cakes, stitching, personalised gifts) let the customer add a note for that item and one reference photo. The seller sees both on Orders. The photo is re-encoded, visible only to the owner, never in an email or on a public page, and deleted 30 days after the order closes.
@@ -251,10 +251,12 @@ Every seller's site comes from **one rendering engine and one template**, server
 - **Sharing:** link previews when the shop is shared (Open Graph), **Share on WhatsApp**, and a printable QR poster (both on My shops).
 - **Each shop's own signature:** a small set of drawings (sprinkles, leaves, stars and so on) chosen by code from the shop's name, shown as a strip near the top, plus gentle touches (add-to-basket, a quick view of each item). The page works the same with JavaScript off.
 - **WhatsApp button**, an order status page per order, a privacy page, "Report this shop", and the optional food licence (FSSAI) number.
+- **Buy, book or join:** each item can be sold as an item, a service or a class, with its own timings, batches and video links. Bookings arrive as orders.
+- **Design my shop:** Claude suggests a look and headline ideas held to her own words, and can make a custom design from allowlisted choices. An optional **"Design a whole new page for me"** (off by default, `SITE_DESIGNER_ENABLED`) lets Claude lay out the page from allowlisted HTML and CSS around code-drawn slots. It never writes the order form, prices, pay links or her words.
 - **Product photos** re-encoded to WebP from the pixels alone, so no location or camera data survives.
 - **Accessibility and safety:** every colour combination passes WCAG AA (tested), every seller-supplied field is HTML-escaped (tested with hostile input in every field and every look), and shop pages send a strict Content-Security-Policy.
 
-All six looks are shown under [Screenshots](#screenshots).
+All looks are shown under [Screenshots](#screenshots).
 
 ---
 
@@ -307,13 +309,16 @@ Hosting is the Docker VPS, not GoDaddy's Hosting API: one box runs the app and e
 
 ## How Claude Is Used
 
-Claude has four jobs, and none involve acting on money or DNS.
+Claude decides and explains; plain code acts and checks. None of Claude's jobs involve acting on money or DNS.
 
 | Role | Model | Job | Output |
 |---|---|---|---|
 | **Reader** | Strong (`claude-sonnet-5-5`, vision) | Turn a messy description and price list (text or photo, English or Hinglish) into a strict profile, the shop's wording and its look. Decide whether the business takes orders or bookings. | Profile JSON. Code tidies and validates every field. |
 | **Namer** | Cheap (`claude-haiku-5-5`) | Suggest about ten names that fit the brand. | Names. Code checks availability and price. |
 | **Doctor** | Cheap | Investigate a failed check with read-only tools and explain it in one sentence. | A finding plus a playbook fix id or "needs you". Code applies it. |
+| **Page designer** | Strong (own daily cap) | Optional whole-page layout from allowlisted structure and CSS, checked by code before it can show. | Sanitised design. Code places every real slot. |
+| **Mystery shopper** | Strong (one call, own cap) | Reads the live page like a customer and reports anything confusing. | Findings in the report. |
+| **Ask about your shop** | Strong (shared cap, 30 questions a day) | Answers the owner's questions from real facts about her shop and how the app works. | A plain-English answer. It never changes anything. |
 | **Policy check** | Cheap | Is this shop OK to put live? | OK, or "hold for review" with a reason. It can never launch or unpause. |
 
 **Cost:** roughly 3 calls per launch plus 1 per failed check, a few cents in total. Every call has a tight `max_tokens`, and a daily spend cap stops live calls when reached. During development, saved responses ("fixtures") in `backend/tests/fixtures/` replaced live calls, so the UI was built at $0 of API spend. Seller text and tool results are always passed as data, and a prompt-injection fixture is part of the test suite.
@@ -530,6 +535,7 @@ A one-page overview is in [`docs/SECURITY.md`](docs/SECURITY.md). Highlights:
 - Private UPI: shops show UPI details only after an order, and customers can tell the shop they paid (UTR and an optional screenshot), which the seller checks before marking the order Paid.
 - Items sold by size or pack, with units, quantity limits, a required choice, extra notice and "Sold out today".
 - Custom orders with a per-item note and one reference photo.
+- "Ask about your shop" Q&A assistant on the report page, answering from real facts and the app's own help sheet.
 - Eleven demo shops, one per look, with real credited photos, linked from the landing page.
 
 **Not done yet**
